@@ -80,7 +80,9 @@ create function pg_temp.records() returns text language sql stable security defi
     (select string_agg(l.list_key || ':' || l.value || ':' || l.label, ',' order by l.list_key, l.value)
        from public.lookup_values l where l.organisation_id = pg_temp.c('org') and l.list_key not in ('governance_role', 'risk_appetite', 'measure_unit', 'efficiency_category')
          -- NHS-2: the module adds its categories beside the existing ones (benefit_categories.sql checks those are untouched).
-         and not (l.list_key = 'benefit_category' and l.value in (select c.value from private.nhs_benefit_categories() c))),
+         and not (l.list_key = 'benefit_category' and l.value in (select c.value from private.nhs_benefit_categories() c))
+         -- NHS-8: the pack adds missing starter directorates (nhs_demo_dataset.sql checks existing units are untouched).
+         and not (l.list_key = 'business_unit' and l.value in (select d.value from private.nhs_starter_directorates() d))),
     (select settings -> 'regional' from public.organisations where id = pg_temp.c('org')))) $$;
 
 -- An existing public-sector organisation with sample data (projects, risks, benefits).

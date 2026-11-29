@@ -7,6 +7,7 @@ export const isPublicPath = (path: string) =>
   path === "/request-access" ||
   path === "/pricing" ||
   path === "/product" ||
+  path === "/nhs" ||
   path === "/security" ||
   path === "/privacy" ||
   path === "/terms" ||

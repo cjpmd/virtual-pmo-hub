@@ -542,6 +542,7 @@ insert into ct_cases (fn, call, expect, note) values
   ('save_status_report_draft(uuid,jsonb,uuid[],uuid,timestamp with time zone)', $c$select public.save_status_report_draft('{a_project}', '{"summary":"GL10"}', null, null, null)$c$, 'empty', null),
   ('save_status_report_draft(uuid,jsonb,uuid[],uuid,timestamp with time zone)', $c$select public.save_status_report_draft('{a_project}', '{"summary":"GL10"}', null, '{a_status_report}', null)$c$, 'empty', null),
   ('seed_sample_data(uuid)', $c$select public.seed_sample_data('{a_org}')$c$, 'empty', null),
+  ('seed_nhs_sample_data(uuid)', $c$select public.seed_nhs_sample_data('{a_org}')$c$, 'empty', null),
   ('set_join_requests_enabled(uuid,boolean)', $c$select public.set_join_requests_enabled('{a_org}', true)$c$, 'empty', null),
   ('set_report_inclusion(uuid,uuid,text)', $c$select public.set_report_inclusion('{a_report}', '{a_project}', 'pinned')$c$, 'empty', null),
   ('start_business_case_version(uuid)', $c$select public.start_business_case_version('{a_business_case}')$c$, 'empty', null),

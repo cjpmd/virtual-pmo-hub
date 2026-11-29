@@ -23,11 +23,24 @@ export function ListsSettings() {
           values={lists.projectTypes}
           onChange={(values) => patch("lists", { projectTypes: values })}
         />
-        <ListEditor
-          label="Business units"
-          values={lists.businessUnits}
-          onChange={(values) => patch("lists", { businessUnits: values })}
-        />
+        <div>
+          <ListEditor
+            label={
+              settings.modules.pack === "nhs"
+                ? `Business units (${moduleTerm("orgUnitPlural", settings).toLowerCase()})`
+                : "Business units"
+            }
+            values={lists.businessUnits}
+            onChange={(values) => patch("lists", { businessUnits: values })}
+          />
+          {/* NHS-8: schemes and targets store the unit's name, not a link to the list entry. */}
+          {isModuleEnabled("efficiency", settings) && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {moduleTerm("efficiency.scheme", settings)}s and targets keep the name they were saved
+              with, so renaming an entry here doesn't update them.
+            </p>
+          )}
+        </div>
         <ListEditor
           label="Collection types"
           values={lists.collectionTypes}
