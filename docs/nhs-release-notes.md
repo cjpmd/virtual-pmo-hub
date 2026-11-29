@@ -20,7 +20,7 @@ and keeps its data.
 | NHS-5 | `five_case` | Five Case Model template set, SOC / OBC / FBC stages, objectives, appraisal aid, approval routes by stage, Word / PDF export, budget baseline | #145 |
 | NHS-6 | `clinical_safety` | Clinical safety (Plan › Clinical safety, Governance › Clinical safety): hazard log on the DCB clinical matrix, controls and history, CRMP / safety case / hazard log versions with CSO sign-off, go-live gate, XLSX / PDF export, three blocks | #152 |
 | NHS-7 | `cross_org` | Partner programmes: invitations, programme shares, partner-contributed projects, read-only roll-up, ICS programme board template (new shares stay paused until GL-10 sharing is switched back on) | #147 |
-| NHS-8 | (all) | NHS starter directorates in the pack, an "Add NHS sample trust" demo dataset (Settings › Data), the public "For the NHS" page | NHS-8 PR |
+| NHS-8 | (all) | NHS starter directorates in the pack, an "Add NHS sample trust" demo dataset (Settings › Data), the public "For the NHS" page | #153 |
 
 ## Apply to production (in this order)
 
@@ -45,7 +45,7 @@ for a real organisation. Skip any already recorded in `supabase_migrations.schem
     different objects from lane A, so applying them after the lane A files is fine)
 14. `20261123133252_nhs_7_partner_programmes` and `20261123134927_nhs_7b_ics_template`
 15. `20261129204000_nhs_6_clinical_safety` (PR #152)
-16. `20261129213000_nhs_8_demo_dataset` (NHS-8 PR)
+16. `20261129213000_nhs_8_demo_dataset` (PR #153)
 
 Then regenerate `src/integrations/supabase/types.ts` from production and check it matches the
 committed file apart from line wrapping.

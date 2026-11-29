@@ -23,7 +23,7 @@ Each run reads this file on the newest package branch, does the next piece of wo
 
 - Lock: set `Lock:` below to the run's start time (UTC) and push before starting work; clear it when done. A run that finds a lock newer than 3 hours exits without changes.
 
-Lock: 2026-11-29T21:12Z (NHS-8, interactive session for Chris)
+Lock: none
 
 ## Status
 
@@ -37,7 +37,7 @@ Lock: 2026-11-29T21:12Z (NHS-8, interactive session for Chris)
 | NHS-5 | done (lane B), merged via `nhs/integration-b` | nhs-b/5 | [#145](https://github.com/cjpmd/virtual-pmo-hub/pull/145) | Migrations `20261123084500`, `20261123091727`: apply before merging the integration PR. |
 | NHS-6 | done (draft PR, awaiting review) | nhs/6 | [#152](https://github.com/cjpmd/virtual-pmo-hub/pull/152) | Migration `20261129204000_nhs_6_clinical_safety` (not applied): project clinical safety settings, hazard log on the DCB clinical matrix with controls and history, versioned CRMP / safety case / hazard log with CSO sign-off, go-live gate (go-live milestone and optional gate phase), three report blocks. Screens: project Plan › Clinical safety, Governance › Clinical safety, Settings › Modules card; XLSX and PDF hazard log export. |
 | NHS-7 | done (lane B), merged via `nhs/integration-b` | nhs-b/7 | [#147](https://github.com/cjpmd/virtual-pmo-hub/pull/147) | Migrations `20261123133252`, `20261123134927`: apply before merging the integration PR. Sharing stays paused. |
-| NHS-8 | done (draft PR, awaiting review) | nhs/8 | PR8_PLACEHOLDER | Migration `20261129213000_nhs_8_demo_dataset` (not applied): NHS starter directorates in the pack, `seed_nhs_sample_data` (Settings › Data › Add NHS sample trust), `remove_sample_data` covers the NHS records. Public `/nhs` page. Release notes and the full apply order: `docs/nhs-release-notes.md`. |
+| NHS-8 | done (draft PR, awaiting review) | nhs/8 | [#153](https://github.com/cjpmd/virtual-pmo-hub/pull/153) | Migration `20261129213000_nhs_8_demo_dataset` (not applied): NHS starter directorates in the pack, `seed_nhs_sample_data` (Settings › Data › Add NHS sample trust), `remove_sample_data` covers the NHS records. Public `/nhs` page. Release notes and the full apply order: `docs/nhs-release-notes.md`. |
 
 ## Decisions for Chris
 
@@ -227,7 +227,7 @@ Lock: 2026-11-29T21:12Z (NHS-8, interactive session for Chris)
   - Front end: Plan › Clinical safety (`components/clinical-safety/`), Governance › Clinical safety, Settings › Modules card, XLSX (`lib/xlsx-write.ts`) and PDF exports, block renderers `catalogue/clinical-safety.tsx` with a fixture captured locally. Types regenerated locally.
   - tsc (app and scripts), vitest (899), lint (0 errors), vite build pass. e2e and advisors not run.
   - Next: NHS-8 on `nhs/8` (from `nhs/6`).
-- **29/11/2026 21:12–21:40 UTC, NHS-8 (package done; interactive session at Chris's request):** new branch `nhs/8` from `nhs/6`, draft PR (base `nhs/6`).
+- **29/11/2026 21:12–21:40 UTC, NHS-8 (package done; interactive session at Chris's request):** new branch `nhs/8` from `nhs/6`, draft PR #153 (base `nhs/6`).
   - Migration `20261129213000_nhs_8_demo_dataset` (starter directorates in `private.seed_module_defaults`, `seed_nhs_sample_data`, `remove_sample_data` extended) and `supabase/tests/nhs_demo_dataset.sql` (24 checks); `cross_tenant.sql` case for the new RPC; `nhs_modules.sql` and `board_assurance.sql` fingerprints skip the added directorates (as they do NHS-2's categories).
   - Local DB suites pass (migrate from scratch, seed): cross_tenant (0 leaks), purge, read-only (46), every NHS suite, sample data, notifications, account closure, organisation export, collections, reports 1–5. `reports_phase6` fails as on main.
   - Front end: Settings › Data › Add NHS sample trust; Settings › Lists note on directorates; public `/nhs` page linked from the footer and Product; `five_case` / `cross_org` marked ready. Types regenerated locally.
