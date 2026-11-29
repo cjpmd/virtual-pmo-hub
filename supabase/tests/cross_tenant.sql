@@ -398,6 +398,8 @@ union all select 'a_contribution', (select id::text from public.programme_contri
 union all select 'a_notification', (select id::text from public.notifications where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_impact_assessment', (select id::text from public.impact_assessments where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_efficiency_scheme', (select id::text from public.efficiency_schemes where organisation_id = pg_temp.ct_org('A') limit 1)
+union all select 'a_cs_document', (select id::text from public.clinical_safety_documents where organisation_id = pg_temp.ct_org('A') limit 1)
+union all select 'a_cs_project', (select project_id::text from public.project_clinical_safety where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_phase', (select id::text from public.lifecycle_phases where organisation_id = pg_temp.ct_org('A') order by sort_order limit 1)
 union all select 'month', quote_literal(date_trunc('month', current_date)::date);
 do $$ declare missing text; begin
@@ -445,6 +447,11 @@ insert into ct_cases (fn, call, expect, note) values
   ('set_impact_assessment_template(uuid,jsonb)', $c$select public.set_impact_assessment_template('{a_org}', null)$c$, 'empty', null),
   ('set_impact_assessment_gate(uuid,uuid)', $c$select public.set_impact_assessment_gate('{a_org}', '{a_phase}')$c$, 'empty', null),
   -- NHS-4
+  ('clinical_safety_readiness(uuid)', $c$select public.clinical_safety_readiness('{a_cs_project}')$c$, 'empty', null),
+  ('clinical_safety_gaps(uuid)', $c$select * from public.clinical_safety_gaps('{a_org}')$c$, 'empty', null),
+  ('submit_clinical_safety_document(uuid,timestamp with time zone)', $c$select public.submit_clinical_safety_document('{a_cs_document}')$c$, 'empty', null),
+  ('decide_clinical_safety_document(uuid,text,text)', $c$select public.decide_clinical_safety_document('{a_step}', 'approved')$c$, 'empty', null),
+  ('set_clinical_safety_settings(uuid,jsonb)', $c$select public.set_clinical_safety_settings('{a_org}', '{"acceptableRating": 5}')$c$, 'empty', null),
   ('efficiency_settings(uuid)', $c$select public.efficiency_settings('{a_org}')$c$, 'empty', null),
   ('set_efficiency_settings(uuid,jsonb)', $c$select public.set_efficiency_settings('{a_org}', '{"requireAssessment": false}')$c$, 'empty', null),
   ('efficiency_stage_check(uuid,text)', $c$select public.efficiency_stage_check('{a_efficiency_scheme}', 'in_delivery')$c$, 'empty', null),
