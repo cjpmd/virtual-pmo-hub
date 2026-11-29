@@ -55,6 +55,11 @@ import {
   _impact_negative_impacts,
 } from "./impact-assessment";
 import {
+  _clinical_hazards_by_rating,
+  _clinical_hazards_over_threshold,
+  _clinical_safety_status,
+} from "./clinical-safety";
+import {
   _efficiency_summary,
   _efficiency_breakdown,
   _efficiency_schemes_at_risk,
@@ -116,4 +121,7 @@ export const ALL_BLOCKS = [
   _efficiency_schemes_at_risk,
   _efficiency_recurrent,
   _partner_contributions,
-]; // 52 total
+  _clinical_hazards_by_rating,
+  _clinical_hazards_over_threshold,
+  _clinical_safety_status,
+]; // 55 total

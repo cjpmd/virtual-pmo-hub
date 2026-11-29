@@ -24,6 +24,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   ClipboardCheck,
+  Stethoscope,
   Target,
   Workflow,
   UsersRound,
@@ -149,6 +150,8 @@ export const sections: Section[] = [
       { to: "/governance/assurance", label: "Board assurance", icon: ShieldCheck },
       // NHS-3: shown only while the impact_assessment module is on.
       { to: "/governance/impact-assessments", label: "Impact assessments", icon: ClipboardCheck },
+      // NHS-6: shown only while the clinical_safety module is on.
+      { to: "/governance/clinical-safety", label: "Clinical safety", icon: Stethoscope },
       { to: "/governance/reports", label: "Reports", icon: FileBarChart },
       { to: "/governance/changes", label: "Changes", icon: GitFork },
       { to: "/governance/lessons", label: "Lessons", icon: BookOpenCheck, termKey: "lesson" },

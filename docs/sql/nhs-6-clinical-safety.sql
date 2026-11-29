@@ -84,6 +84,18 @@ $$;
 revoke execute on function private.clinical_safety_matrix_id(uuid) from public, anon;
 grant execute on function private.clinical_safety_matrix_id(uuid) to authenticated, service_role;
 
+-- Column default for hazards.risk_matrix_id (the system clinical matrix); the insert trigger
+-- replaces it with the organisation's clinical matrix for every client insert.
+create function private.clinical_safety_system_matrix_id()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$ select m.id from public.risk_matrices m where m.key = 'dcb_clinical' and m.organisation_id is null; $$;
+revoke execute on function private.clinical_safety_system_matrix_id() from public, anon;
+grant execute on function private.clinical_safety_system_matrix_id() to authenticated, service_role;
+
 create function private.risk_matrix_json(p_id uuid)
 returns jsonb
 language sql
@@ -159,7 +171,7 @@ create table public.hazards (
   effect text check (effect is null or length(effect) <= 8000),
   potential_harm text check (potential_harm is null or length(potential_harm) <= 8000),
   existing_controls text check (existing_controls is null or length(existing_controls) <= 8000),
-  risk_matrix_id uuid not null references public.risk_matrices (id),
+  risk_matrix_id uuid not null default private.clinical_safety_system_matrix_id() references public.risk_matrices (id),
   initial_severity integer not null check (initial_severity between 1 and 9),
   initial_likelihood integer not null check (initial_likelihood between 1 and 9),
   initial_rating integer not null default 0,
@@ -364,7 +376,8 @@ declare
   n_c integer;
 begin
   if tg_op = 'INSERT' then
-    if new.risk_matrix_id is null then
+    -- Clients never choose the matrix: always the organisation's clinical matrix.
+    if new.risk_matrix_id is null or current_user = 'authenticated' then
       new.risk_matrix_id := private.clinical_safety_matrix_id(new.organisation_id);
     end if;
     if current_user = 'authenticated' then
@@ -1034,7 +1047,7 @@ revoke execute on function public.decide_clinical_safety_document(uuid, text, te
 grant execute on function public.decide_clinical_safety_document(uuid, text, text) to authenticated;
 
 -- Admins set the organisation's clinical safety settings: acceptableRating (1–5, the default for
--- new projects), matrixKey (a matrix the organisation can use, lookup or product scored) and
+-- new projects), matrixKey (a lookup-scored matrix the organisation can use) and
 -- gatePhaseId (null switches the phase gate off). Keys not given are left as they are.
 create function public.set_clinical_safety_settings(p_org uuid, p_settings jsonb)
 returns jsonb
@@ -1060,9 +1073,10 @@ begin
     v_new := v_new || jsonb_build_object('acceptableRating', (p_settings ->> 'acceptableRating')::integer);
   end if;
   if p_settings ? 'matrixKey' then
+    -- Ratings are 1–5, so the matrix must be lookup-scored (a product-scored 5×5 runs to 25).
     if not exists (select 1 from public.risk_matrices m where m.key = p_settings ->> 'matrixKey'
-                   and (m.organisation_id = p_org or m.organisation_id is null)) then
-      raise exception 'Choose one of your organisation''s risk matrices.' using errcode = '22023';
+                   and (m.organisation_id = p_org or m.organisation_id is null) and m.score_method = 'lookup') then
+      raise exception 'Choose a clinical risk matrix that rates hazards 1 to 5.' using errcode = '22023';
     end if;
     v_new := v_new || jsonb_build_object('matrixKey', p_settings ->> 'matrixKey');
   end if;
@@ -1141,7 +1155,7 @@ create view public.v_clinical_safety_projects with (security_invoker = true) as
 select s.id, s.organisation_id, s.workspace_id, s.project_id, p.code as project_code, p.name as project_name,
   p.phase_id, s.applies, s.standard, s.cso_profile_id, pr.display_name as cso_name, s.acceptable_rating, s.gate_enabled,
   s.go_live_milestone_id, m.ref as go_live_ref, m.title as go_live_title, m.forecast_date as go_live_forecast,
-  m.actual_date as go_live_actual,
+  m.actual_date as go_live_actual, s.notes,
   (select count(*) from public.hazards h where h.project_id = s.project_id and h.status in ('open', 'mitigated'))::integer as open_hazards,
   (select count(*) from public.hazards h where h.project_id = s.project_id and h.status in ('open', 'mitigated')
      and coalesce(h.residual_rating, h.initial_rating) > s.acceptable_rating)::integer as over_threshold,
@@ -1205,11 +1219,14 @@ as $$
   select jsonb_build_object(
     'total', (select count(*) from r),
     'over_threshold', (select count(*) from r where over),
+    -- Every rating 1–5, labelled from the organisation's clinical matrix.
     'ratings', (select jsonb_agg(jsonb_build_object('rating', g.n,
-        'label', (select r2.band ->> 'label' from r r2 where r2.rating = g.n limit 1),
-        'colour', (select r2.band ->> 'colour' from r r2 where r2.rating = g.n limit 1),
+        'label', private.matrix_band(m.j, g.n) ->> 'label',
+        'colour', private.matrix_band(m.j, g.n) ->> 'colour',
         'count', (select count(*) from r where r.rating = g.n)) order by g.n)
-      from generate_series(1, 5) g(n)),
+      from generate_series(1, 5) g(n)
+      cross join (select private.risk_matrix_json(private.clinical_safety_matrix_id(
+                    nullif(ctx ->> 'organisation_id', '')::uuid)) as j) m),
     'projects', coalesce((select jsonb_agg(jsonb_build_object('project_id', x.project_id, 'project', x.project,
         'counts', x.counts, 'over_threshold', x.over_n, 'total', x.total) order by x.project)
       from (select pr.project_id, pr.project, count(*) as total, count(*) filter (where pr.over) as over_n,

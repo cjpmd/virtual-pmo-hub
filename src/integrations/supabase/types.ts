@@ -7400,7 +7400,7 @@ export type Database = {
           residual_rating?: number | null
           residual_severity?: number | null
           reviewed_on?: string | null
-          risk_matrix_id: string
+          risk_matrix_id?: string
           source?: string
           status?: string
           status_reason?: string | null
@@ -17191,6 +17191,7 @@ export type Database = {
           go_live_title: string | null
           id: string | null
           is_sample: boolean | null
+          notes: string | null
           open_hazards: number | null
           organisation_id: string | null
           over_threshold: number | null

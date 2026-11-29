@@ -145,6 +145,18 @@ export const qk = {
     template: (orgId: string) => ["org", orgId, "impact-assessments", "template"] as const,
     gaps: (orgId: string) => ["org", orgId, "impact-assessments", "gaps"] as const,
   },
+  /** NHS-6: clinical safety (a project's settings, hazards, documents; the register and gaps). */
+  clinicalSafety: {
+    all: (orgId: string) => ["org", orgId, "clinical-safety"] as const,
+    project: (orgId: string, projectId: string) =>
+      ["org", orgId, "clinical-safety", "project", projectId] as const,
+    history: (orgId: string, hazardId: string) =>
+      ["org", orgId, "clinical-safety", "history", hazardId] as const,
+    register: (orgId: string) => ["org", orgId, "clinical-safety", "register"] as const,
+    gaps: (orgId: string) => ["org", orgId, "clinical-safety", "gaps"] as const,
+    matrices: (orgId: string, key: string) =>
+      ["org", orgId, "clinical-safety", "matrices", key] as const,
+  },
   /** NHS-4: efficiency / savings schemes (CIP), their values, targets, settings and summaries. */
   efficiency: {
     all: (orgId: string) => ["org", orgId, "efficiency"] as const,

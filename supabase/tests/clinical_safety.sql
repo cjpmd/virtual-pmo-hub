@@ -125,6 +125,8 @@ select pg_temp.raises('settings: rating out of range refused',
   $$select public.set_clinical_safety_settings(pg_temp.c('org'), '{"acceptableRating": 7}')$$, '22023');
 select pg_temp.raises('settings: unknown matrix refused',
   $$select public.set_clinical_safety_settings(pg_temp.c('org'), '{"matrixKey": "nope"}')$$, '22023');
+select pg_temp.raises('settings: a product-scored matrix refused (ratings run past 5)',
+  $$select public.set_clinical_safety_settings(pg_temp.c('org'), '{"matrixKey": "nhs_5x5"}')$$, '22023');
 select pg_temp.as_user(pg_temp.c('contrib'));
 select pg_temp.raises('settings: admins only',
   $$select public.set_clinical_safety_settings(pg_temp.c('org'), '{"acceptableRating": 5}')$$, '42501');

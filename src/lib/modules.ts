@@ -135,8 +135,13 @@ export const MODULES: ModuleDefinition[] = [
     recommends: [],
     healthOnly: true,
     builtIn: "NHS-6",
-    navPaths: [],
-    reportBlocks: [],
+    ready: true,
+    navPaths: ["/governance/clinical-safety"],
+    reportBlocks: [
+      "clinical_hazards_by_rating",
+      "clinical_hazards_over_threshold",
+      "clinical_safety_status",
+    ],
   },
   {
     key: "cross_org",

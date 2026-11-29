@@ -12,6 +12,7 @@ import { DecisionPanel } from "@/components/decision-panel";
 import { DecisionLog } from "@/components/decision-log";
 import { DeliveryWorkspace } from "@/components/delivery-workspace";
 import { DependencyTab } from "@/components/dependency-tab";
+import { ClinicalSafetyTab } from "@/components/clinical-safety/clinical-safety-tab";
 import { ImpactAssessmentPanel } from "@/components/impact-assessment/impact-assessment-panel";
 import { ChangeBaselineAction } from "@/components/change-baseline";
 import { toBaselineChange } from "@/services/financials";
@@ -46,7 +47,7 @@ import {
 } from "@/hooks/use-hierarchy";
 import { useFormat } from "@/lib/format";
 import {
-  PROJECT_SUBTABS,
+  visibleSubtabs,
   defaultSub,
   projectPanelId,
   projectTabId,
@@ -55,6 +56,8 @@ import {
   type ProjectSubtab,
   type ProjectTab,
 } from "@/lib/project-tabs";
+import { isModuleEnabled, type ModuleKey } from "@/lib/modules";
+import { useSettings } from "@/services/settings";
 import { cn } from "@/lib/utils";
 import { useProjectAssurance } from "@/hooks/use-assurance";
 import { useStatusReports } from "@/hooks/use-status-reports";
@@ -144,12 +147,14 @@ function SubTabs({
   value: ProjectSubtab | undefined;
   onChange: (sub: ProjectSubtab) => void;
 }) {
+  const settings = useSettings();
+  const isModuleEnabledNow = (key: ModuleKey) => isModuleEnabled(key, settings);
   return (
     <nav
       aria-label={group === "plan" ? "Plan sections" : "RAID log sections"}
       className="-mt-2 flex gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-1 sm:w-fit"
     >
-      {PROJECT_SUBTABS[group].map((item) => (
+      {visibleSubtabs(group, isModuleEnabledNow).map((item) => (
         <button
           key={item.id}
           type="button"
@@ -398,6 +403,14 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
         <ImpactAssessmentPanel
           entityType="project"
           entityId={project.id}
+          workspaceId={project.workspaceId}
+        />
+      )}
+      {tab === "plan" && sub === "safety" && (
+        // NHS-6: the tab says when the clinical_safety module is off.
+        <ClinicalSafetyTab
+          projectId={project.id}
+          projectName={project.name}
           workspaceId={project.workspaceId}
         />
       )}

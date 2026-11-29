@@ -119,6 +119,22 @@ export function impactGatePhaseOf(value: unknown): string | null {
   return typeof gate["phaseId"] === "string" && gate["phaseId"] ? gate["phaseId"] : null;
 }
 
+/** NHS-6: settings.clinicalSafety with its defaults (rating 3, the DCB matrix, no phase gate). Pure. */
+export function clinicalSafetyOf(
+  value: unknown,
+): NonNullable<AppSettings["modules"]["clinicalSafety"]> {
+  const stored = isObject(value) ? value : {};
+  const rating = Number(stored["acceptableRating"]);
+  return {
+    acceptableRating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : 3,
+    matrixKey:
+      typeof stored["matrixKey"] === "string" && stored["matrixKey"]
+        ? stored["matrixKey"]
+        : "dcb_clinical",
+    gatePhaseId: impactGatePhaseOf(stored),
+  };
+}
+
 export async function loadOrgSettings(orgId: string, userId: string): Promise<OrgSettingsData> {
   const [
     org,
@@ -243,6 +259,7 @@ export async function loadOrgSettings(orgId: string, userId: string): Promise<Or
     enabled: toModuleMap(stored["modules"]),
     pack: toSectorPack(stored["pack"]),
     impactGatePhaseId: impactGatePhaseOf(stored["impactAssessment"]),
+    clinicalSafety: clinicalSafetyOf(stored["clinicalSafety"]),
   };
 
   const benefits = isObject(stored["benefits"]) ? stored["benefits"] : {};
