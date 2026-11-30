@@ -2,7 +2,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOrgId } from "@/components/auth/organisation-provider";
 import { qk } from "@/services/query-keys";
-import { listSampleIds, removeSampleData, seedSampleData } from "@/services/sample-data";
+import {
+  listSampleIds,
+  removeSampleData,
+  seedNhsSampleData,
+  seedSampleData,
+} from "@/services/sample-data";
 
 export function useSampleIds(enabled = true) {
   const orgId = useOrgId();
@@ -21,6 +26,7 @@ export function useSampleDataMutations() {
   const onSettled = () => queryClient.invalidateQueries({ queryKey: qk.org(orgId) });
   return {
     add: useMutation({ mutationFn: () => seedSampleData(orgId), onSettled }),
+    addNhs: useMutation({ mutationFn: () => seedNhsSampleData(orgId), onSettled }),
     remove: useMutation({ mutationFn: () => removeSampleData(orgId), onSettled }),
   };
 }

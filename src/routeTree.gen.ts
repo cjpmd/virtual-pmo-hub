@@ -29,6 +29,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MilestonesRouteImport } from './routes/milestones'
 import { Route as MyTimelineRouteImport } from './routes/my-timeline'
 import { Route as MyWorkRouteImport } from './routes/my-work'
+import { Route as NhsRouteImport } from './routes/nhs'
 import { Route as PartnerInviteRouteImport } from './routes/partner-invite'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
 import { Route as PricingRouteImport } from './routes/pricing'
@@ -236,6 +237,11 @@ const MyTimelineRoute = MyTimelineRouteImport.update({
 const MyWorkRoute = MyWorkRouteImport.update({
   id: '/my-work',
   path: '/my-work',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NhsRoute = NhsRouteImport.update({
+  id: '/nhs',
+  path: '/nhs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnerInviteRoute = PartnerInviteRouteImport.update({
@@ -824,6 +830,7 @@ export interface FileRoutesByFullPath {
   '/milestones': typeof MilestonesRoute
   '/my-timeline': typeof MyTimelineRoute
   '/my-work': typeof MyWorkRoute
+  '/nhs': typeof NhsRoute
   '/partner-invite': typeof PartnerInviteRoute
   '/portfolio': typeof PortfolioRouteWithChildren
   '/pricing': typeof PricingRoute
@@ -945,6 +952,7 @@ export interface FileRoutesByTo {
   '/milestones': typeof MilestonesRoute
   '/my-timeline': typeof MyTimelineRoute
   '/my-work': typeof MyWorkRoute
+  '/nhs': typeof NhsRoute
   '/partner-invite': typeof PartnerInviteRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -1064,6 +1072,7 @@ export interface FileRoutesById {
   '/milestones': typeof MilestonesRoute
   '/my-timeline': typeof MyTimelineRoute
   '/my-work': typeof MyWorkRoute
+  '/nhs': typeof NhsRoute
   '/partner-invite': typeof PartnerInviteRoute
   '/portfolio': typeof PortfolioRouteWithChildren
   '/pricing': typeof PricingRoute
@@ -1196,6 +1205,7 @@ export interface FileRouteTypes {
     | '/milestones'
     | '/my-timeline'
     | '/my-work'
+    | '/nhs'
     | '/partner-invite'
     | '/portfolio'
     | '/pricing'
@@ -1317,6 +1327,7 @@ export interface FileRouteTypes {
     | '/milestones'
     | '/my-timeline'
     | '/my-work'
+    | '/nhs'
     | '/partner-invite'
     | '/pricing'
     | '/privacy'
@@ -1435,6 +1446,7 @@ export interface FileRouteTypes {
     | '/milestones'
     | '/my-timeline'
     | '/my-work'
+    | '/nhs'
     | '/partner-invite'
     | '/portfolio'
     | '/pricing'
@@ -1566,6 +1578,7 @@ export interface RootRouteChildren {
   MilestonesRoute: typeof MilestonesRoute
   MyTimelineRoute: typeof MyTimelineRoute
   MyWorkRoute: typeof MyWorkRoute
+  NhsRoute: typeof NhsRoute
   PartnerInviteRoute: typeof PartnerInviteRoute
   PortfolioRoute: typeof PortfolioRouteWithChildren
   PricingRoute: typeof PricingRoute
@@ -1736,6 +1749,13 @@ declare module '@tanstack/react-router' {
       path: '/my-work'
       fullPath: '/my-work'
       preLoaderRoute: typeof MyWorkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nhs': {
+      id: '/nhs'
+      path: '/nhs'
+      fullPath: '/nhs'
+      preLoaderRoute: typeof NhsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partner-invite': {
@@ -2885,6 +2905,7 @@ const rootRouteChildren: RootRouteChildren = {
   MilestonesRoute: MilestonesRoute,
   MyTimelineRoute: MyTimelineRoute,
   MyWorkRoute: MyWorkRoute,
+  NhsRoute: NhsRoute,
   PartnerInviteRoute: PartnerInviteRoute,
   PortfolioRoute: PortfolioRouteWithChildren,
   PricingRoute: PricingRoute,

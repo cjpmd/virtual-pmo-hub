@@ -22,3 +22,13 @@ describe("isSample", () => {
     expect(isSample(ids, "project", "")).toBe(false);
   });
 });
+
+describe("NHS sample trust (NHS-8)", () => {
+  it("is not active until loaded", () => {
+    expect(emptySampleIds.nhsActive).toBe(false);
+  });
+  it("is recognised by its first programme's name", async () => {
+    const { NHS_SAMPLE_PROGRAMME } = await import("./sample-data");
+    expect(NHS_SAMPLE_PROGRAMME).toBe("Elective recovery");
+  });
+});

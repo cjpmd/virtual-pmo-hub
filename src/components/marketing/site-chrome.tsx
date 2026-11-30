@@ -158,6 +158,7 @@ const footerColumns = [
     title: "ORMO PMO",
     links: [
       { to: "/product", label: "Product" },
+      { to: "/nhs", label: "For the NHS" },
       { to: "/pricing", label: "Pricing" },
       { to: "/security", label: "Security" },
     ],

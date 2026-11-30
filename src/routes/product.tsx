@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteCtaBand, SiteFooter, SitePage } from "@/components/marketing/site-chrome";
 import { siteHead } from "@/components/marketing/site-head";
 import { SiteHero, SiteSectionHeading } from "@/components/marketing/site-page-parts";
@@ -142,6 +142,15 @@ function ProductPage() {
             </ul>
           </section>
         ))}
+
+        <p className="m-0 text-[15px] text-site-text-soft">
+          Working in the NHS? See{" "}
+          <Link to="/nhs" className="text-site-accent-strong">
+            ORMO PMO for the NHS
+          </Link>
+          : CIP tracking, QIA sign-off, the Board Assurance Framework, Five Case Model business
+          cases, clinical safety and ICS programmes.
+        </p>
 
         <SiteCtaBand title="See it with real data." primaryLabel="Start free trial">
           Explore the demo portfolio, or start a free trial with your own.

@@ -37,7 +37,7 @@ Lock: none
 | NHS-5 | done (lane B), merged via `nhs/integration-b` | nhs-b/5 | [#145](https://github.com/cjpmd/virtual-pmo-hub/pull/145) | Migrations `20261123084500`, `20261123091727`: apply before merging the integration PR. |
 | NHS-6 | done (draft PR, awaiting review) | nhs/6 | [#152](https://github.com/cjpmd/virtual-pmo-hub/pull/152) | Migration `20261129204000_nhs_6_clinical_safety` (not applied): project clinical safety settings, hazard log on the DCB clinical matrix with controls and history, versioned CRMP / safety case / hazard log with CSO sign-off, go-live gate (go-live milestone and optional gate phase), three report blocks. Screens: project Plan › Clinical safety, Governance › Clinical safety, Settings › Modules card; XLSX and PDF hazard log export. |
 | NHS-7 | done (lane B), merged via `nhs/integration-b` | nhs-b/7 | [#147](https://github.com/cjpmd/virtual-pmo-hub/pull/147) | Migrations `20261123133252`, `20261123134927`: apply before merging the integration PR. Sharing stays paused. |
-| NHS-8 | not started | | | |
+| NHS-8 | done (draft PR, awaiting review) | nhs/8 | [#153](https://github.com/cjpmd/virtual-pmo-hub/pull/153) | Migration `20261129213000_nhs_8_demo_dataset` (not applied): NHS starter directorates in the pack, `seed_nhs_sample_data` (Settings › Data › Add NHS sample trust), `remove_sample_data` covers the NHS records. Public `/nhs` page. Release notes and the full apply order: `docs/nhs-release-notes.md`. |
 
 ## Decisions for Chris
 
@@ -115,6 +115,13 @@ Lock: none
 - **NHS-6 / D7:** the three blocks (`clinical_hazards_by_rating`, `clinical_hazards_over_threshold`, `clinical_safety_status`) are partner-unsafe and not added to any committee template (same reasoning as NHS-3 D12 / NHS-4 D12). Add them to a pack from the block library.
 - **NHS-6 / D8:** exports: XLSX through a small in-house writer (`lib/xlsx-write.ts`, JSZip on demand, round-trip tested with the NHS-4 reader) and PDF through the browser's print to PDF (A4 landscape, the report print layout). No server PDF.
 - **NHS-6 / note:** `private.locked_gate_types` and `private.partner_unsafe_blocks` replaced (previous bodies plus the NHS-6 entries); `private.seed_module_defaults` not touched (the CSO role is seeded by a trigger when the module turns on, as NHS-5 does).
+- **NHS-8 / D1 (please validate):** starter directorates Medicine, Surgery, Women's and Children's, Clinical Support Services, Corporate Services are added to the Business units list by the NHS pack's core step (so the pack preview lists them). A value is skipped when the organisation already has an entry with the same name in any case, so nothing is duplicated, renamed, hidden or removed. Settings › Lists now says that schemes and targets keep the name they were saved with.
+- **NHS-8 / D2:** the demo is a separate RPC, `seed_nhs_sample_data` (Settings › Data › Add NHS sample trust, admins), layered on the GL-9 sample portfolio (added first if missing) rather than a change to `seed_sample_data`. Each part is added only while its module is on; it is refused while the NHS sample is active or when no NHS module is on. Sample data never counts for seats and is never auto-selected into packs (GL-9).
+- **NHS-8 / D3:** contents: 3 programmes, 4 projects, 18 CIP schemes in every stage across the five directorates with this year's monthly values and directorate targets, 3 QIAs (approved, awaiting sign-off, draft on a scheme), the EPMA hazard log (5 hazards) with an approved CRMP and a safety case awaiting the CSO, a Five Case case with an approved SOC and a draft OBC, a Finance & Performance Committee (sample) with 4 BAF risks and a draft pack from its template.
+- **NHS-8 / D4:** the ICS programme isn't shared: sharing needs a second organisation and new shares are paused (GL-10). Its description says it would be shared in a live ICS.
+- **NHS-8 / D5 (destructive, please confirm):** `remove_sample_data` now also sets sample schemes to rejected (so they stop counting), closes sample BAF risks, archives the sample committee and **deletes the efficiency targets the seeder marked "Sample target"**. Targets have no archive flag, and leaving sample targets would distort a real trust's gap to target. The delete runs only inside the function, and only on rows the seeder marked. Say if you'd rather keep them and clear them by hand.
+- **NHS-8 / D6:** `five_case` and `cross_org` are now marked ready in the module registry, so Settings › Modules no longer says their screens arrive later.
+- **NHS-8 / note:** the 24/11 plan addition for starter directorates was only on `nhs/integration-b` (never merged); it is carried into `docs/nhs-module-plan.md` on this branch.
 
 ## Run entries
 
@@ -220,4 +227,11 @@ Lock: none
   - Front end: Plan › Clinical safety (`components/clinical-safety/`), Governance › Clinical safety, Settings › Modules card, XLSX (`lib/xlsx-write.ts`) and PDF exports, block renderers `catalogue/clinical-safety.tsx` with a fixture captured locally. Types regenerated locally.
   - tsc (app and scripts), vitest (899), lint (0 errors), vite build pass. e2e and advisors not run.
   - Next: NHS-8 on `nhs/8` (from `nhs/6`).
+- **29/11/2026 21:12–21:40 UTC, NHS-8 (package done; interactive session at Chris's request):** new branch `nhs/8` from `nhs/6`, draft PR #153 (base `nhs/6`).
+  - Migration `20261129213000_nhs_8_demo_dataset` (starter directorates in `private.seed_module_defaults`, `seed_nhs_sample_data`, `remove_sample_data` extended) and `supabase/tests/nhs_demo_dataset.sql` (24 checks); `cross_tenant.sql` case for the new RPC; `nhs_modules.sql` and `board_assurance.sql` fingerprints skip the added directorates (as they do NHS-2's categories).
+  - Local DB suites pass (migrate from scratch, seed): cross_tenant (0 leaks), purge, read-only (46), every NHS suite, sample data, notifications, account closure, organisation export, collections, reports 1–5. `reports_phase6` fails as on main.
+  - Front end: Settings › Data › Add NHS sample trust; Settings › Lists note on directorates; public `/nhs` page linked from the footer and Product; `five_case` / `cross_org` marked ready. Types regenerated locally.
+  - Docs: `docs/nhs-release-notes.md` (what's in each package, the order to apply every NHS migration, defaults to validate, known limits); plan status updated.
+  - tsc (app and scripts), vitest (901), lint (0 errors), vite build pass. e2e and advisors not run.
+  - NHS-0 to NHS-8 are all built. Nothing is applied to production.
 

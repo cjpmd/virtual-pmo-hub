@@ -20737,6 +20737,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      seed_nhs_sample_data: { Args: { p_org: string }; Returns: Json }
       seed_sample_data: { Args: { p_org: string }; Returns: Json }
       set_business_case_approval_routes: {
         Args: { p_org: string; p_routes: Json }
