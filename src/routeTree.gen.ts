@@ -75,6 +75,7 @@ import { Route as DependenciesMapRouteImport } from './routes/dependencies.map'
 import { Route as GovernanceIndexRouteImport } from './routes/governance.index'
 import { Route as GovernanceAssuranceRouteImport } from './routes/governance.assurance'
 import { Route as GovernanceChangesRouteImport } from './routes/governance.changes'
+import { Route as GovernanceClinicalSafetyRouteImport } from './routes/governance.clinical-safety'
 import { Route as GovernanceCommitteePacksRouteImport } from './routes/governance.committee-packs'
 import { Route as GovernanceForumRouteImport } from './routes/governance.forum'
 import { Route as GovernanceImpactAssessmentsRouteImport } from './routes/governance.impact-assessments'
@@ -467,6 +468,12 @@ const GovernanceChangesRoute = GovernanceChangesRouteImport.update({
   path: '/changes',
   getParentRoute: () => GovernanceRoute,
 } as any)
+const GovernanceClinicalSafetyRoute =
+  GovernanceClinicalSafetyRouteImport.update({
+    id: '/clinical-safety',
+    path: '/clinical-safety',
+    getParentRoute: () => GovernanceRoute,
+  } as any)
 const GovernanceCommitteePacksRoute =
   GovernanceCommitteePacksRouteImport.update({
     id: '/committee-packs',
@@ -857,6 +864,7 @@ export interface FileRoutesByFullPath {
   '/dependencies/map': typeof DependenciesMapRoute
   '/governance/assurance': typeof GovernanceAssuranceRoute
   '/governance/changes': typeof GovernanceChangesRoute
+  '/governance/clinical-safety': typeof GovernanceClinicalSafetyRoute
   '/governance/committee-packs': typeof GovernanceCommitteePacksRoute
   '/governance/forum': typeof GovernanceForumRoute
   '/governance/impact-assessments': typeof GovernanceImpactAssessmentsRoute
@@ -971,6 +979,7 @@ export interface FileRoutesByTo {
   '/dependencies/map': typeof DependenciesMapRoute
   '/governance/assurance': typeof GovernanceAssuranceRoute
   '/governance/changes': typeof GovernanceChangesRoute
+  '/governance/clinical-safety': typeof GovernanceClinicalSafetyRoute
   '/governance/committee-packs': typeof GovernanceCommitteePacksRoute
   '/governance/forum': typeof GovernanceForumRoute
   '/governance/impact-assessments': typeof GovernanceImpactAssessmentsRoute
@@ -1095,6 +1104,7 @@ export interface FileRoutesById {
   '/dependencies/map': typeof DependenciesMapRoute
   '/governance/assurance': typeof GovernanceAssuranceRoute
   '/governance/changes': typeof GovernanceChangesRoute
+  '/governance/clinical-safety': typeof GovernanceClinicalSafetyRoute
   '/governance/committee-packs': typeof GovernanceCommitteePacksRoute
   '/governance/forum': typeof GovernanceForumRoute
   '/governance/impact-assessments': typeof GovernanceImpactAssessmentsRoute
@@ -1226,6 +1236,7 @@ export interface FileRouteTypes {
     | '/dependencies/map'
     | '/governance/assurance'
     | '/governance/changes'
+    | '/governance/clinical-safety'
     | '/governance/committee-packs'
     | '/governance/forum'
     | '/governance/impact-assessments'
@@ -1340,6 +1351,7 @@ export interface FileRouteTypes {
     | '/dependencies/map'
     | '/governance/assurance'
     | '/governance/changes'
+    | '/governance/clinical-safety'
     | '/governance/committee-packs'
     | '/governance/forum'
     | '/governance/impact-assessments'
@@ -1463,6 +1475,7 @@ export interface FileRouteTypes {
     | '/dependencies/map'
     | '/governance/assurance'
     | '/governance/changes'
+    | '/governance/clinical-safety'
     | '/governance/committee-packs'
     | '/governance/forum'
     | '/governance/impact-assessments'
@@ -2047,6 +2060,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GovernanceChangesRouteImport
       parentRoute: typeof GovernanceRoute
     }
+    '/governance/clinical-safety': {
+      id: '/governance/clinical-safety'
+      path: '/clinical-safety'
+      fullPath: '/governance/clinical-safety'
+      preLoaderRoute: typeof GovernanceClinicalSafetyRouteImport
+      parentRoute: typeof GovernanceRoute
+    }
     '/governance/committee-packs': {
       id: '/governance/committee-packs'
       path: '/committee-packs'
@@ -2605,6 +2625,7 @@ const GovernanceReportsRouteWithChildren =
 interface GovernanceRouteChildren {
   GovernanceAssuranceRoute: typeof GovernanceAssuranceRoute
   GovernanceChangesRoute: typeof GovernanceChangesRoute
+  GovernanceClinicalSafetyRoute: typeof GovernanceClinicalSafetyRoute
   GovernanceCommitteePacksRoute: typeof GovernanceCommitteePacksRoute
   GovernanceForumRoute: typeof GovernanceForumRoute
   GovernanceImpactAssessmentsRoute: typeof GovernanceImpactAssessmentsRoute
@@ -2618,6 +2639,7 @@ interface GovernanceRouteChildren {
 const GovernanceRouteChildren: GovernanceRouteChildren = {
   GovernanceAssuranceRoute: GovernanceAssuranceRoute,
   GovernanceChangesRoute: GovernanceChangesRoute,
+  GovernanceClinicalSafetyRoute: GovernanceClinicalSafetyRoute,
   GovernanceCommitteePacksRoute: GovernanceCommitteePacksRoute,
   GovernanceForumRoute: GovernanceForumRoute,
   GovernanceImpactAssessmentsRoute: GovernanceImpactAssessmentsRoute,

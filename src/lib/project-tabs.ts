@@ -26,6 +26,8 @@ export const PROJECT_SUBTABS = {
     { id: "tasks", label: "Tasks" },
     { id: "dependencies", label: "Dependencies" },
     { id: "gates", label: "Gates" },
+    // NHS-6: shown only while the clinical_safety module is on (visibleSubtabs).
+    { id: "safety", label: "Clinical safety" },
   ],
   raid: [
     { id: "risks", label: "Risks / Issues" },
@@ -50,6 +52,8 @@ const OLD_NAMES: Record<string, { tab: ProjectTab; sub?: ProjectSubtab }> = {
   tasks: { tab: "plan", sub: "tasks" },
   dependencies: { tab: "plan", sub: "dependencies" },
   gates: { tab: "plan", sub: "gates" },
+  safety: { tab: "plan", sub: "safety" },
+  "clinical-safety": { tab: "plan", sub: "safety" },
   raid: { tab: "raid", sub: "risks" },
   risks: { tab: "raid", sub: "risks" },
   issues: { tab: "raid", sub: "risks" },
@@ -64,6 +68,18 @@ const OLD_NAMES: Record<string, { tab: ProjectTab; sub?: ProjectSubtab }> = {
 const isTab = (value: string): value is ProjectTab => PROJECT_TABS.some((t) => t.id === value);
 const isGrouped = (tab: ProjectTab): tab is GroupedTab => tab in PROJECT_SUBTABS;
 const subsOf = (tab: GroupedTab): readonly { id: ProjectSubtab }[] => PROJECT_SUBTABS[tab];
+
+/** Sub-tabs owned by a module, hidden while it's off. */
+const MODULE_SUBTABS: Partial<Record<ProjectSubtab, "clinical_safety">> = {
+  safety: "clinical_safety",
+};
+
+/** A grouped tab's sub-tabs, without those whose module is off. Pure. */
+export const visibleSubtabs = (group: GroupedTab, moduleOn: (key: "clinical_safety") => boolean) =>
+  PROJECT_SUBTABS[group].filter((item) => {
+    const owner = MODULE_SUBTABS[item.id];
+    return !owner || moduleOn(owner);
+  });
 
 /** First sub-tab of a grouped tab; undefined for the others. */
 export const defaultSub = (tab: ProjectTab): ProjectSubtab | undefined =>

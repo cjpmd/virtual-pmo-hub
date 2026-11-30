@@ -8,6 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useOrganisation } from "@/components/auth/organisation-provider";
 import { ReadOnlyTip } from "@/components/org-access-banner";
+import { ClinicalSafetySettings } from "@/components/settings/clinical-safety-settings";
 import { ImpactAssessmentSettings } from "@/components/settings/impact-assessment-settings";
 import { FiveCaseRoutesCard } from "@/components/settings/five-case-routes-settings";
 import { SettingsCard, useCanEditSettings } from "@/components/settings/settings-shell";
@@ -53,6 +54,7 @@ export function ModulesSettings() {
       <ModulesCard />
       <GovernanceRolesCard />
       <ImpactAssessmentSettings />
+      <ClinicalSafetySettings />
       {settings.modules.enabled.five_case === true && <FiveCaseRoutesCard />}
     </div>
   );

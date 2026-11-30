@@ -278,6 +278,16 @@ export interface ModuleSettings {
    * an approved impact assessment (null = no gate). Written only by set_impact_assessment_gate.
    */
   impactGatePhaseId?: string | null;
+  /**
+   * NHS-6: settings.clinicalSafety, written only by set_clinical_safety_settings: the acceptable
+   * residual rating new projects start with, the clinical risk matrix key and the go-live gate
+   * phase (null = no phase gate; the go-live milestone gate works without it).
+   */
+  clinicalSafety?: {
+    acceptableRating: number;
+    matrixKey: string;
+    gatePhaseId: string | null;
+  };
 }
 
 export interface AppSettings {

@@ -525,6 +525,9 @@ describe("Phase 3 and 4 blocks", () => {
     efficiency_schemes_at_risk: {},
     efficiency_recurrent: {},
     partner_contributions: { organisations: [], projects: [] },
+    clinical_hazards_by_rating: { total: 0, over_threshold: 0, ratings: [], projects: [] },
+    clinical_hazards_over_threshold: { count: 0, rows: [] },
+    clinical_safety_status: { total: 0, ready: 0, gate_phase_on: false, rows: [] },
   };
   for (const [key, data] of Object.entries(EMPTY34)) {
     it(`${key} renders empty data`, () => {
@@ -541,10 +544,10 @@ describe("Phase 3 and 4 blocks", () => {
 });
 
 describe("ALL_BLOCKS registry (tree-shaking guard)", () => {
-  it("ALL_BLOCKS contains exactly 52 definitions", () => {
+  it("ALL_BLOCKS contains exactly 55 definitions", () => {
     // This test fails if a new block is added without updating catalogue/index.ts,
     // or if the explicit import chain is broken and blocks get tree-shaken.
-    expect(ALL_BLOCKS).toHaveLength(52);
+    expect(ALL_BLOCKS).toHaveLength(55);
   });
   it("ALL_BLOCKS matches what the registry contains", () => {
     const registryKeys = listBlocks()

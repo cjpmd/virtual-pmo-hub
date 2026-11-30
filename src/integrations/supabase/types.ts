@@ -2884,6 +2884,160 @@ export type Database = {
           },
         ]
       }
+      clinical_safety_documents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          document_id: string | null
+          gate_id: string | null
+          hazard_snapshot: Json | null
+          id: string
+          is_sample: boolean
+          kind: string
+          organisation_id: string
+          project_id: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          summary: string | null
+          superseded_at: string | null
+          title: string
+          updated_at: string
+          version: number
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          document_id?: string | null
+          gate_id?: string | null
+          hazard_snapshot?: Json | null
+          id?: string
+          is_sample?: boolean
+          kind: string
+          organisation_id: string
+          project_id: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          summary?: string | null
+          superseded_at?: string | null
+          title?: string
+          updated_at?: string
+          version?: number
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          document_id?: string | null
+          gate_id?: string | null
+          hazard_snapshot?: Json | null
+          id?: string
+          is_sample?: boolean
+          kind?: string
+          organisation_id?: string
+          project_id?: string
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          summary?: string | null
+          superseded_at?: string | null
+          title?: string
+          updated_at?: string
+          version?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_safety_documents_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_gate_id_organisation_id_fkey"
+            columns: ["gate_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "approval_gates"
+            referencedColumns: ["id", "organisation_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clinical_safety_documents_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       collection_projects: {
         Row: {
           award_amount: number | null
@@ -6939,6 +7093,433 @@ export type Database = {
           },
         ]
       }
+      hazard_controls: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string
+          due_date: string | null
+          evidence: string | null
+          hazard_id: string
+          id: string
+          is_sample: boolean
+          organisation_id: string
+          owner_id: string | null
+          project_id: string
+          sort_order: number
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description: string
+          due_date?: string | null
+          evidence?: string | null
+          hazard_id: string
+          id?: string
+          is_sample?: boolean
+          organisation_id: string
+          owner_id?: string | null
+          project_id: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_date?: string | null
+          evidence?: string | null
+          hazard_id?: string
+          id?: string
+          is_sample?: boolean
+          organisation_id?: string
+          owner_id?: string | null
+          project_id?: string
+          sort_order?: number
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hazard_controls_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_hazard_id_workspace_id_fkey"
+            columns: ["hazard_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "hazards"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_hazard_id_workspace_id_fkey"
+            columns: ["hazard_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_hazards"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_owner_id_organisation_id_fkey"
+            columns: ["owner_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "organisation_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_controls_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      hazard_history: {
+        Row: {
+          action: string
+          changed_at: string
+          changed_by: string | null
+          changes: Json
+          hazard_id: string
+          id: string
+          organisation_id: string
+          project_id: string
+          workspace_id: string
+        }
+        Insert: {
+          action: string
+          changed_at?: string
+          changed_by?: string | null
+          changes?: Json
+          hazard_id: string
+          id?: string
+          organisation_id: string
+          project_id: string
+          workspace_id: string
+        }
+        Update: {
+          action?: string
+          changed_at?: string
+          changed_by?: string | null
+          changes?: Json
+          hazard_id?: string
+          id?: string
+          organisation_id?: string
+          project_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hazard_history_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hazard_history_hazard_id_workspace_id_fkey"
+            columns: ["hazard_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "hazards"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_hazard_id_workspace_id_fkey"
+            columns: ["hazard_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_hazards"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazard_history_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      hazards: {
+        Row: {
+          causes: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          effect: string | null
+          existing_controls: string | null
+          id: string
+          initial_likelihood: number
+          initial_rating: number
+          initial_severity: number
+          is_sample: boolean
+          organisation_id: string
+          owner_id: string | null
+          potential_harm: string | null
+          project_id: string
+          raised_on: string
+          ref: string
+          residual_likelihood: number | null
+          residual_rating: number | null
+          residual_severity: number | null
+          reviewed_on: string | null
+          risk_matrix_id: string
+          source: string
+          status: string
+          status_reason: string | null
+          supplier_ref: string | null
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          causes?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          effect?: string | null
+          existing_controls?: string | null
+          id?: string
+          initial_likelihood: number
+          initial_rating?: number
+          initial_severity: number
+          is_sample?: boolean
+          organisation_id: string
+          owner_id?: string | null
+          potential_harm?: string | null
+          project_id: string
+          raised_on?: string
+          ref: string
+          residual_likelihood?: number | null
+          residual_rating?: number | null
+          residual_severity?: number | null
+          reviewed_on?: string | null
+          risk_matrix_id?: string
+          source?: string
+          status?: string
+          status_reason?: string | null
+          supplier_ref?: string | null
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          causes?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          effect?: string | null
+          existing_controls?: string | null
+          id?: string
+          initial_likelihood?: number
+          initial_rating?: number
+          initial_severity?: number
+          is_sample?: boolean
+          organisation_id?: string
+          owner_id?: string | null
+          potential_harm?: string | null
+          project_id?: string
+          raised_on?: string
+          ref?: string
+          residual_likelihood?: number | null
+          residual_rating?: number | null
+          residual_severity?: number | null
+          reviewed_on?: string | null
+          risk_matrix_id?: string
+          source?: string
+          status?: string
+          status_reason?: string | null
+          supplier_ref?: string | null
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hazards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hazards_owner_id_organisation_id_fkey"
+            columns: ["owner_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "organisation_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_risk_matrix_id_fkey"
+            columns: ["risk_matrix_id"]
+            isOneToOne: false
+            referencedRelation: "risk_matrices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hazards_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       health_snapshots: {
         Row: {
           benefit: Database["public"]["Enums"]["health"] | null
@@ -10945,6 +11526,152 @@ export type Database = {
           },
           {
             foreignKeyName: "project_buckets_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      project_clinical_safety: {
+        Row: {
+          acceptable_rating: number
+          applies: boolean
+          created_at: string
+          created_by: string | null
+          cso_profile_id: string | null
+          gate_enabled: boolean
+          go_live_milestone_id: string | null
+          id: string
+          is_sample: boolean
+          notes: string | null
+          organisation_id: string
+          project_id: string
+          standard: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          acceptable_rating?: number
+          applies?: boolean
+          created_at?: string
+          created_by?: string | null
+          cso_profile_id?: string | null
+          gate_enabled?: boolean
+          go_live_milestone_id?: string | null
+          id?: string
+          is_sample?: boolean
+          notes?: string | null
+          organisation_id: string
+          project_id: string
+          standard?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          acceptable_rating?: number
+          applies?: boolean
+          created_at?: string
+          created_by?: string | null
+          cso_profile_id?: string | null
+          gate_enabled?: boolean
+          go_live_milestone_id?: string | null
+          id?: string
+          is_sample?: boolean
+          notes?: string | null
+          organisation_id?: string
+          project_id?: string
+          standard?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_clinical_safety_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_go_live_milestone_id_project_id_fkey"
+            columns: ["go_live_milestone_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "milestones"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_go_live_milestone_id_project_id_fkey"
+            columns: ["go_live_milestone_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "v_milestones"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_go_live_milestone_id_project_id_fkey"
+            columns: ["go_live_milestone_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_gates"
+            referencedColumns: ["milestone_id", "project_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_organisation_id_cso_profile_id_fkey"
+            columns: ["organisation_id", "cso_profile_id"]
+            isOneToOne: false
+            referencedRelation: "organisation_members"
+            referencedColumns: ["organisation_id", "profile_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_workspace_id_organisation_id_fkey"
             columns: ["workspace_id", "organisation_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -16448,6 +17175,122 @@ export type Database = {
           },
         ]
       }
+      v_clinical_safety_projects: {
+        Row: {
+          acceptable_rating: number | null
+          applies: boolean | null
+          blockers: string[] | null
+          cso_name: string | null
+          cso_profile_id: string | null
+          documents: Json | null
+          gate_enabled: boolean | null
+          go_live_actual: string | null
+          go_live_forecast: string | null
+          go_live_milestone_id: string | null
+          go_live_ref: string | null
+          go_live_title: string | null
+          id: string | null
+          is_sample: boolean | null
+          notes: string | null
+          open_hazards: number | null
+          organisation_id: string | null
+          over_threshold: number | null
+          phase_id: string | null
+          project_code: string | null
+          project_id: string | null
+          project_name: string | null
+          standard: string | null
+          updated_at: string | null
+          workspace_id: string | null
+          worst_rating: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_clinical_safety_go_live_milestone_id_project_id_fkey"
+            columns: ["go_live_milestone_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "milestones"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_go_live_milestone_id_project_id_fkey"
+            columns: ["go_live_milestone_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "v_milestones"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_go_live_milestone_id_project_id_fkey"
+            columns: ["go_live_milestone_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_gates"
+            referencedColumns: ["milestone_id", "project_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_organisation_id_cso_profile_id_fkey"
+            columns: ["organisation_id", "cso_profile_id"]
+            isOneToOne: false
+            referencedRelation: "organisation_members"
+            referencedColumns: ["organisation_id", "profile_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_clinical_safety_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       v_decisions: {
         Row: {
           can_record: boolean | null
@@ -16509,14 +17352,14 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "decisions_chosen_option_fkey"
-            columns: ["chosen_option_id", "id"]
+            columns: ["chosen_option_id", "pending_successor_id"]
             isOneToOne: false
             referencedRelation: "decision_options"
             referencedColumns: ["id", "decision_id"]
           },
           {
             foreignKeyName: "decisions_chosen_option_fkey"
-            columns: ["chosen_option_id", "pending_successor_id"]
+            columns: ["chosen_option_id", "id"]
             isOneToOne: false
             referencedRelation: "decision_options"
             referencedColumns: ["id", "decision_id"]
@@ -17028,6 +17871,118 @@ export type Database = {
           },
           {
             foreignKeyName: "forums_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      v_hazards: {
+        Row: {
+          causes: string | null
+          controls_done: number | null
+          controls_total: number | null
+          created_at: string | null
+          current_band: Json | null
+          current_rating: number | null
+          description: string | null
+          effect: string | null
+          existing_controls: string | null
+          id: string | null
+          initial_likelihood: number | null
+          initial_rating: number | null
+          initial_severity: number | null
+          is_sample: boolean | null
+          organisation_id: string | null
+          over_threshold: boolean | null
+          owner_id: string | null
+          owner_name: string | null
+          potential_harm: string | null
+          project_code: string | null
+          project_id: string | null
+          project_name: string | null
+          raised_on: string | null
+          ref: string | null
+          residual_likelihood: number | null
+          residual_rating: number | null
+          residual_severity: number | null
+          reviewed_on: string | null
+          risk_matrix_id: string | null
+          source: string | null
+          status: string | null
+          status_reason: string | null
+          supplier_ref: string | null
+          title: string | null
+          updated_at: string | null
+          workspace_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hazards_owner_id_organisation_id_fkey"
+            columns: ["owner_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id", "organisation_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "hazards_risk_matrix_id_fkey"
+            columns: ["risk_matrix_id"]
+            isOneToOne: false
+            referencedRelation: "risk_matrices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hazards_workspace_id_organisation_id_fkey"
             columns: ["workspace_id", "organisation_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -18887,6 +19842,18 @@ export type Database = {
         Args: { p_request_id: string; p_requester: string }
         Returns: Json
       }
+      clinical_safety_gaps: {
+        Args: { p_org: string }
+        Returns: {
+          blockers: string[]
+          code: string
+          go_live_done: boolean
+          name: string
+          phase_name: string
+          project_id: string
+        }[]
+      }
+      clinical_safety_readiness: { Args: { p_project: string }; Returns: Json }
       close_financial_period: {
         Args: { p_month: string; p_organisation_id: string }
         Returns: {
@@ -18990,6 +19957,37 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "approval_steps"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      decide_clinical_safety_document: {
+        Args: { p_comment?: string; p_decision: string; p_step: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          document_id: string | null
+          gate_id: string | null
+          hazard_snapshot: Json | null
+          id: string
+          is_sample: boolean
+          kind: string
+          organisation_id: string
+          project_id: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          summary: string | null
+          superseded_at: string | null
+          title: string
+          updated_at: string
+          version: number
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "clinical_safety_documents"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -19744,6 +20742,10 @@ export type Database = {
         Args: { p_org: string; p_routes: Json }
         Returns: Json
       }
+      set_clinical_safety_settings: {
+        Args: { p_org: string; p_settings: Json }
+        Returns: Json
+      }
       set_efficiency_settings: {
         Args: { p_org: string; p_settings: Json }
         Returns: Json
@@ -19825,6 +20827,37 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "business_case_versions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      submit_clinical_safety_document: {
+        Args: { p_id: string; p_updated_at?: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          document_id: string | null
+          gate_id: string | null
+          hazard_snapshot: Json | null
+          id: string
+          is_sample: boolean
+          kind: string
+          organisation_id: string
+          project_id: string
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          summary: string | null
+          superseded_at: string | null
+          title: string
+          updated_at: string
+          version: number
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "clinical_safety_documents"
           isOneToOne: true
           isSetofReturn: false
         }

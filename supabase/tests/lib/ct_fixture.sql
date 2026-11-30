@@ -325,6 +325,12 @@ begin
     ('impact_assessment_decisions', $s$insert into public.impact_assessment_decisions (assessment_id, version, decision, comment)
        select a.id, 0, 'returned', 'GL10' from public.impact_assessments a
        where a.organisation_id = %1$L order by a.created_at, a.id limit 1$s$),
+    -- NHS-6: the filler's CSO doesn't hold the role; one project's settings, no CSO.
+    ('project_clinical_safety', $s$insert into public.project_clinical_safety (project_id)
+       select p.id from public.projects p
+       where p.organisation_id = %1$L and p.archived_at is null
+         and not exists (select 1 from public.project_clinical_safety s where s.project_id = p.id)
+       order by p.created_at, p.id limit 1$s$),
     -- NHS-4: the filler's year is out of range; one workspace-wide target.
     ('efficiency_targets', $s$insert into public.efficiency_targets (workspace_id, financial_year, amount)
        select w.id, 2026, 1000 from public.workspaces w where w.organisation_id = %1$L

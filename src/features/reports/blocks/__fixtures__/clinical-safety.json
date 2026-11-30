@@ -1,0 +1,102 @@
+{
+  "clinical_safety_status": {
+    "rows": [
+      {
+        "cso": "Jo Patel",
+        "crmp": null,
+        "ready": false,
+        "go_live": "Go live",
+        "project": "ELE Electronic prescribing",
+        "blockers": [
+          "1 open hazard above the acceptable rating (2); worst 5."
+        ],
+        "standard": "both",
+        "is_sample": false,
+        "acceptable": 2,
+        "project_id": "00000000-0000-4000-8000-000000000001",
+        "safety_case": {
+          "latest_status": "approved",
+          "latest_version": 2,
+          "approved_version": 2
+        },
+        "open_hazards": 2,
+        "worst_rating": 5,
+        "go_live_actual": "2026-11-29",
+        "over_threshold": 1,
+        "go_live_forecast": "2026-12-29"
+      }
+    ],
+    "ready": 0,
+    "total": 1,
+    "gate_phase_on": true
+  },
+  "clinical_hazards_by_rating": {
+    "total": 2,
+    "ratings": [
+      {
+        "count": 0,
+        "label": "1 Acceptable",
+        "colour": "#2e7d52",
+        "rating": 1
+      },
+      {
+        "count": 1,
+        "label": "2 Acceptable where further reduction isn't practicable",
+        "colour": "#65a30d",
+        "rating": 2
+      },
+      {
+        "count": 0,
+        "label": "3 Undesirable: accept only with CSO and stakeholder agreement",
+        "colour": "#ca8a04",
+        "rating": 3
+      },
+      {
+        "count": 0,
+        "label": "4 Unacceptable",
+        "colour": "#c2410c",
+        "rating": 4
+      },
+      {
+        "count": 1,
+        "label": "5 Unacceptable: stop",
+        "colour": "#b3261e",
+        "rating": 5
+      }
+    ],
+    "projects": [
+      {
+        "total": 2,
+        "counts": {
+          "2": 1,
+          "5": 1
+        },
+        "project": "ELE Electronic prescribing",
+        "project_id": "00000000-0000-4000-8000-000000000001",
+        "over_threshold": 1
+      }
+    ],
+    "over_threshold": 1
+  },
+  "clinical_hazards_over_threshold": {
+    "rows": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "ref": "HAZ-002",
+        "band": "5 Unacceptable: stop",
+        "owner": null,
+        "title": "Alert fatigue",
+        "colour": "#b3261e",
+        "rating": 5,
+        "status": "open",
+        "project": "ELE Electronic prescribing",
+        "is_sample": false,
+        "acceptable": 2,
+        "reviewed_on": null,
+        "controls_done": 1,
+        "controls_total": 1
+      }
+    ],
+    "count": 1
+  }
+}
