@@ -18,7 +18,7 @@ export type OverviewTarget =
 /**
  * The project overview's light working area (project overview design, Stage 4): schedule
  * forecast, milestone slippage, delivery profile and health by dimension, last highlight report
- * and top risks. Same get_project_overview call as the dark band (shared through the query cache).
+ * and top risks. Same get_project_overview call as the band (shared through the query cache).
  */
 export function ProjectOverviewWork({
   project,

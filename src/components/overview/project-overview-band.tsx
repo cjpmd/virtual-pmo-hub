@@ -20,7 +20,7 @@ const monthName = (month: string) =>
   });
 
 /**
- * The project overview's second dark band (project overview design, Stage 3): summary strip,
+ * The project overview's second band (project overview design, Stage 3): summary strip,
  * progress chart and assurance signals, plus the status bar. One RPC (get_project_overview)
  * feeds the shared builders and components with scope = "project".
  */

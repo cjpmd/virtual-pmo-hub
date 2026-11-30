@@ -151,8 +151,8 @@
 
 :root {
   /* ---- App frame and overview tokens (portfolio-overview-spec §2) -------------
-   * The spec's values. The header, rail and top band always use the dark set (they carry
-   * the .dark class); the rest of the page follows the user's theme.
+   * The spec's values. The rail always uses the dark set (it carries the .dark class); the
+   * header, top band and the rest of the page follow the user's theme.
    */
   --pmo-bg: #f4f6fa;
   --pmo-panel: #ffffff;

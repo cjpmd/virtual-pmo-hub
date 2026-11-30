@@ -296,7 +296,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <ShellSlotsContext.Provider value={{ band: bandNode, status: statusNode }}>
         <HealthRefreshWatcher />
         <div className="min-h-screen bg-background text-foreground">
-          {/* The rail and header always use the dark tokens: with the top band they frame the page. */}
+          {/* The rail keeps the dark tokens; the header and top band sit on the page background. */}
           <aside
             aria-label="Main navigation"
             className={cn(
@@ -577,7 +577,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               collapsed ? "min-[900px]:pl-16" : "min-[900px]:pl-[220px]",
             )}
           >
-            <header className="dark sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-pmo-line bg-pmo-panel px-3 font-geist text-pmo-text sm:px-5">
+            <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-pmo-line bg-background px-3 font-geist text-foreground sm:px-5">
               <Button
                 variant="ghost"
                 size="icon"
@@ -775,10 +775,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </header>
 
-            {/* Dark top band: filled by pages through <TopBand>; empty (no height) otherwise. */}
+            {/* Top band: filled by pages through <TopBand>; empty (no height) otherwise. It uses
+                the page background, so it reads as one surface with the body. */}
             {/* GL-5: trial, payment and read-only banner (nothing for demo or a healthy plan). */}
             <OrgAccessBanner />
-            <div ref={setBandNode} className="dark bg-pmo-bg font-geist text-pmo-text" />
+            <div ref={setBandNode} className="bg-background font-geist text-foreground" />
 
             <main
               key={formatKey}

@@ -31,14 +31,14 @@ Chart series colours (same in both themes): spend #4C86FF, tasks #A78BFA, milest
 Rules:
 - Fonts: Geist for text, Geist Mono for every number. Numbers use `font-variant-numeric: tabular-nums` and are right-aligned in tables.
 - **Colour means good or bad, never up or down.** A rising forecast or overspend is bad (red); a falling one is good (green).
-- The top band (header, summary strip, chart, signals) always uses the dark tokens. The rest of the page follows the user's theme.
+- The top band (header, summary strip, chart, signals) sits on the page background and follows the user's theme. The left rail keeps the dark tokens.
 - Status is never colour alone: always a label, a count or a shape (ring vs dot) as well.
 
 ## 3. Page layout, top to bottom
 
-1. **Header** (dark band).
-2. **Summary strip** (dark band): approved budget, forecast, variance, spent to date, projects on track, milestones due in 30 days, report-vs-data gaps. Each shows its change since last month.
-3. **Progress chart + Signals** (dark band), side by side; stacks on narrow screens.
+1. **Header** (top band).
+2. **Summary strip** (top band): approved budget, forecast, variance, spent to date, projects on track, milestones due in 30 days, report-vs-data gaps. Each shows its change since last month.
+3. **Progress chart + Signals** (top band), side by side; stacks on narrow screens.
 4. **Programme strip**: "Whole portfolio" card plus one card per programme, full width, wraps on small screens. Selecting a card filters everything below it (and the chart and signals) to that programme. URL carries the selection (`?programme=<code>`).
 5. **Headline row**: headline sentence, Live / Board report switch, Export board pack button.
 6. **Project watchlist** (left, wide) with **Delivery health** and **Health by dimension** stacked on the right.
@@ -49,8 +49,8 @@ Rules:
 
 The app keeps its existing left-hand navigation (Home, Portfolio, Delivery, Resources, Governance, Benefits, Insights, Settings). The design's top-bar links in the reference file are placeholders for the tabs *within* a section, not a replacement for the side navigation.
 
-- **Left rail = sections.** Restyle it as a slim icon rail using the dark tokens, so it joins the dark top band and forms one frame around the page. Collapsed by default at 64px (icon plus tooltip and accessible label); expands to 220px with labels via a toggle, and the choice is remembered per user. On wide screens (1600px+) it may default to expanded.
-- **Top tabs = pages within the current section.** For Portfolio: Overview, Programmes, Projects, Collections, Roadmap, Requests (as today). They sit in the dark header band.
+- **Left rail = sections.** Restyle it as a slim icon rail using the dark tokens, so it forms a distinct frame beside the light page. Collapsed by default at 64px (icon plus tooltip and accessible label); expands to 220px with labels via a toggle, and the choice is remembered per user. On wide screens (1600px+) it may default to expanded.
+- **Top tabs = pages within the current section.** For Portfolio: Overview, Programmes, Projects, Collections, Roadmap, Requests (as today). They sit in the header band.
 - **Header right:** workspace switcher, search (Cmd/Ctrl K), notifications, theme, user menu.
 - The programme strip, chart, watchlist and everything else lay out in the space to the right of the rail; widths in the reference assume the rail is collapsed.
 - Below 900px the rail becomes a bottom sheet / hamburger menu.
@@ -120,7 +120,7 @@ Board report view: the Live / Board report switch rearranges the same components
 
 ## 9. Stages
 
-1. Tokens + SummaryStrip + StatusBar + layout shell with the dark band. Stop with screenshots in light and dark.
+1. Tokens + SummaryStrip + StatusBar + layout shell with the top band. Stop with screenshots in light and dark.
 2. ProgressChart with all series, tabs, markers, crosshair, accessible table. Stop.
 3. ProgrammeCard strip with filtering, ProjectWatchlist, SignalsList. Stop.
 4. Restyle the four existing charts, headline sentence, the RPC and timings, advisors. Stop.

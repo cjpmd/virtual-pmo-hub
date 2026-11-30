@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ShellSlotsContext } from "@/components/shell-slots-context";
 
-/** Content for the dark top band under the header. Always rendered with the dark tokens. */
+/** Content for the top band under the header. Sits on the page background, so it follows the user's theme. */
 export function TopBand({ children }: { children: ReactNode }) {
   const { band } = useContext(ShellSlotsContext);
   return band ? createPortal(children, band) : null;

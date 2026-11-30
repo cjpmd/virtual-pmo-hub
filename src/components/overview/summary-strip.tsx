@@ -12,7 +12,7 @@ const toneClass: Record<Tone, string> = {
  * The overview's headline figures: label, value and change since last month per cell. Change
  * colour follows the metric's good/bad direction (METRIC_SENSE), never up or down, and is always
  * paired with an arrow and words. Uses the pmo tokens, so it follows whichever theme wraps it
- * (the dark top band on the overview).
+ * (the top band on the overview).
  */
 export function SummaryStrip({
   metrics,

@@ -1,4 +1,4 @@
-// Persistent project header (every tab), on the dark top band: breadcrumb, title, chips, actions,
+// Persistent project header (every tab), on the top band: breadcrumb, title, chips, actions,
 // lifecycle stepper, people and dates, the health bar and the tab strip
 // (docs/design/project-overview-design.html). Every RAG here comes from the v_* views:
 // declared/evidenced/divergence from v_project_divergence (AssuranceRow), the dimensions and the

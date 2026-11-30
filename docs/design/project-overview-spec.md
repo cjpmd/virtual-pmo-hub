@@ -25,10 +25,10 @@ Stages 1 to 5 (October 2026), the data rules it relies on, and what changes when
 
 ## 2. Page layout
 
-1. **Header** (dark band, Stage 1): breadcrumb, chips, actions (Business case, Issue task, ⋯
+1. **Header** (top band, Stage 1): breadcrumb, chips, actions (Business case, Issue task, ⋯
    menu), lifecycle stepper, people and dates, health bar (declared ring vs evidenced dot,
    divergence wording, Add justification), tabs. `?dialog=justify` opens Add justification.
-2. **Second dark band** (Overview only, `components/overview/project-overview-band.tsx`):
+2. **Second band** (Overview only, `components/overview/project-overview-band.tsx`):
    SummaryStrip, ProgressChart and SignalsList.
 3. **Light working area** (`project-overview-work.tsx`), in order: Schedule forecast card;
    MilestoneSlippage (full width); MilestoneDeliveryProfile + HealthByDimension (2:1); Last
