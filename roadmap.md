@@ -1,5 +1,10 @@
 # ORMO PMO prototype
 
+## SEO findings — approved scope
+- [x] Replace generic workspace fallback metadata; public page metadata stays unchanged (the leftover Twitter account tag was already absent).
+- [x] Add the approved static marketing/legal sitemap and robots discovery link, without generated lastmod dates.
+- [x] Verify sitemap (HTTP 200 and valid XML), eight public pages' distinct metadata, 901 tests, lint and automatic build; the two shared-metadata findings remain unresolved because private pages still inherit fallback text. Live changes require publication.
+
 ## View demo
 - [x] Add home-page and no-organisation demo entry buttons.
 - [x] Wire email confirmation to the approved viewer RPC and demo portfolio, skipping organisation setup without enabling general organisation sign-up.

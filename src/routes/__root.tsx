@@ -104,16 +104,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ORMO PMO" },
+      { title: "Your PMO workspace — ORMO PMO" },
       {
         name: "description",
-        content: "Portfolio, programme and project management for any organisation's PMO.",
+        content:
+          "Sign in to ORMO PMO to see your organisation's portfolios, programmes, projects, risks, decisions and reports.",
       },
       { name: "author", content: "ORMO PMO" },
-      { property: "og:title", content: "ORMO PMO" },
+      { property: "og:title", content: "Your PMO workspace — ORMO PMO" },
       {
         property: "og:description",
-        content: "Portfolio, programme and project management for any organisation's PMO.",
+        content:
+          "Sign in to ORMO PMO to see your organisation's portfolios, programmes, projects, risks, decisions and reports.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

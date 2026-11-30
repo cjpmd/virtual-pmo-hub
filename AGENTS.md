@@ -11,6 +11,8 @@
 
 ## Project rules
 
+- Keep the public marketing and legal URL inventory in `public/sitemap.xml` and its discovery link in `public/robots.txt`; review the static list when adding public content so private app and account pages remain excluded, and omit dates without authoritative page-specific change timestamps.
+
 - Demo entry uses the public `/auth/demo` route and `joinDemoAsViewer` service backed only by the approved RPC; it confirms email before joining and refreshes organisation caches before opening the portfolio.
 
 - Boards, forum details and meeting details share the existing governance/forum route and forum hooks; this preserves one source of forum data and access rules.
