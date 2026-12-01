@@ -70,7 +70,9 @@ export function ProgressChart({
   const chips = (tabs[tab]?.chips ?? []).filter((key) => data.available.has(key));
   const visible = chips.filter((key) => on.has(key));
   const focus = hovered !== null && visible.includes(hovered) ? hovered : null;
-  const lead = tabs[tab]?.lead;
+  // The filled series: the tab's lead, or the chip / line under the pointer (risks use their own
+  // count axis, so they never take the fill).
+  const lead = focus && focus !== "risks" ? focus : tabs[tab]?.lead;
   const selectTab = (next: ChartTab) => {
     setTab(next);
     setOn(new Set(tabs[next]?.on));
@@ -370,10 +372,8 @@ export function ProgressChart({
                 x2={x(todayIndex)}
                 y1={pad.top}
                 y2={pad.top + innerH}
-                stroke="var(--pmo-text)"
+                stroke="var(--pmo-accent)"
                 strokeWidth={1}
-                strokeDasharray="3 3"
-                opacity={0.6}
               />
               {/* A filled pill at the top of the line marks the split between actual and forecast. */}
               <rect
@@ -567,7 +567,7 @@ export function ProgressChart({
                 aria-label={`${items.length > 1 ? `${items.length} markers: ` : ""}${items
                   .map((m) => `${kindLabel(m.kind)}: ${m.label}, ${m.date}`)
                   .join("; ")}`}
-                className="outline-none [&:focus>polygon]:stroke-pmo-text"
+                className="group outline-none [&:focus>polygon]:stroke-pmo-text"
               >
                 <title>
                   {items.map((m) => `${kindLabel(m.kind)}: ${m.label} (${dmy(m.date)})`).join("\n")}
@@ -583,6 +583,7 @@ export function ProgressChart({
                   }
                   stroke="var(--pmo-panel)"
                   strokeWidth={1}
+                  className="opacity-60 transition-opacity group-hover:opacity-100 group-focus:opacity-100"
                 />
                 {items.length > 1 && (
                   <text
@@ -590,7 +591,7 @@ export function ProgressChart({
                     y={15.5}
                     fontSize={9.5}
                     fill="var(--pmo-muted)"
-                    className="font-geist-mono tabular-nums"
+                    className="font-geist-mono tabular-nums opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100"
                   >
                     {items.length}
                   </text>

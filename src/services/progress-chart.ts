@@ -144,7 +144,7 @@ export const TABS: Record<ChartTab, ChartTabPreset> = {
       "benefits",
     ],
     on: ["spend", "tasks", "milestones", "green", "capabilities"],
-    lead: "spend",
+    lead: "milestones",
   },
   spend: { label: "Spend", chips: ["plan", "spend"], on: ["plan", "spend"], lead: "spend" },
   delivery: {
@@ -189,7 +189,7 @@ export const PROJECT_TABS: Record<ProjectChartTab, ChartTabPreset> = {
     label: "Overlay",
     chips: ["plan", "spend", "milestones", "tasks", "pathway"],
     on: ["plan", "spend", "milestones", "tasks"],
-    lead: "spend",
+    lead: "milestones",
   },
   spend: { label: "Spend", chips: ["plan", "spend"], on: ["plan", "spend"], lead: "spend" },
   delivery: {

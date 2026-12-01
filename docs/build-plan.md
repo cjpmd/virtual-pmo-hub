@@ -331,7 +331,11 @@ for overspend (red) and report-vs-data gaps (amber, new `--pmo-warn-text`); "no 
 "flat m/m". Signals are small cards on a recessed rail with an amber count badge; the portfolio
 report-vs-data signal reads "Report on track · data off track". Chart: Today is a filled accent
 pill; the future region has a 4% accent tint and faint hatching; only the tab's lead series is
-filled, under its actuals and (lighter) under its projected line. The selected programme card carries the
+filled, under its actuals and (lighter) under its projected line.
+Follow-up (01/12/2026): Overlay's lead series is Milestones (portfolio and project), and hovering a
+chip or line moves the fill to that series; the approved budget cell is gone (it's in the lead
+cell's line); Variance shows the percentage only; the month-on-month line shows only when something
+changed; the Today line is solid accent; the event diamonds are at 60% with counts on hover. The selected programme card carries the
 accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
 
 **Backlog (found in 1.10, not built):**
