@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type KeyboardEvent } from "react";
 import { area, curveMonotoneX, line } from "d3-shape";
 import { useMeasuredWidth } from "@/components/charts/use-measure";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { clusterMarks } from "@/lib/cluster-marks";
 import { cn } from "@/lib/utils";
 import {
@@ -20,6 +21,9 @@ const RANGES: Array<{ value: ChartRange; label: string }> = [
   { value: "12m", label: "12M" },
   { value: "all", label: "All" },
 ];
+
+/** The progress chart's plot height (px): fixed, so switching tabs or series never resizes it. */
+export const PROGRESS_CHART_HEIGHT = { desktop: 320, mobile: 240 } as const;
 
 const fmt = (key: SeriesKey, value: number | undefined) =>
   value === undefined
@@ -45,8 +49,11 @@ export function ProgressChart({
   range = "fy",
   onRangeChange,
   scope = "portfolio",
+  loading = false,
 }: {
   data: ProgressChartData;
+  /** Data still loading: the same header, chip row and plot height, with a pulse over the plot. */
+  loading?: boolean;
   range?: ChartRange;
   onRangeChange?: (range: ChartRange) => void;
   /**
@@ -64,6 +71,7 @@ export function ProgressChart({
   const [hovered, setHovered] = useState<SeriesKey | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const { ref, width } = useMeasuredWidth(640);
+  const isMobile = useIsMobile();
 
   const labelOf = (key: SeriesKey) =>
     key === "plan" && data.evenPhasing ? "Even phasing (no budget profile)" : SERIES[key].label;
@@ -85,7 +93,9 @@ export function ProgressChart({
       return next;
     });
 
-  const height = tab === "timeline" ? 340 : project ? 290 : 250;
+  // One fixed height for every tab, range and set of series, so the chart box never resizes:
+  // 320px, or 240px on screens under 768px (PROGRESS_CHART_HEIGHT).
+  const height = isMobile ? PROGRESS_CHART_HEIGHT.mobile : PROGRESS_CHART_HEIGHT.desktop;
   const showRisks = visible.includes("risks");
   const pad = { top: project ? 44 : 36, right: showRisks ? 40 : 14, bottom: 24, left: 38 };
   const innerW = Math.max(10, width - pad.left - pad.right);
@@ -208,6 +218,7 @@ export function ProgressChart({
   return (
     <section
       aria-label={project ? "Project progress" : "Portfolio progress"}
+      aria-busy={loading || undefined}
       className="flex min-w-0 flex-col gap-2.5 px-4 py-3.5 font-geist sm:px-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -264,8 +275,10 @@ export function ProgressChart({
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {chips.map((key) => {
+      {/* One line of chips whatever the tab: it scrolls sideways rather than wrapping, so the
+          chart below never moves down. */}
+      <div className="-mx-1 flex min-h-[34px] gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+        {(loading ? [] : chips).map((key) => {
           const meta = SERIES[key];
           const pressed = on.has(key);
           return (
@@ -279,7 +292,7 @@ export function ProgressChart({
               onFocus={() => setHovered(key)}
               onBlur={() => setHovered(null)}
               className={cn(
-                "inline-flex min-h-[30px] items-center gap-[7px] rounded-full border px-2.5 text-xs",
+                "inline-flex min-h-[30px] shrink-0 items-center gap-[7px] whitespace-nowrap rounded-full border px-2.5 text-xs",
                 pressed
                   ? "border-pmo-line bg-pmo-panel-2 text-pmo-text"
                   : "border-dashed border-pmo-line text-pmo-muted",
@@ -301,10 +314,17 @@ export function ProgressChart({
             </button>
           );
         })}
-        {!chips.length && <p className="text-xs text-pmo-muted">No data for this view yet.</p>}
+        {!chips.length && !loading && (
+          <p className="text-xs text-pmo-muted">No data for this view yet.</p>
+        )}
       </div>
 
       <div ref={ref} className="relative w-full">
+        {loading && (
+          <div aria-hidden className="absolute inset-0 z-10 rounded-md bg-pmo-hero">
+            <div className="h-full animate-pulse rounded-md bg-pmo-panel-2/60" />
+          </div>
+        )}
         <svg
           width={width}
           height={height}
@@ -680,12 +700,14 @@ export function ProgressChart({
         )}
       </div>
 
+      {/* Room for the longer sentence (with the spend gap) whether or not it shows, so the box
+          is the same height loaded, loading, with and without a gap. */}
       {project && (
-        <p className="text-xs text-pmo-muted">
+        <p className="min-h-[48px] text-xs text-pmo-muted sm:min-h-[32px]">
           {data.gap !== null
             ? `Spend is running ${data.gap} points ahead of delivery (milestones delivered). `
             : ""}
-          Gates and finish dates are marked along the top.
+          {!loading && "Gates and finish dates are marked along the top."}
         </p>
       )}
       {/* A table can't shrink to sr-only's 1px, so the wrapper hides it (no sideways scroll). */}
@@ -722,5 +744,33 @@ export function ProgressChart({
         </table>
       </div>
     </section>
+  );
+}
+
+const EMPTY_CHART: ProgressChartData = {
+  points: [],
+  currentMonth: "",
+  current: {},
+  available: new Set(),
+  markers: [],
+  gap: null,
+};
+
+/**
+ * The progress chart while its data loads: the chart itself with no data and a pulse over the
+ * plot, so its header, chip row and plot are the same size as when the data arrives.
+ */
+export function ProgressChartSkeleton({
+  scope = "portfolio",
+}: {
+  scope?: "portfolio" | "project";
+}) {
+  return (
+    <ProgressChart
+      data={EMPTY_CHART}
+      scope={scope}
+      loading
+      {...(scope === "portfolio" ? { onRangeChange: () => undefined } : {})}
+    />
   );
 }

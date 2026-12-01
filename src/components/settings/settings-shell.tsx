@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useOrganisation } from "@/components/auth/organisation-provider";
 import { Link } from "@tanstack/react-router";
+import { useSideMenu } from "@/hooks/use-side-menu";
 import {
   Banknote,
   BellRing,
@@ -153,11 +154,20 @@ export const isSettingsSection = (id: string) =>
   settingsSections.some((section) => section.id === id);
 export const financeIcon = Banknote;
 
-/** Left-hand settings menu with the section content beside it. */
+/**
+ * Left-hand settings menu with the section content beside it. The page has one scroll: the menu
+ * is sticky below the top bar and scrolls on its own only when it is taller than the window.
+ * Changing section keeps the page where it is unless the new section's top is off-screen.
+ */
 export function SettingsShell({ active, children }: { active: string; children: ReactNode }) {
+  const { menuRef, contentRef } = useSideMenu(active);
   return (
     <div className="grid gap-6 lg:grid-cols-[264px_1fr]">
-      <nav aria-label="Settings sections" className="lg:sticky lg:top-24 lg:self-start">
+      <nav
+        ref={menuRef}
+        aria-label="Settings sections"
+        className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
+      >
         <div className="overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm">
           {settingsSections.map((section) => {
             const Icon = section.icon;
@@ -167,6 +177,7 @@ export function SettingsShell({ active, children }: { active: string; children: 
                 key={section.id}
                 to="/settings/$section"
                 params={{ section: section.id }}
+                data-current={current ? "true" : undefined}
                 className={cn(
                   "flex items-start gap-3 border-b px-3.5 py-2.5 text-sm last:border-0 transition-colors",
                   current
@@ -185,7 +196,11 @@ export function SettingsShell({ active, children }: { active: string; children: 
           })}
         </div>
       </nav>
-      <div className="min-w-0 space-y-6">{children}</div>
+      {/* At least as tall as the menu, so the grid never ends above the sticky menu's bottom and
+          pushes it up (at the bottom of the page, or when a shorter section loads). */}
+      <div ref={contentRef} className="min-w-0 scroll-mt-24 space-y-6 lg:min-h-[calc(100vh-9rem)]">
+        {children}
+      </div>
     </div>
   );
 }

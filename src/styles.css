@@ -442,6 +442,12 @@
     border-color: var(--color-border);
   }
 
+  /* The window is the page's one scroll container. Keep room for its scrollbar whether or not
+     the page is tall enough to need one, so widths (and charts) don't jump as content loads. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);

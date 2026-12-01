@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { StatusBarSlot, TopBand } from "@/components/shell-slots";
-import { ProgressChart } from "@/components/overview/progress-chart";
+import { ProgressChart, ProgressChartSkeleton } from "@/components/overview/progress-chart";
 import { HeroPanel } from "@/components/overview/hero-panel";
 import { useForecastRanges } from "@/hooks/use-forecast-ranges";
 import { chartRanges } from "@/services/forecast-ranges";
@@ -164,19 +164,16 @@ export function ProjectOverviewBand({
                 className="h-[78px] animate-pulse border-b border-pmo-line bg-pmo-panel-2/40"
               />
             )}
-            <div className="flex flex-col min-[1100px]:flex-row">
+            {/* items-start: the chart keeps its own height; only the Signals rail stretches. */}
+            <div className="flex flex-col min-[1100px]:flex-row min-[1100px]:items-start">
               <div className="min-w-0 flex-1">
                 {built ? (
                   <ProgressChart scope="project" data={progress ?? built.progress} />
                 ) : (
-                  <div
-                    aria-busy
-                    aria-label="Loading the progress chart"
-                    className="m-5 h-[330px] animate-pulse rounded-md bg-pmo-panel-2/40"
-                  />
+                  <ProgressChartSkeleton scope="project" />
                 )}
               </div>
-              <div className="border-t border-pmo-line bg-pmo-hero-rail min-[1100px]:w-[340px] min-[1100px]:shrink-0 min-[1100px]:border-l min-[1100px]:border-t-0">
+              <div className="border-t border-pmo-line bg-pmo-hero-rail min-[1100px]:w-[340px] min-[1100px]:shrink-0 min-[1100px]:self-stretch min-[1100px]:border-l min-[1100px]:border-t-0">
                 {built ? (
                   <SignalsList scope="project" signals={built.signals} />
                 ) : (

@@ -365,6 +365,21 @@ buttons say `type="submit"`), native buttons without a type got `type="button"`,
 keeps rendered content when a background refetch fails, and the forecast-range and
 forecast-history reads keep their previous data while a filter changes their key.
 
+**Fixed chart size and Settings layout (01/12/2026, outside the numbered plan):** the overview
+progress chart plots at a fixed 320px (240px under 768px, `PROGRESS_CHART_HEIGHT`) on every tab,
+range and set of series; its chip row stays one line and scrolls sideways; the hero row is
+`items-start` with only the Signals rail stretching; the loading state is the chart itself with no
+data and a pulse over the plot (`ProgressChartSkeleton`), and the project footer reserves room for
+its longer sentence, so loading and loaded are the same height. `html` has `scrollbar-gutter:
+stable`. Settings: one page scroll; the menu is sticky below the top bar, scrolls on its own when
+taller than the window (max height 100vh − 9rem, content column at least as tall, so the sticky
+menu is never pushed up), keeps the selected item in view, and a change of section scrolls the
+page only when the new section's top is off-screen (`hooks/use-side-menu.ts`). `lib/scroll.ts`
+treats sibling routes of `SIDE_MENU_LAYOUTS` (`/settings`) as the same page. The report viewer's
+sticky contents list also scrolls on its own when tall. Tested in a browser on temporary pages
+(the real components): 37 portfolio and 17 project chart states at 1440 and 375px, skeleton =
+loaded, a dialog shifts nothing; Settings menu stays put and the content top stays on screen.
+
 **Backlog (found in 1.10, not built):**
 - *On-track thresholds.* Colouring "On track" (e.g. ≥75% green, 50–74% amber, <50% red) is a RAG,
   so it belongs in the database: store the thresholds (portfolio-level, defaulting to 75 / 50;
