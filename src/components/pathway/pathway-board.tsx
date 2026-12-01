@@ -85,7 +85,11 @@ export function PathwayBoard({
           {selected && (
             <>
               {" · "}
-              <button className="text-primary hover:underline" onClick={() => setSelected(null)}>
+              <button
+                type="button"
+                className="text-primary hover:underline"
+                onClick={() => setSelected(null)}
+              >
                 Clear selection
               </button>
             </>

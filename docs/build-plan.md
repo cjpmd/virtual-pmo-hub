@@ -356,6 +356,15 @@ Benefits realised (value against a profile) and the project Benefits tab's combi
 have no range and keep their dashed line. The selected programme card carries the
 accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
 
+**Scroll position (01/12/2026, outside the numbered plan):** clicking tabs, filters, toggles and
+in-page links no longer scrolls to the top. `src/router.tsx` wraps `router.commitLocation` so a
+navigation that keeps the pathname (search params or hash only) defaults to `resetScroll: false`
+(`lib/scroll.ts` `isNewPage`); a new page still starts at the top and Back restores the position
+(TanStack Router's `scrollRestoration`). The shared `Button` defaults to `type="button"` (submit
+buttons say `type="submit"`), native buttons without a type got `type="button"`, `QueryState`
+keeps rendered content when a background refetch fails, and the forecast-range and
+forecast-history reads keep their previous data while a filter changes their key.
+
 **Backlog (found in 1.10, not built):**
 - *On-track thresholds.* Colouring "On track" (e.g. ≥75% green, 50–74% amber, <50% red) is a RAG,
   so it belongs in the database: store the thresholds (portfolio-level, defaulting to 75 / 50;

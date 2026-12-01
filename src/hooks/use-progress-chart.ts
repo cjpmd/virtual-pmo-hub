@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useOrgId } from "@/components/auth/organisation-provider";
 import { loadProgressInputs } from "@/services/progress-chart";
 import { listForecastHistory } from "@/services/overview-panels";
@@ -37,5 +37,7 @@ export function useForecastHistory(projectIds: string[]) {
   return useQuery({
     queryKey: ["org", orgId, "portfolios", "forecast-history", ids] as const,
     queryFn: () => listForecastHistory(orgId, ids),
+    // Changing the project filter keeps the last figures on screen while the new ones load.
+    placeholderData: keepPreviousData,
   });
 }

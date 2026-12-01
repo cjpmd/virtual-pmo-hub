@@ -171,7 +171,12 @@ export function EfficiencyImport({ schemes, financialYear, close }: Props) {
 
   return (
     <>
-      <button aria-label="Close import" className="fixed inset-0 z-40 bg-overlay" onClick={close} />
+      <button
+        type="button"
+        aria-label="Close import"
+        className="fixed inset-0 z-40 bg-overlay"
+        onClick={close}
+      />
       <aside
         role="dialog"
         aria-label={`Import ${term("efficiency.schemePlural").toLowerCase()}`}

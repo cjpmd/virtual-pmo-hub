@@ -22,6 +22,15 @@ export function QueryState<T>({
   notFound?: { title: string; backTo: string; backLabel: string };
 }) {
   if (query.isPending) return <>{loading ?? <PageSkeleton />}</>;
+  // A failed background refetch keeps what is already on screen (the page keeps its height and
+  // scroll position) and says so above it; only a first load that fails shows the error alone.
+  if (query.isError && query.data !== undefined)
+    return (
+      <>
+        <QueryError error={query.error} retry={() => void query.refetch()} />
+        {children(query.data)}
+      </>
+    );
   if (query.isError) {
     if (notFound && isServiceError(query.error) && query.error.kind === "not_found")
       return (

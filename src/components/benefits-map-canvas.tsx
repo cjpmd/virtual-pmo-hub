@@ -275,7 +275,11 @@ function MapCanvas({ data }: { data: BenefitsData }) {
         <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/5 p-3 text-xs">
           <Link2 className="mt-0.5 size-4 text-primary" />
           <span className="flex-1">{message}</span>
-          <button onClick={() => setMessage("")} className="font-semibold text-primary">
+          <button
+            type="button"
+            onClick={() => setMessage("")}
+            className="font-semibold text-primary"
+          >
             Dismiss
           </button>
         </div>

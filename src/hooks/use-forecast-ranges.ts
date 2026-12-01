@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useOrgId } from "@/components/auth/organisation-provider";
 import { getForecastRanges, type ForecastRangeQuery } from "@/services/forecast-ranges";
 
@@ -24,5 +24,7 @@ export function useForecastRanges(query: Omit<ForecastRangeQuery, "orgId"> | nul
       getForecastRanges({ ...query!, orgId, projectIds: ids, programmeIds: programmes }),
     enabled: Boolean(query && query.toMonth && ids.length),
     retry: 1,
+    // A programme filter changes the key: keep the last band on screen until the new one loads.
+    placeholderData: keepPreviousData,
   });
 }
