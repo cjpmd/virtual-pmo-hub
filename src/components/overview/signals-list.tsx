@@ -89,7 +89,7 @@ function ProjectSignals({ signals }: { signals: Signal[] }) {
             <li
               key={signal.id}
               className={cn(
-                "flex flex-col gap-1 rounded-lg border border-l-[3px] border-pmo-line bg-pmo-bg px-3 py-2.5",
+                "flex flex-col gap-1 rounded-lg border border-l-[3px] border-pmo-line bg-pmo-hero px-3 py-2.5",
                 signal.tone === "bad" ? "border-l-pmo-bad" : "border-l-pmo-warn",
               )}
             >
@@ -119,15 +119,14 @@ export function SignalsList({
     <section aria-label="Signals" className="flex min-w-0 flex-col px-4 py-4 font-geist sm:px-5">
       <h2 className="mb-1 text-sm font-semibold text-pmo-text">Signals this month</h2>
       {signals.length ? (
-        <ol>
-          {signals.map((signal, i) => (
+        <ol className="mt-1.5 grid gap-2">
+          {signals.map((signal) => (
             <li
               key={signal.id}
-              className={
-                i
-                  ? "flex flex-col gap-[3px] border-t border-pmo-line py-2.5"
-                  : "flex flex-col gap-[3px] py-2.5"
-              }
+              className={cn(
+                "flex flex-col gap-[3px] rounded-lg border border-l-[3px] border-pmo-line bg-pmo-hero px-3 py-2.5",
+                signal.tone === "bad" ? "border-l-pmo-bad" : "border-l-pmo-warn",
+              )}
             >
               <div className="flex justify-between gap-2 text-[13px]">
                 <SignalLink signal={signal} />
@@ -135,7 +134,7 @@ export function SignalsList({
                   {short(signal.date)}
                 </span>
               </div>
-              <span className="text-[13px] leading-[1.45] text-pmo-muted">{signal.detail}</span>
+              <span className="text-[12.5px] leading-[1.45] text-pmo-muted">{signal.detail}</span>
             </li>
           ))}
         </ol>

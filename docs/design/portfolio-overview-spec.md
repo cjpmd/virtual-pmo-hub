@@ -31,14 +31,19 @@ Chart series colours (same in both themes): spend #4C86FF, tasks #A78BFA, milest
 Rules:
 - Fonts: Geist for text, Geist Mono for every number. Numbers use `font-variant-numeric: tabular-nums` and are right-aligned in tables.
 - **Colour means good or bad, never up or down.** A rising forecast or overspend is bad (red); a falling one is good (green).
-- The top band (header, summary strip, chart, signals) sits on the page background and follows the user's theme. The left rail keeps the dark tokens.
+- The top band (header, summary strip, chart, signals) follows the user's theme. The left rail keeps the dark tokens.
+- **Hero panel** (`components/overview/hero-panel.tsx`, portfolio and project overview): the summary strip, chart and signals sit in one raised card (`--pmo-hero`, 1px `--pmo-line` border, 12px radius, `--pmo-hero-shadow`) with a 3px `--pmo-accent` line along its top edge. It is the only card on the page with a shadow; in dark mode the shadow is off and the panel is lifted by lightness. The page title and badges stay above it, on the page background.
+- **Summary strip:** variance is the lead cell (wider, larger figure). A figure is coloured only when it is a verdict: variance over budget red, report-vs-data gaps above 0 amber (`--pmo-warn-text`). "On track" stays neutral until its thresholds are stored in the database (backlog). No change reads as a muted "flat m/m".
+- **Signals rail:** a recessed column (`--pmo-hero-rail`); each signal is a small card with a 3px red or amber left bar.
+- **Chart:** the tab's lead series has a gradient fill under its actual period (other series have none); the future region has a faint accent tint; Today is a filled pill at the top of the line.
+- **Programme strip:** the selected card carries the same accent line along its top edge.
 - Status is never colour alone: always a label, a count or a shape (ring vs dot) as well.
 
 ## 3. Page layout, top to bottom
 
 1. **Header** (top band).
-2. **Summary strip** (top band): approved budget, forecast, variance, spent to date, projects on track, milestones due in 30 days, report-vs-data gaps. Each shows its change since last month.
-3. **Progress chart + Signals** (top band), side by side; stacks on narrow screens.
+2. **Summary strip** (top band, in the hero panel): approved budget, forecast, variance, spent to date, projects on track, milestones due in 30 days, report-vs-data gaps. Each shows its change since last month.
+3. **Progress chart + Signals** (top band, in the hero panel), side by side; stacks on narrow screens.
 4. **Programme strip**: "Whole portfolio" card plus one card per programme, full width, wraps on small screens. Selecting a card filters everything below it (and the chart and signals) to that programme. URL carries the selection (`?programme=<code>`).
 5. **Headline row**: headline sentence, Live / Board report switch, Export board pack button.
 6. **Project watchlist** (left, wide) with **Delivery health** and **Health by dimension** stacked on the right.

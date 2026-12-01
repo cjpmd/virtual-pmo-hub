@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { StatusBarSlot, TopBand } from "@/components/shell-slots";
 import { ProgressChart } from "@/components/overview/progress-chart";
+import { HeroPanel } from "@/components/overview/hero-panel";
 import { SignalsList } from "@/components/overview/signals-list";
 import { StatusBar } from "@/components/overview/status-bar";
 import { SummaryStrip } from "@/components/overview/summary-strip";
@@ -133,10 +134,14 @@ export function ProjectOverviewBand({
   return (
     <>
       <TopBand>
-        <section aria-label="Project summary" className="border-t border-pmo-line bg-pmo-panel">
-          <div className="mx-auto max-w-[1600px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1600px] px-4 pb-1 pt-5 sm:px-6 lg:px-8">
+          <HeroPanel label="Project summary">
             {built ? (
-              <SummaryStrip scope="project" metrics={built.metrics} className="border-t-0" />
+              <SummaryStrip
+                scope="project"
+                metrics={built.metrics}
+                className="border-t-0 pt-[3px]"
+              />
             ) : (
               <div
                 aria-busy
@@ -145,31 +150,31 @@ export function ProjectOverviewBand({
               />
             )}
             <div className="flex flex-col min-[1100px]:flex-row">
-              <div className="min-w-0 flex-1 [&>section]:px-0 sm:[&>section]:px-0">
+              <div className="min-w-0 flex-1">
                 {built ? (
                   <ProgressChart scope="project" data={built.progress} />
                 ) : (
                   <div
                     aria-busy
                     aria-label="Loading the progress chart"
-                    className="my-5 h-[330px] animate-pulse rounded-md bg-pmo-panel-2/40"
+                    className="m-5 h-[330px] animate-pulse rounded-md bg-pmo-panel-2/40"
                   />
                 )}
               </div>
-              <div className="border-t border-pmo-line min-[1100px]:ml-6 min-[1100px]:w-[320px] min-[1100px]:shrink-0 min-[1100px]:border-t-0 [&>section]:px-0 sm:[&>section]:px-0">
+              <div className="border-t border-pmo-line bg-pmo-hero-rail min-[1100px]:w-[340px] min-[1100px]:shrink-0 min-[1100px]:border-l min-[1100px]:border-t-0">
                 {built ? (
                   <SignalsList scope="project" signals={built.signals} />
                 ) : (
                   <div
                     aria-busy
                     aria-label="Loading the signals"
-                    className="my-4 h-[220px] animate-pulse rounded-md bg-pmo-panel-2/40"
+                    className="m-4 h-[220px] animate-pulse rounded-md bg-pmo-panel-2/40"
                   />
                 )}
               </div>
             </div>
-          </div>
-        </section>
+          </HeroPanel>
+        </div>
       </TopBand>
       {built && (
         <StatusBarSlot>

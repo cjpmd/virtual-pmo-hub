@@ -364,7 +364,7 @@ export function buildSignals(input: SignalInput): Signal[] {
       date: today,
       tone: "warn",
       title: row.name,
-      detail: `Report says ${row.declared}; the data says ${row.evidenced}.`,
+      detail: `Report ${row.declared.toLowerCase()} · data ${row.evidenced.toLowerCase()}`,
       link: { kind: "project", code: row.code },
     });
 

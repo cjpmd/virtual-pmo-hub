@@ -320,6 +320,31 @@ Chart series colours now differ by theme (light values under `:root`, dark under
 at least 3:1 on both panels, and keep red, amber and orange for status. The overview spec still
 says "dotted" for forecasts.
 
+### 1.10 Overview hero panel
+No database change. Portfolio and project overview: the summary strip, progress chart and signals
+sit in one raised card (`components/overview/hero-panel.tsx`) with an accent line along its top.
+
+**Notes from 1.10 (01/12/2026):** variance is the lead summary cell; figures are coloured only for
+overspend (red) and report-vs-data gaps (amber, new `--pmo-warn-text`); "no change m/m" reads
+"flat m/m". Signals are small cards on a recessed rail; the portfolio report-vs-data signal reads
+"Report on track · data off track". The chart's Today label is a filled pill and the future tint
+uses the accent; only the tab's lead series has a fill. The selected programme card carries the
+accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
+
+**Backlog (found in 1.10, not built):**
+- *On-track thresholds.* Colouring "On track" (e.g. ≥75% green, 50–74% amber, <50% red) is a RAG,
+  so it belongs in the database: store the thresholds (portfolio-level, defaulting to 75 / 50;
+  `portfolios` has no settings column today) and return the band from the overview RPC or a
+  `v_*` view. [DB]
+- *Milestone delivery profile "Forecast range" is worked out in the browser.* Portfolio:
+  `getDeliveryCurve` (`services/analytics.ts`) counts milestones landing by their forecast date and
+  draws the band as a fixed 90%–104% of that count, which is an arbitrary range, not a forecast.
+  Project: `deliveryProfile` (`services/project-schedule.ts`) runs from every open milestone
+  landing on its forecast date to landing later by the project's average slip (at least 7 days),
+  from `scheduleStats`. Both break the rule that forecasts come from the database. Move both into
+  SQL (the overview RPCs) with the project rule as the method for both; replace the portfolio's
+  fixed percentages. Until then, a confidence band on the progress chart stays out. [DB]
+
 ---
 
 ## Phase 2 — Make it sellable

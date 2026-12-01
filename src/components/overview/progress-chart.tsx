@@ -85,7 +85,7 @@ export function ProgressChart({
 
   const height = tab === "timeline" ? 340 : project ? 290 : 250;
   const showRisks = visible.includes("risks");
-  const pad = { top: project ? 38 : 30, right: showRisks ? 40 : 14, bottom: 24, left: 38 };
+  const pad = { top: project ? 44 : 36, right: showRisks ? 40 : 14, bottom: 24, left: 38 };
   const innerW = Math.max(10, width - pad.left - pad.right);
   const innerH = height - pad.top - pad.bottom;
   const n = data.points.length;
@@ -298,8 +298,8 @@ export function ProgressChart({
               y={pad.top}
               width={x(n - 1) - x(todayIndex)}
               height={innerH}
-              fill="var(--pmo-panel-2)"
-              opacity={0.5}
+              fill="var(--pmo-accent)"
+              opacity={0.05}
             />
           )}
           {[0, 25, 50, 75, 100].map((tick) => (
@@ -366,12 +366,22 @@ export function ProgressChart({
                 strokeDasharray="3 3"
                 opacity={0.6}
               />
+              {/* A filled pill at the top of the line marks the split between actual and forecast. */}
+              <rect
+                x={x(todayIndex) - 20}
+                y={pad.top - 16}
+                width={40}
+                height={15}
+                rx={7.5}
+                fill="var(--pmo-text)"
+              />
               <text
                 x={x(todayIndex)}
-                y={pad.top - 4}
+                y={pad.top - 5.5}
                 textAnchor="middle"
                 fontSize={10}
-                fill="var(--pmo-muted)"
+                fontWeight={600}
+                fill="var(--pmo-hero)"
               >
                 Today
               </text>

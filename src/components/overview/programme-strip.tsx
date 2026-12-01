@@ -45,9 +45,10 @@ export function ProgrammeCard({
       onClick={onSelect}
       aria-current={selected ? "page" : undefined}
       className={cn(
-        "flex min-w-0 flex-col gap-2 rounded-[10px] border bg-pmo-panel px-3.5 py-3 text-left font-geist transition-colors",
+        "relative flex min-w-0 flex-col gap-2 overflow-hidden rounded-[10px] border bg-pmo-panel px-3.5 py-3 text-left font-geist transition-colors",
+        // Selected: the hero panel's accent line along the top, tying the filter to the summary.
         selected
-          ? "border-pmo-accent ring-1 ring-pmo-accent"
+          ? "border-pmo-accent before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:bg-pmo-accent"
           : "border-pmo-line hover:border-pmo-muted",
       )}
     >

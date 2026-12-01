@@ -200,6 +200,17 @@ export function getSummaryMetrics(input: SummaryInput): SummaryMetric[] {
   ];
 }
 
+/**
+ * A figure is coloured only when it is a verdict: overspend (variance over budget) is red and
+ * report-vs-data gaps are amber. Everything else, including "on track", stays neutral: an
+ * on-track threshold would be a RAG worked out in the browser (backlog: stored thresholds).
+ */
+export function valueTone(metric: SummaryMetric): "bad" | "warn" | "neutral" {
+  if (metric.key === "variance" && metric.detail?.tone === "bad") return "bad";
+  if (metric.key === "gaps" && metric.value > 0) return "warn";
+  return "neutral";
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Month labels for the status bar: the latest closed financial month and the open one after it. */
