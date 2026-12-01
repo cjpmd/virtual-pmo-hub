@@ -48,7 +48,7 @@ export function AutomationPanel({
     [choice, setChoice] = useState(recipes[0] ?? "");
   return (
     <>
-      <button className="fixed inset-0 z-40 bg-overlay" onClick={close} />
+      <button type="button" className="fixed inset-0 z-40 bg-overlay" onClick={close} />
       <aside
         role="dialog"
         aria-label="Board automations"

@@ -146,6 +146,7 @@
   --color-series-spend: var(--series-spend);
   --color-series-tasks: var(--series-tasks);
   --color-series-milestones: var(--series-milestones);
+  --color-series-plan: var(--series-plan);
   --color-series-green: var(--series-green);
   --color-series-capabilities: var(--series-capabilities);
   --color-series-outcomes: var(--series-outcomes);
@@ -182,6 +183,8 @@
   --series-spend: #2563eb;
   --series-tasks: #7c3aed;
   --series-milestones: #0f8f80;
+  /* The plan line: dark grey dashed across the whole timeline (1.10). */
+  --series-plan: #475467;
   --series-green: #475569;
   --series-capabilities: #0369a1;
   --series-outcomes: #a21caf;
@@ -345,6 +348,7 @@
   --series-spend: #4c86ff;
   --series-tasks: #a78bfa;
   --series-milestones: #2dd4bf;
+  --series-plan: #a3adbd;
   --series-green: #e2e8f0;
   --series-capabilities: #38bdf8;
   --series-outcomes: #f0abfc;

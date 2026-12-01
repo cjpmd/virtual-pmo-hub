@@ -20173,6 +20173,24 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_forecast_ranges: {
+        Args: {
+          p_org: string
+          p_programme_ids?: string[]
+          p_project_ids: string[]
+          p_scope?: string
+          p_to_month: string
+        }
+        Returns: {
+          count_high: number
+          count_low: number
+          forecast_high: number
+          forecast_low: number
+          period_month: string
+          series: string
+          total: number
+        }[]
+      }
       get_invite_preview: { Args: { p_token: string }; Returns: Json }
       get_portfolio_overview: {
         Args: {

@@ -2,6 +2,10 @@ import { useMemo } from "react";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
 import { CumulativeArea } from "@/components/charts/plots";
 import { getDeliveryCurve } from "@/services/analytics";
+import { useForecastRanges } from "@/hooks/use-forecast-ranges";
+import { milestoneCountRanges } from "@/services/forecast-ranges";
+import { addMonths } from "@/services/progress-chart";
+import { todayIso } from "@/lib/today";
 import type { MilestoneItem } from "@/services/project-records";
 import { Button } from "@/components/ui/button";
 import { useFormat } from "@/lib/format";
@@ -12,6 +16,8 @@ type Props =
   | { scope?: "portfolio"; milestones: MilestoneItem[]; className?: string | undefined }
   | {
       scope: "project";
+      /** The project, for the forecast range read from the database. */
+      projectId: string;
       milestones: ProjectOverviewMilestone[];
       /** The project's months (YYYY-MM), start to the later of baseline and forecast finish. */
       months: string[];
@@ -34,6 +40,7 @@ export function MilestoneDeliveryProfile(props: Props) {
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function ProjectDeliveryProfile({
+  projectId,
   milestones,
   months,
   today,
@@ -42,9 +49,15 @@ function ProjectDeliveryProfile({
   className,
 }: Extract<Props, { scope: "project" }>) {
   const format = useFormat();
+  const lastMonth = months.at(-1);
+  const ranges = useForecastRanges(
+    !closed && lastMonth && lastMonth > today.slice(0, 7)
+      ? { projectIds: [projectId], toMonth: lastMonth, scope: "life" }
+      : null,
+  );
   const profile = useMemo(
-    () => deliveryProfile(milestones, months, today, closed),
-    [milestones, months, today, closed],
+    () => deliveryProfile(milestones, months, today, closed, milestoneCountRanges(ranges.data)),
+    [milestones, months, today, closed, ranges.data],
   );
   const stats = useMemo(() => scheduleStats(milestones, today), [milestones, today]);
   const short = (iso: string) => format.shortDate(new Date(`${iso}T00:00:00Z`));
@@ -138,13 +151,26 @@ function PortfolioDeliveryProfile({
   milestones: MilestoneItem[];
   className?: string | undefined;
 }) {
-  const delivery = useMemo(() => getDeliveryCurve(allMilestones), [allMilestones]);
+  // The forecast range for the eight months ahead, from the database.
+  const projectIds = useMemo(
+    () => [...new Set(allMilestones.map((milestone) => milestone.projectId))],
+    [allMilestones],
+  );
+  const ranges = useForecastRanges({
+    projectIds,
+    toMonth: addMonths(todayIso().slice(0, 7), 8),
+    scope: "life",
+  });
+  const delivery = useMemo(
+    () => getDeliveryCurve(allMilestones, milestoneCountRanges(ranges.data)),
+    [allMilestones, ranges.data],
+  );
   return (
     <ChartCard
       className={className}
       title="Milestone delivery profile"
       subtitle="Cumulative milestones signed off against the baselined plan"
-      info="The dashed line is what the baselined plans said would be complete by now. The filled area is what has actually been signed off. The shaded band ahead of today is the current forecast, allowing for reforecasting."
+      info="The dashed line is what the baselined plans said would be complete by now. The filled area is what has actually been signed off. After today the band runs from every open milestone landing on its forecast date to landing later by its project's average slip (at least 7 days)."
       legend={
         <>
           <LegendItem colour="var(--viz-ink-muted)" label="Baselined plan" shape="dashed" />

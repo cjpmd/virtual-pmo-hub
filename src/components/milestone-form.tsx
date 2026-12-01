@@ -191,7 +191,11 @@ export function MilestoneForm({
             <Button type="button" variant="outline" onClick={close}>
               Close
             </Button>
-            {permissions.canEdit && <Button disabled={pending}>Save milestone</Button>}
+            {permissions.canEdit && (
+              <Button type="submit" disabled={pending}>
+                Save milestone
+              </Button>
+            )}
           </div>
         </form>
       </DialogContent>

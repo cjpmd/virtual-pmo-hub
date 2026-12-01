@@ -59,7 +59,12 @@ export function TaskPanel({
   const notes = task.notes ?? "";
   return (
     <>
-      <button aria-label="Close task" className="fixed inset-0 z-40 bg-overlay" onClick={close} />
+      <button
+        type="button"
+        aria-label="Close task"
+        className="fixed inset-0 z-40 bg-overlay"
+        onClick={close}
+      />
       <aside
         role="dialog"
         aria-label={`${task.title} details`}
@@ -166,7 +171,11 @@ export function TaskPanel({
             rows={more ? 8 : 3}
             className="mt-1 w-full rounded-md border border-input bg-background p-2 text-sm"
           />
-          <button onClick={() => setMore(!more)} className="text-xs font-semibold text-primary">
+          <button
+            type="button"
+            onClick={() => setMore(!more)}
+            className="text-xs font-semibold text-primary"
+          >
             {more ? "Show less" : "Show more"}
           </button>
         </div>

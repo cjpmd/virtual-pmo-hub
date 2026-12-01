@@ -183,6 +183,7 @@ export function ForumForm({
             Cancel
           </Button>
           <Button
+            type="submit"
             disabled={
               pending ||
               !name.trim() ||
@@ -325,7 +326,9 @@ export function MeetingForm({
           <Button type="button" variant="outline" onClick={close}>
             Back
           </Button>
-          <Button disabled={pending}>{mode === "edit" ? "Save meeting" : title}</Button>
+          <Button type="submit" disabled={pending}>
+            {mode === "edit" ? "Save meeting" : title}
+          </Button>
         </div>
       </form>
     </FormDialog>

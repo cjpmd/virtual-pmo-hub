@@ -73,7 +73,9 @@ describe("slip rows", () => {
 
 describe("delivery profile", () => {
   it("counts plan and sign-offs, marks behind, and forecasts a range", () => {
-    const p = deliveryProfile(milestones, monthSpan("2026-08", "2027-01"), today, false);
+    const p = deliveryProfile(milestones, monthSpan("2026-08", "2027-01"), today, false, {
+      "2027-01": [4, 5],
+    });
     expect(p.plannedToDate).toBe(3);
     expect(p.deliveredToDate).toBe(1);
     expect(p.behind).toBe(2);
@@ -81,8 +83,15 @@ describe("delivery profile", () => {
       signedOff: 1,
       late: false,
     });
-    expect(p.points.at(-1)?.band).toEqual([5, 5]);
+    // The band comes from the database ranges; the current month is pinched at signed off.
+    expect(p.points.at(-1)?.band).toEqual([4, 5]);
+    expect(p.points.find((x) => x.month === today.slice(0, 7))?.band).toEqual([1, 1]);
     expect(p.range).toEqual({ early: "2026-12-06", late: "2026-12-13", baseline: "2026-11-27" });
+  });
+
+  it("draws no band for months without a database range", () => {
+    const p = deliveryProfile(milestones, monthSpan("2026-08", "2027-01"), today, false);
+    expect(p.points.filter((x) => x.month > today.slice(0, 7)).some((x) => x.band)).toBe(false);
   });
 
   it("has no forecast band for a closed project", () => {

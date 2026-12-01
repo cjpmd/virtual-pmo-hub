@@ -3,6 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { routeTree } from "./routeTree.gen";
 import { abortPageReads, installPageReadAbort } from "./lib/page-reads";
+import { isNewPage } from "./lib/scroll";
 import { setSharedQueryClient } from "./services/shared-query";
 import { errorMessage, isServiceError } from "./services/service-error";
 
@@ -46,6 +47,18 @@ export const getRouter = () => {
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
   });
+
+  // Scroll moves only on a change of page. TanStack Router resets the window to the top on every
+  // navigation unless it is told resetScroll: false, and tabs, filters, view toggles and period
+  // selectors all write the URL's search params. So a navigation that keeps the pathname (search
+  // or hash only) keeps the scroll position, unless the caller asks for a reset explicitly. Back
+  // and forward don't go through here: scroll restoration returns them to where the page was.
+  const commitLocation = router.commitLocation;
+  router.commitLocation = (next) =>
+    commitLocation({
+      ...next,
+      resetScroll: next.resetScroll ?? isNewPage(router.latestLocation.pathname, next.pathname),
+    });
 
   // Leaving a page abandons its reads. Anything still on screen afterwards (the shell) that was
   // cancelled loads again once the new page has resolved.

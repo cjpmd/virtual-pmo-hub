@@ -498,6 +498,8 @@ insert into ct_cases (fn, call, expect, note) values
   ('get_portfolio_overview(uuid,uuid,text,uuid)', $c$select public.get_portfolio_overview('{a_ws}', '{a_programme}', '12m', '{a_portfolio}')$c$, 'like_unknown', null),
   ('change_project_tier(uuid,project_tier,text,timestamp with time zone)', $c$select public.change_project_tier('{a_project}', 'small', 'GL10 cross-tenant', null)$c$, 'empty', null),
   ('get_project_overview(uuid)', $c$select public.get_project_overview('{a_project}')$c$, 'empty', null),
+  ('get_forecast_ranges(uuid,uuid[],date,text,uuid[])', $c$select * from public.get_forecast_ranges('{a_org}', array['{a_project}']::uuid[], (current_date + 365), 'life', null)$c$, 'empty', 'runs as the caller, so RLS hides A''s records'),
+  ('get_forecast_ranges(uuid,uuid[],date,text,uuid[])', $c$select * from public.get_forecast_ranges('{a_org}', array['{a_project}']::uuid[], (current_date + 365), 'fy', array['{a_programme}']::uuid[])$c$, 'empty', null),
   ('get_seat_usage(uuid)', $c$select public.get_seat_usage('{a_org}')$c$, 'empty', null),
   ('join_demo_as_viewer()', $c$select public.join_demo_as_viewer()$c$, 'own', 'joins a demo organisation, never A (not a demo)'),
   ('list_organisation_members(uuid)', $c$select * from public.list_organisation_members('{a_org}')$c$, 'empty', null),
