@@ -42,7 +42,7 @@ export interface SeriesMeta {
 }
 
 export const SERIES: Record<SeriesKey, SeriesMeta> = {
-  plan: { key: "plan", label: "Plan", colour: "var(--pmo-muted)", unit: "percent", dashed: true },
+  plan: { key: "plan", label: "Plan", colour: "var(--series-plan)", unit: "percent", dashed: true },
   spend: { key: "spend", label: "Spend", colour: "var(--series-spend)", unit: "percent" },
   tasks: { key: "tasks", label: "Tasks done", colour: "var(--series-tasks)", unit: "percent" },
   milestones: {
@@ -143,14 +143,14 @@ export const TABS: Record<ChartTab, ChartTabPreset> = {
       "outcomes",
       "benefits",
     ],
-    on: ["spend", "tasks", "milestones", "green", "capabilities"],
+    on: ["plan", "spend", "tasks", "milestones", "green", "capabilities"],
     lead: "milestones",
   },
   spend: { label: "Spend", chips: ["plan", "spend"], on: ["plan", "spend"], lead: "spend" },
   delivery: {
     label: "Delivery",
-    chips: ["tasks", "milestones"],
-    on: ["tasks", "milestones"],
+    chips: ["plan", "tasks", "milestones"],
+    on: ["plan", "tasks", "milestones"],
     lead: "milestones",
   },
   health: {
@@ -410,6 +410,11 @@ export interface ProgressChartData {
   gap: number | null;
   /** Project with no budget profile: the plan line is even phasing (start to baseline finish). */
   evenPhasing?: boolean;
+  /**
+   * Forecast ranges from the database (get_forecast_ranges): series → month (YYYY-MM) →
+   * [low, high] in % of plan. The lead series draws them as its band after today.
+   */
+  ranges?: Partial<Record<SeriesKey, Record<string, [number, number]>>> | undefined;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { StatusBarSlot, TopBand } from "@/components/shell-slots";
 import { ProgressChart } from "@/components/overview/progress-chart";
 import { HeroPanel } from "@/components/overview/hero-panel";
+import { useForecastRanges } from "@/hooks/use-forecast-ranges";
+import { chartRanges } from "@/services/forecast-ranges";
 import { SignalsList } from "@/components/overview/signals-list";
 import { StatusBar } from "@/components/overview/status-bar";
 import { SummaryStrip } from "@/components/overview/summary-strip";
@@ -121,6 +123,7 @@ export function ProjectOverviewBand({
       ...data.openRaid.map((item) => item.updatedAt),
     ]);
     return {
+      closed,
       metrics,
       progress,
       signals,
@@ -129,6 +132,18 @@ export function ProjectOverviewBand({
       openMonth: monthName(closedMonth ? addMonths(closedMonth, 1) : today.slice(0, 7)),
     };
   }, [data, settings.regional.financialYearStartMonth, format, gate, gatesNotPassed]);
+
+  // The lead series' forecast band, from the database, over the project's whole window.
+  const lastMonth = built?.progress.points.at(-1)?.month;
+  const ranges = useForecastRanges(
+    lastMonth && !built?.closed
+      ? { projectIds: [project.id], toMonth: lastMonth, scope: "life" }
+      : null,
+  );
+  const progress = useMemo(
+    () => built && { ...built.progress, ranges: chartRanges(ranges.data) },
+    [built, ranges.data],
+  );
 
   if (query.isSuccess && !data) return null;
   return (
@@ -152,7 +167,7 @@ export function ProjectOverviewBand({
             <div className="flex flex-col min-[1100px]:flex-row">
               <div className="min-w-0 flex-1">
                 {built ? (
-                  <ProgressChart scope="project" data={built.progress} />
+                  <ProgressChart scope="project" data={progress ?? built.progress} />
                 ) : (
                   <div
                     aria-busy

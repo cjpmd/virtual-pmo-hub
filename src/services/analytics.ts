@@ -455,10 +455,17 @@ export interface DeliveryPoint {
 
 /**
  * Cumulative milestone delivery: baselined plan against what has actually been signed off,
- * then a forecast range for the months ahead. Cumulative curves show whether the portfolio
- * is catching up or falling further behind, which a bar per month does not.
+ * then the forecast range for the months ahead. Cumulative curves show whether the portfolio
+ * is catching up or falling further behind, which a bar per month does not. The range comes
+ * from the database (get_forecast_ranges, milestone counts by month, YYYY-MM); months without
+ * one have no band.
  */
-export function getDeliveryCurve(items: MilestoneItem[], back = 6, forward = 8) {
+export function getDeliveryCurve(
+  items: MilestoneItem[],
+  ranges?: Record<string, [number, number]>,
+  back = 6,
+  forward = 8,
+) {
   const now = today();
   const months = Array.from(
     { length: back + forward + 1 },
@@ -484,12 +491,8 @@ export function getDeliveryCurve(items: MilestoneItem[], back = 6, forward = 8) 
         actual: delivered,
         band: [delivered, delivered] as [number, number],
       };
-    const expected = upTo(end, (item) => item.actualDate ?? item.forecastDate);
-    return {
-      period,
-      planned,
-      band: [Math.round(expected * 0.9), Math.round(expected * 1.04)] as [number, number],
-    };
+    const month = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}`;
+    return { period, planned, band: ranges?.[month] };
   });
   const current = points[todayIndex];
   return {

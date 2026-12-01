@@ -117,20 +117,22 @@ export function ProgressChart({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- scales derive from width/data
   }, [visible.join(), data, width, height, riskMax, lead]);
 
-  // After today: a band between the lead series' forecast and the plan line, like the milestone
-  // delivery profile. Both edges are stored values (forecast and plan), so it's no computed range.
-  // Drawn on tabs that have a plan line, even when Plan is switched off; clipped to the forecast
-  // side, so it fans out from the last actual point.
-  const planBand = useMemo(() => {
-    const tabHasPlan = (tabs[tab]?.chips ?? []).includes("plan") && data.available.has("plan");
-    if (!lead || lead === "plan" || !tabHasPlan || !visible.includes(lead)) return "";
-    const coords = data.points.flatMap((point, i) => {
-      const value = point.values[lead];
-      const plan = point.values.plan;
-      return value === undefined || plan === undefined
-        ? []
-        : [{ x: x(i), y0: y(plan), y1: y(value) }];
-    });
+  // After today the lead series has no forecast line: a slim range band from the database
+  // (get_forecast_ranges: low = late by the average slip, high = on forecast dates), pinched at
+  // the last actual point, as on the milestone delivery profile. Months with no range end it.
+  const todayValue = lead && todayIndex >= 0 ? data.points[todayIndex]?.values[lead] : undefined;
+  const bandAt = (key: SeriesKey, index: number) =>
+    index > todayIndex ? data.ranges?.[key]?.[data.points[index]?.month ?? ""] : undefined;
+  const leadBand = useMemo(() => {
+    if (!lead || !visible.includes(lead) || todayValue === undefined || !data.ranges?.[lead])
+      return "";
+    const coords = [{ x: x(todayIndex), y0: y(todayValue), y1: y(todayValue) }];
+    for (let i = todayIndex + 1; i < data.points.length; i++) {
+      const range = bandAt(lead, i);
+      if (!range) break;
+      coords.push({ x: x(i), y0: y(range[0]), y1: y(range[1]) });
+    }
+    if (coords.length < 2) return "";
     return (
       area<{ x: number; y0: number; y1: number }>()
         .curve(curveMonotoneX)
@@ -139,7 +141,7 @@ export function ProgressChart({
         .y1((d) => d.y1)(coords) ?? ""
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- scales derive from width/data
-  }, [visible.join(), data, width, height, lead, tab]);
+  }, [visible.join(), data, width, height, lead, todayIndex, todayValue]);
 
   const onKey = (event: KeyboardEvent<SVGSVGElement>) => {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -437,14 +439,8 @@ export function ProgressChart({
                 clipPath={`url(#${uid}-actual)`}
               />
             ))}
-          {planBand && lead && (
-            <path
-              d={planBand}
-              fill={SERIES[lead].colour}
-              fillOpacity={0.14}
-              stroke="none"
-              clipPath={`url(#${uid}-forecast)`}
-            />
+          {leadBand && lead && (
+            <path d={leadBand} fill={SERIES[lead].colour} fillOpacity={0.14} stroke="none" />
           )}
           {paths.map((p) => {
             const meta = SERIES[p.key];
@@ -474,17 +470,20 @@ export function ProgressChart({
                       clipPath={`url(#${uid}-actual)`}
                       shapeRendering="geometricPrecision"
                     />
-                    <path
-                      d={p.d}
-                      fill="none"
-                      stroke={meta.colour}
-                      strokeWidth={1.75}
-                      strokeDasharray={dash ?? "6 5"}
-                      strokeLinecap="butt"
-                      opacity={0.55}
-                      clipPath={`url(#${uid}-forecast)`}
-                      shapeRendering="geometricPrecision"
-                    />
+                    {/* The lead series' future is its range band, not a line. */}
+                    {!(leadBand && p.key === lead) && (
+                      <path
+                        d={p.d}
+                        fill="none"
+                        stroke={meta.colour}
+                        strokeWidth={1.75}
+                        strokeDasharray={dash ?? "6 5"}
+                        strokeLinecap="butt"
+                        opacity={0.55}
+                        clipPath={`url(#${uid}-forecast)`}
+                        shapeRendering="geometricPrecision"
+                      />
+                    )}
                   </>
                 )}
                 {/* A wider invisible stroke, so the line is easy to point at. */}
@@ -630,7 +629,8 @@ export function ProgressChart({
             cursor !== null &&
             visible.map((key) => {
               const value = cursorPoint.values[key];
-              if (value === undefined) return null;
+              if (value === undefined || (leadBand && key === lead && bandAt(key, cursor)))
+                return null;
               return (
                 <circle
                   key={key}
@@ -667,7 +667,12 @@ export function ProgressChart({
                   {labelOf(key)}
                 </span>
                 <span className="font-geist-mono tabular-nums text-pmo-text">
-                  {fmt(key, cursorPoint.values[key])}
+                  {(() => {
+                    const range = leadBand && key === lead ? bandAt(key, cursor) : undefined;
+                    return range
+                      ? `${Math.round(range[0])}–${fmt(key, range[1])}`
+                      : fmt(key, cursorPoint.values[key]);
+                  })()}
                 </span>
               </p>
             ))}

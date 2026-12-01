@@ -32,6 +32,8 @@ import {
 } from "@/services/overview-panels";
 import { useSettings } from "@/services/settings";
 import { buildProgressChart, type ChartRange } from "@/services/progress-chart";
+import { chartRanges } from "@/services/forecast-ranges";
+import { useForecastRanges } from "@/hooks/use-forecast-ranges";
 import { StatusBarSlot, TopBand } from "@/components/shell-slots";
 import { HealthPill } from "@/components/health-pill";
 import { PageSkeleton, QueryState } from "@/components/query-state";
@@ -633,6 +635,22 @@ function OverviewBand({
       rpc.data?.redRiskMinScore,
     ],
   );
+  // The lead series' forecast band, from the database, for the rest of the financial year.
+  const fyLastMonth = fyProgress?.points.at(-1)?.month;
+  const ranges = useForecastRanges(
+    fyLastMonth
+      ? {
+          projectIds: [...activeIds],
+          toMonth: fyLastMonth,
+          scope: "fy",
+          programmeIds: programmeId ? [programmeId] : null,
+        }
+      : null,
+  );
+  const chartData = useMemo(
+    () => progress && { ...progress, ranges: chartRanges(ranges.data) },
+    [progress, ranges.data],
+  );
 
   const pathway = usePathway();
   const forecasts = rpc.data?.forecasts;
@@ -775,7 +793,11 @@ function OverviewBand({
             <div className="flex flex-col min-[1100px]:flex-row">
               <div className="min-w-0 flex-1">
                 {progress ? (
-                  <ProgressChart data={progress} range={range} onRangeChange={setRange} />
+                  <ProgressChart
+                    data={chartData ?? progress}
+                    range={range}
+                    onRangeChange={setRange}
+                  />
                 ) : (
                   <div
                     aria-busy

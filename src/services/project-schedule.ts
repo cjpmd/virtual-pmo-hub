@@ -175,6 +175,8 @@ export function deliveryProfile(
   months: string[],
   today: string,
   closed: boolean,
+  /** Forecast range by month (YYYY-MM) from the database (get_forecast_ranges counts). */
+  ranges?: Record<string, [number, number]>,
 ): DeliveryProfile {
   const stats = scheduleStats(milestones, today);
   const thisMonth = today.slice(0, 7);
@@ -198,9 +200,7 @@ export function deliveryProfile(
     const now = count(today, (m) => m.actualDate);
     if (month === thisMonth) return { ...base, actual: now, band: closed ? undefined : [now, now] };
     if (closed) return base;
-    const early = count(end, (m) => m.actualDate ?? m.forecastDate);
-    const late = count(end, (m) => m.actualDate ?? addDays(m.forecastDate, stats.lateDays));
-    return { ...base, band: [late, early] };
+    return { ...base, band: ranges?.[month] };
   });
   const open = milestones.filter((m) => !m.actualDate);
   const lastForecast = open

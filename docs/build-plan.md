@@ -338,7 +338,22 @@ cell's line); Variance shows the percentage only; the month-on-month line shows 
 changed; the Today line is solid accent; the event diamonds are at 60% with counts on hover.
 Projection shading (01/12/2026): the lead fill stops at Today; after Today a flat band (lead colour,
 14%) runs between the lead series' forecast and the Plan line, on tabs that have a Plan line (also
-when Plan is switched off). No hatching; the future tint is 2.5%. The gap label has a backing. The selected programme card carries the
+when Plan is switched off). No hatching; the future tint is 2.5%. The gap label has a backing.
+Forecast ranges in the database (01/12/2026; migration `20261201120000_1_10_forecast_ranges`,
+`docs/sql/1-10-forecast-range.sql`, **not applied: Chris runs it before the front end merges**):
+`public.get_forecast_ranges(org, project_ids, to_month, scope 'fy' | 'life', programme_ids)`,
+SECURITY INVOKER (the caller's RLS), returns per future month and series (milestones, tasks,
+spend, capabilities, outcomes) `forecast_low` / `forecast_high` (% of plan) and the counts.
+High = open items land on their forecast dates; low = late by the project's average slip
+(delivered milestones, on time as 0, at least 7 days); spend spreads each future month's forecast
+over its month and shifts it by the slip. The gap-to-plan band is gone: the lead series' future
+is that range band, pinched at Today, with no forecast line. Both Milestone delivery profiles read
+the same function; `getDeliveryCurve`'s fixed 90%–104% band and `deliveryProfile`'s browser band
+are deleted. Portfolio Delivery has a Plan chip. Tested on the local Postgres (members get rows,
+an outsider none, anon refused; `cross_tenant.sql` has two cases, 0 leaks). Types: the generated
+`get_forecast_ranges` block was copied from the local generator; regenerate after applying.
+Benefits realised (value against a profile) and the project Benefits tab's combined pathway line
+have no range and keep their dashed line. The selected programme card carries the
 accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
 
 **Backlog (found in 1.10, not built):**
@@ -346,7 +361,7 @@ accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
   so it belongs in the database: store the thresholds (portfolio-level, defaulting to 75 / 50;
   `portfolios` has no settings column today) and return the band from the overview RPC or a
   `v_*` view. [DB]
-- *Milestone delivery profile "Forecast range" is worked out in the browser.* Portfolio:
+- *Done (01/12/2026, see above):* ~~Milestone delivery profile "Forecast range" is worked out in the browser.~~ Portfolio:
   `getDeliveryCurve` (`services/analytics.ts`) counts milestones landing by their forecast date and
   draws the band as a fixed 90%–104% of that count, which is an arbitrary range, not a forecast.
   Project: `deliveryProfile` (`services/project-schedule.ts`) runs from every open milestone

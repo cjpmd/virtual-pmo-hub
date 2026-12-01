@@ -77,6 +77,7 @@ export function ProjectOverviewWork({
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <MilestoneDeliveryProfile
           scope="project"
+          projectId={project.id}
           milestones={data.milestones}
           months={built.months}
           today={data.today}
