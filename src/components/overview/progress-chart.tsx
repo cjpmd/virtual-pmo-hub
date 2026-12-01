@@ -117,6 +117,30 @@ export function ProgressChart({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- scales derive from width/data
   }, [visible.join(), data, width, height, riskMax, lead]);
 
+  // After today: a band between the lead series' forecast and the plan line, like the milestone
+  // delivery profile. Both edges are stored values (forecast and plan), so it's no computed range.
+  // Drawn on tabs that have a plan line, even when Plan is switched off; clipped to the forecast
+  // side, so it fans out from the last actual point.
+  const planBand = useMemo(() => {
+    const tabHasPlan = (tabs[tab]?.chips ?? []).includes("plan") && data.available.has("plan");
+    if (!lead || lead === "plan" || !tabHasPlan || !visible.includes(lead)) return "";
+    const coords = data.points.flatMap((point, i) => {
+      const value = point.values[lead];
+      const plan = point.values.plan;
+      return value === undefined || plan === undefined
+        ? []
+        : [{ x: x(i), y0: y(plan), y1: y(value) }];
+    });
+    return (
+      area<{ x: number; y0: number; y1: number }>()
+        .curve(curveMonotoneX)
+        .x((d) => d.x)
+        .y0((d) => d.y0)
+        .y1((d) => d.y1)(coords) ?? ""
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- scales derive from width/data
+  }, [visible.join(), data, width, height, lead, tab]);
+
   const onKey = (event: KeyboardEvent<SVGSVGElement>) => {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
@@ -301,16 +325,7 @@ export function ProgressChart({
               width={x(n - 1) - x(todayIndex)}
               height={innerH}
               fill="var(--pmo-accent)"
-              opacity={0.04}
-            />
-          )}
-          {todayIndex >= 0 && todayIndex < n - 1 && (
-            <rect
-              x={x(todayIndex)}
-              y={pad.top}
-              width={x(n - 1) - x(todayIndex)}
-              height={innerH}
-              fill={`url(#${uid}-hatch)`}
+              opacity={0.025}
             />
           )}
           {[0, 25, 50, 75, 100].map((tick) => (
@@ -409,46 +424,28 @@ export function ProgressChart({
                 <stop offset="100%" stopColor={SERIES[lead].colour} stopOpacity="0.02" />
               </linearGradient>
             )}
-            {lead && (
-              <linearGradient id={`${uid}-lead-forecast`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={SERIES[lead].colour} stopOpacity="0.12" />
-                <stop offset="100%" stopColor={SERIES[lead].colour} stopOpacity="0" />
-              </linearGradient>
-            )}
-            {/* Faint diagonal hatching over the forecast region, so the future reads as future. */}
-            <pattern
-              id={`${uid}-hatch`}
-              width={6}
-              height={6}
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <line
-                x1={0}
-                y1={0}
-                x2={0}
-                y2={6}
-                stroke="var(--pmo-accent)"
-                strokeWidth={1}
-                opacity={0.065}
-              />
-            </pattern>
           </defs>
-          {/* The tab's lead series: a soft fill under its actual period and a lighter one under its
-              projected line after today (existing forecast values only, not a range), below every
-              line. */}
+          {/* The tab's lead series: a soft fill under its actual period, stopping at today, and
+              after today the flat band between its forecast and the plan; below every line. */}
           {paths
             .filter((p) => p.fill)
             .map((p) => (
-              <g key={`${p.key}-fill`} opacity={focus && focus !== p.key ? 0.35 : 1}>
-                <path d={p.fill} fill={`url(#${uid}-lead)`} clipPath={`url(#${uid}-actual)`} />
-                <path
-                  d={p.fill}
-                  fill={`url(#${uid}-lead-forecast)`}
-                  clipPath={`url(#${uid}-forecast)`}
-                />
-              </g>
+              <path
+                key={`${p.key}-fill`}
+                d={p.fill}
+                fill={`url(#${uid}-lead)`}
+                clipPath={`url(#${uid}-actual)`}
+              />
             ))}
+          {planBand && lead && (
+            <path
+              d={planBand}
+              fill={SERIES[lead].colour}
+              fillOpacity={0.14}
+              stroke="none"
+              clipPath={`url(#${uid}-forecast)`}
+            />
+          )}
           {paths.map((p) => {
             const meta = SERIES[p.key];
             // Series dashed already (plan, % green) keep their dash in the forecast; the lower
@@ -512,9 +509,18 @@ export function ProgressChart({
                 stroke="var(--pmo-bad)"
                 strokeWidth={1.5}
               />
+              {/* A panel-coloured backing so the label doesn't sit on the lines. */}
+              <rect
+                x={x(todayIndex) - 22 - `${data.gap} pts gap`.length * 6.7}
+                y={(y(spendNow) + y(milestonesNow)) / 2 - 8}
+                width={`${data.gap} pts gap`.length * 6.7 + 8}
+                height={16}
+                rx={3}
+                fill="var(--pmo-hero)"
+              />
               <text
                 x={x(todayIndex) - 18}
-                y={(y(spendNow) + y(milestonesNow)) / 2 + 3}
+                y={(y(spendNow) + y(milestonesNow)) / 2 + 3.5}
                 textAnchor="end"
                 fontSize={11}
                 fontWeight={600}

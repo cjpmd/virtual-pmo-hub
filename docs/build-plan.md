@@ -335,7 +335,10 @@ filled, under its actuals and (lighter) under its projected line.
 Follow-up (01/12/2026): Overlay's lead series is Milestones (portfolio and project), and hovering a
 chip or line moves the fill to that series; the approved budget cell is gone (it's in the lead
 cell's line); Variance shows the percentage only; the month-on-month line shows only when something
-changed; the Today line is solid accent; the event diamonds are at 60% with counts on hover. The selected programme card carries the
+changed; the Today line is solid accent; the event diamonds are at 60% with counts on hover.
+Projection shading (01/12/2026): the lead fill stops at Today; after Today a flat band (lead colour,
+14%) runs between the lead series' forecast and the Plan line, on tabs that have a Plan line (also
+when Plan is switched off). No hatching; the future tint is 2.5%. The gap label has a backing. The selected programme card carries the
 accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
 
 **Backlog (found in 1.10, not built):**
