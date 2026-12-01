@@ -267,7 +267,8 @@ export function ReportViewer({
       </div>
       <div className="grid gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-20">
+          {/* Sticky below the top bar; scrolls on its own only when taller than the window. */}
+          <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain">
             <ReportToc sections={sections} />
           </div>
         </aside>

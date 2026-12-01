@@ -14,7 +14,7 @@ import { useWorkspaces } from "@/hooks/use-workspaces";
 import { StatusBar } from "@/components/overview/status-bar";
 import { HeroPanel } from "@/components/overview/hero-panel";
 import { SummaryStrip } from "@/components/overview/summary-strip";
-import { ProgressChart } from "@/components/overview/progress-chart";
+import { ProgressChart, ProgressChartSkeleton } from "@/components/overview/progress-chart";
 import { ProgrammeStrip } from "@/components/overview/programme-strip";
 import { ProjectWatchlist } from "@/components/overview/project-watchlist";
 import { SignalsList } from "@/components/overview/signals-list";
@@ -790,7 +790,8 @@ function OverviewBand({
                 className="h-[78px] animate-pulse border-b border-pmo-line bg-pmo-panel-2/40"
               />
             )}
-            <div className="flex flex-col min-[1100px]:flex-row">
+            {/* items-start: the chart keeps its own height; only the Signals rail stretches. */}
+            <div className="flex flex-col min-[1100px]:flex-row min-[1100px]:items-start">
               <div className="min-w-0 flex-1">
                 {progress ? (
                   <ProgressChart
@@ -799,14 +800,10 @@ function OverviewBand({
                     onRangeChange={setRange}
                   />
                 ) : (
-                  <div
-                    aria-busy
-                    aria-label="Loading the progress chart"
-                    className="m-5 h-[330px] animate-pulse rounded-md bg-pmo-panel-2/40"
-                  />
+                  <ProgressChartSkeleton />
                 )}
               </div>
-              <div className="border-t border-pmo-line bg-pmo-hero-rail min-[1100px]:w-[380px] min-[1100px]:shrink-0 min-[1100px]:border-l min-[1100px]:border-t-0">
+              <div className="border-t border-pmo-line bg-pmo-hero-rail min-[1100px]:w-[380px] min-[1100px]:shrink-0 min-[1100px]:self-stretch min-[1100px]:border-l min-[1100px]:border-t-0">
                 <SignalsList signals={signals} />
               </div>
             </div>
