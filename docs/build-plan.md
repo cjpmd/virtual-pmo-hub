@@ -320,6 +320,34 @@ Chart series colours now differ by theme (light values under `:root`, dark under
 at least 3:1 on both panels, and keep red, amber and orange for status. The overview spec still
 says "dotted" for forecasts.
 
+### 1.10 Overview hero panel
+No database change. Portfolio and project overview: the summary strip, progress chart and signals
+sit in one raised card (`components/overview/hero-panel.tsx`) with an accent line along its top.
+
+**Notes from 1.10 (01/12/2026):** "Forecast vs budget" is the lead summary cell (forecast, with
+"of £X approved · £Y over / under"; `forecastVsBudget` in `services/overview.ts`); variance is a
+normal cell; Spent to date has an accent % of budget bar (`spendShare`). Figures are coloured only
+for overspend (red) and report-vs-data gaps (amber, new `--pmo-warn-text`); "no change m/m" reads
+"flat m/m". Signals are small cards on a recessed rail with an amber count badge; the portfolio
+report-vs-data signal reads "Report on track · data off track". Chart: Today is a filled accent
+pill; the future region has a 4% accent tint and faint hatching; only the tab's lead series is
+filled, under its actuals and (lighter) under its projected line. The selected programme card carries the
+accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
+
+**Backlog (found in 1.10, not built):**
+- *On-track thresholds.* Colouring "On track" (e.g. ≥75% green, 50–74% amber, <50% red) is a RAG,
+  so it belongs in the database: store the thresholds (portfolio-level, defaulting to 75 / 50;
+  `portfolios` has no settings column today) and return the band from the overview RPC or a
+  `v_*` view. [DB]
+- *Milestone delivery profile "Forecast range" is worked out in the browser.* Portfolio:
+  `getDeliveryCurve` (`services/analytics.ts`) counts milestones landing by their forecast date and
+  draws the band as a fixed 90%–104% of that count, which is an arbitrary range, not a forecast.
+  Project: `deliveryProfile` (`services/project-schedule.ts`) runs from every open milestone
+  landing on its forecast date to landing later by the project's average slip (at least 7 days),
+  from `scheduleStats`. Both break the rule that forecasts come from the database. Move both into
+  SQL (the overview RPCs) with the project rule as the method for both; replace the portfolio's
+  fixed percentages. Until then, a confidence band on the progress chart stays out. [DB]
+
 ---
 
 ## Phase 2 — Make it sellable

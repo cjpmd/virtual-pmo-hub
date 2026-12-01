@@ -140,6 +140,9 @@
   --color-pmo-orange: var(--pmo-orange);
   --color-pmo-bad: var(--pmo-bad);
   --color-pmo-bad-text: var(--pmo-bad-text);
+  --color-pmo-warn-text: var(--pmo-warn-text);
+  --color-pmo-hero: var(--pmo-hero);
+  --color-pmo-hero-rail: var(--pmo-hero-rail);
   --color-series-spend: var(--series-spend);
   --color-series-tasks: var(--series-tasks);
   --color-series-milestones: var(--series-milestones);
@@ -167,6 +170,13 @@
   --pmo-orange: #e0702e;
   --pmo-bad: #d93b3b;
   --pmo-bad-text: #b42828;
+  /* Amber as text: --pmo-warn is too light for type on white (4.5:1 on --pmo-hero). */
+  --pmo-warn-text: #9a5b00;
+  /* The overview hero panel (summary, chart, signals), its recessed signals rail and its
+     shadow. Only the hero panel gets a shadow, so it stays the page's one raised surface. */
+  --pmo-hero: #ffffff;
+  --pmo-hero-rail: #f6f8fb;
+  --pmo-hero-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.05);
   /* Chart series (work package 1.9): at least 3:1 on --pmo-panel and --pmo-panel-2 in each
    * theme. Red, amber and orange are kept for status (RAG, risks, overdue). */
   --series-spend: #2563eb;
@@ -327,6 +337,11 @@
   --pmo-orange: #f28a4a;
   --pmo-bad: #f0625e;
   --pmo-bad-text: #f47a76;
+  --pmo-warn-text: #f2b33d;
+  /* Dark: lift the panel by lightness, not shadow. */
+  --pmo-hero: #162033;
+  --pmo-hero-rail: #111a29;
+  --pmo-hero-shadow: none;
   --series-spend: #4c86ff;
   --series-tasks: #a78bfa;
   --series-milestones: #2dd4bf;

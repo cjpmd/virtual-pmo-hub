@@ -12,6 +12,7 @@ import { ArchivedWorkspaceBadge } from "@/components/workspace-badge";
 import { SampleBadge } from "@/components/sample-badge";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { StatusBar } from "@/components/overview/status-bar";
+import { HeroPanel } from "@/components/overview/hero-panel";
 import { SummaryStrip } from "@/components/overview/summary-strip";
 import { ProgressChart } from "@/components/overview/progress-chart";
 import { ProgrammeStrip } from "@/components/overview/programme-strip";
@@ -760,30 +761,34 @@ function OverviewBand({
             <HealthUpdating className="text-pmo-muted" />
           </div>
         </div>
-        {metrics ? (
-          <SummaryStrip metrics={metrics} />
-        ) : (
-          <div
-            aria-busy
-            aria-label="Loading the summary"
-            className="h-[78px] animate-pulse border-y border-pmo-line bg-pmo-panel/40"
-          />
-        )}
-        <div className="mx-auto flex max-w-[1600px] flex-col min-[1100px]:flex-row">
-          <div className="min-w-0 flex-1">
-            {progress ? (
-              <ProgressChart data={progress} range={range} onRangeChange={setRange} />
+        <div className="mx-auto max-w-[1600px] px-4 pb-1 sm:px-6 lg:px-8">
+          <HeroPanel label="Portfolio summary">
+            {metrics ? (
+              <SummaryStrip metrics={metrics} className="border-t-0 pt-[3px]" />
             ) : (
               <div
                 aria-busy
-                aria-label="Loading the progress chart"
-                className="m-5 h-[330px] animate-pulse rounded-md bg-pmo-panel/40"
+                aria-label="Loading the summary"
+                className="h-[78px] animate-pulse border-b border-pmo-line bg-pmo-panel-2/40"
               />
             )}
-          </div>
-          <div className="border-t border-pmo-line min-[1100px]:w-[380px] min-[1100px]:shrink-0 min-[1100px]:border-l min-[1100px]:border-t-0">
-            <SignalsList signals={signals} />
-          </div>
+            <div className="flex flex-col min-[1100px]:flex-row">
+              <div className="min-w-0 flex-1">
+                {progress ? (
+                  <ProgressChart data={progress} range={range} onRangeChange={setRange} />
+                ) : (
+                  <div
+                    aria-busy
+                    aria-label="Loading the progress chart"
+                    className="m-5 h-[330px] animate-pulse rounded-md bg-pmo-panel-2/40"
+                  />
+                )}
+              </div>
+              <div className="border-t border-pmo-line bg-pmo-hero-rail min-[1100px]:w-[380px] min-[1100px]:shrink-0 min-[1100px]:border-l min-[1100px]:border-t-0">
+                <SignalsList signals={signals} />
+              </div>
+            </div>
+          </HeroPanel>
         </div>
       </TopBand>
       <ProgrammeStrip cards={cards} selected={programmeId} onSelect={selectProgramme} />

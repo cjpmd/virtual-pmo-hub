@@ -85,7 +85,7 @@ export function ProgressChart({
 
   const height = tab === "timeline" ? 340 : project ? 290 : 250;
   const showRisks = visible.includes("risks");
-  const pad = { top: project ? 38 : 30, right: showRisks ? 40 : 14, bottom: 24, left: 38 };
+  const pad = { top: project ? 44 : 36, right: showRisks ? 40 : 14, bottom: 24, left: 38 };
   const innerW = Math.max(10, width - pad.left - pad.right);
   const innerH = height - pad.top - pad.bottom;
   const n = data.points.length;
@@ -298,8 +298,17 @@ export function ProgressChart({
               y={pad.top}
               width={x(n - 1) - x(todayIndex)}
               height={innerH}
-              fill="var(--pmo-panel-2)"
-              opacity={0.5}
+              fill="var(--pmo-accent)"
+              opacity={0.04}
+            />
+          )}
+          {todayIndex >= 0 && todayIndex < n - 1 && (
+            <rect
+              x={x(todayIndex)}
+              y={pad.top}
+              width={x(n - 1) - x(todayIndex)}
+              height={innerH}
+              fill={`url(#${uid}-hatch)`}
             />
           )}
           {[0, 25, 50, 75, 100].map((tick) => (
@@ -366,12 +375,22 @@ export function ProgressChart({
                 strokeDasharray="3 3"
                 opacity={0.6}
               />
+              {/* A filled pill at the top of the line marks the split between actual and forecast. */}
+              <rect
+                x={x(todayIndex) - 20}
+                y={pad.top - 16}
+                width={40}
+                height={15}
+                rx={7.5}
+                fill="var(--pmo-accent)"
+              />
               <text
                 x={x(todayIndex)}
-                y={pad.top - 4}
+                y={pad.top - 5.5}
                 textAnchor="middle"
                 fontSize={10}
-                fill="var(--pmo-muted)"
+                fontWeight={600}
+                fill="#ffffff"
               >
                 Today
               </text>
@@ -390,18 +409,45 @@ export function ProgressChart({
                 <stop offset="100%" stopColor={SERIES[lead].colour} stopOpacity="0.02" />
               </linearGradient>
             )}
+            {lead && (
+              <linearGradient id={`${uid}-lead-forecast`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={SERIES[lead].colour} stopOpacity="0.12" />
+                <stop offset="100%" stopColor={SERIES[lead].colour} stopOpacity="0" />
+              </linearGradient>
+            )}
+            {/* Faint diagonal hatching over the forecast region, so the future reads as future. */}
+            <pattern
+              id={`${uid}-hatch`}
+              width={6}
+              height={6}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <line
+                x1={0}
+                y1={0}
+                x2={0}
+                y2={6}
+                stroke="var(--pmo-accent)"
+                strokeWidth={1}
+                opacity={0.065}
+              />
+            </pattern>
           </defs>
-          {/* The tab's lead series: a soft fill under its actual period, below every line. */}
+          {/* The tab's lead series: a soft fill under its actual period and a lighter one under its
+              projected line after today (existing forecast values only, not a range), below every
+              line. */}
           {paths
             .filter((p) => p.fill)
             .map((p) => (
-              <path
-                key={`${p.key}-fill`}
-                d={p.fill}
-                fill={`url(#${uid}-lead)`}
-                clipPath={`url(#${uid}-actual)`}
-                opacity={focus && focus !== p.key ? 0.35 : 1}
-              />
+              <g key={`${p.key}-fill`} opacity={focus && focus !== p.key ? 0.35 : 1}>
+                <path d={p.fill} fill={`url(#${uid}-lead)`} clipPath={`url(#${uid}-actual)`} />
+                <path
+                  d={p.fill}
+                  fill={`url(#${uid}-lead-forecast)`}
+                  clipPath={`url(#${uid}-forecast)`}
+                />
+              </g>
             ))}
           {paths.map((p) => {
             const meta = SERIES[p.key];

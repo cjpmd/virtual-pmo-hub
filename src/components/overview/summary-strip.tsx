@@ -1,6 +1,15 @@
 import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { changeTone, type MetricUnit, type SummaryMetric, type Tone } from "@/services/overview";
+import {
+  changeTone,
+  forecastVsBudget,
+  type MetricKey,
+  type MetricUnit,
+  type SummaryMetric,
+  spendShare,
+  type Tone,
+  valueTone,
+} from "@/services/overview";
 
 const toneClass: Record<Tone, string> = {
   good: "text-pmo-good",
@@ -8,18 +17,29 @@ const toneClass: Record<Tone, string> = {
   neutral: "text-pmo-muted",
 };
 
+const valueClass = {
+  bad: "text-pmo-bad-text",
+  warn: "text-pmo-warn-text",
+  neutral: "text-pmo-text",
+} as const;
+
 /**
  * The overview's headline figures: label, value and change since last month per cell. Change
  * colour follows the metric's good/bad direction (METRIC_SENSE), never up or down, and is always
  * paired with an arrow and words. Uses the pmo tokens, so it follows whichever theme wraps it
- * (the top band on the overview).
+ * (the hero panel on the overview). The lead metric (forecast, shown as "Forecast vs budget")
+ * gets a wider cell, a larger figure and "of £X approved · £Y over / under" beneath; a figure is
+ * coloured only when it carries a verdict (valueTone). Spent to date has a % of budget bar.
  */
 export function SummaryStrip({
   metrics,
   scope = "portfolio",
+  lead = "forecast",
   className,
 }: {
   metrics: SummaryMetric[];
+  /** The headline metric: wider cell, larger figure. */
+  lead?: MetricKey;
   /** project: "No previous month" until the first month-end exists. */
   scope?: "portfolio" | "project";
   className?: string;
@@ -32,6 +52,8 @@ export function SummaryStrip({
     if (unit === "percent") return `${sign}${abs.toFixed(1)}%`;
     return `${sign}${format.number(abs, 0)}`;
   };
+  const vsBudget = forecastVsBudget(metrics);
+  const spent = spendShare(metrics);
   return (
     <section
       aria-label="Summary"
@@ -54,17 +76,58 @@ export function SummaryStrip({
           metric.change === null
             ? null
             : metric.change === 0
-              ? "no change m/m"
+              ? "flat m/m"
               : `${metric.change > 0 ? "▲" : "▼"} ${show(Math.abs(metric.change), changeUnit)} m/m`;
+        const isLead = metric.key === lead;
         return (
           <div
             key={metric.key}
-            className="flex min-w-0 flex-[1_1_150px] flex-col gap-0.5 border-r border-pmo-line px-[18px] py-3 last:border-r-0"
+            className={cn(
+              "flex min-w-0 flex-col gap-0.5 border-r border-pmo-line px-[18px] py-3 last:border-r-0",
+              isLead ? "flex-[1.6_1_220px]" : "flex-[1_1_150px]",
+            )}
           >
             <span className="text-[11px] uppercase tracking-[0.05em] text-pmo-muted">
-              {metric.label}
+              {isLead && metric.key === "forecast" ? "Forecast vs budget" : metric.label}
             </span>
-            <span className="pmo-num text-xl font-medium text-pmo-text">{value}</span>
+            <span
+              className={cn(
+                "pmo-num font-medium",
+                isLead ? "text-[28px] leading-tight" : "text-xl",
+                valueClass[valueTone(metric)],
+              )}
+            >
+              {value}
+            </span>
+            {isLead && metric.key === "forecast" && vsBudget && (
+              <span className="pmo-num text-[12px] text-pmo-muted">
+                of {format.compact(vsBudget.budget)} approved ·{" "}
+                {vsBudget.direction === "on" ? (
+                  "on budget"
+                ) : (
+                  <span
+                    className={
+                      vsBudget.direction === "over"
+                        ? "text-pmo-bad-text"
+                        : "text-health-good-foreground"
+                    }
+                  >
+                    {format.compact(vsBudget.difference)} {vsBudget.direction}
+                  </span>
+                )}
+              </span>
+            )}
+            {metric.key === "spend" && spent !== null && (
+              <span
+                aria-hidden
+                className="my-1 block h-1 w-full max-w-[160px] overflow-hidden rounded-full bg-pmo-track"
+              >
+                <span
+                  className="block h-full rounded-full bg-pmo-accent"
+                  style={{ width: `${spent}%` }}
+                />
+              </span>
+            )}
             {change !== null ? (
               <span className={cn("pmo-num text-[11px]", toneClass[tone])}>{change}</span>
             ) : !metric.detail ? (
