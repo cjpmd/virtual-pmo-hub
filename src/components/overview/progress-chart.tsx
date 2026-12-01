@@ -299,7 +299,16 @@ export function ProgressChart({
               width={x(n - 1) - x(todayIndex)}
               height={innerH}
               fill="var(--pmo-accent)"
-              opacity={0.05}
+              opacity={0.04}
+            />
+          )}
+          {todayIndex >= 0 && todayIndex < n - 1 && (
+            <rect
+              x={x(todayIndex)}
+              y={pad.top}
+              width={x(n - 1) - x(todayIndex)}
+              height={innerH}
+              fill={`url(#${uid}-hatch)`}
             />
           )}
           {[0, 25, 50, 75, 100].map((tick) => (
@@ -373,7 +382,7 @@ export function ProgressChart({
                 width={40}
                 height={15}
                 rx={7.5}
-                fill="var(--pmo-text)"
+                fill="var(--pmo-accent)"
               />
               <text
                 x={x(todayIndex)}
@@ -381,7 +390,7 @@ export function ProgressChart({
                 textAnchor="middle"
                 fontSize={10}
                 fontWeight={600}
-                fill="var(--pmo-hero)"
+                fill="#ffffff"
               >
                 Today
               </text>
@@ -400,18 +409,45 @@ export function ProgressChart({
                 <stop offset="100%" stopColor={SERIES[lead].colour} stopOpacity="0.02" />
               </linearGradient>
             )}
+            {lead && (
+              <linearGradient id={`${uid}-lead-forecast`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={SERIES[lead].colour} stopOpacity="0.12" />
+                <stop offset="100%" stopColor={SERIES[lead].colour} stopOpacity="0" />
+              </linearGradient>
+            )}
+            {/* Faint diagonal hatching over the forecast region, so the future reads as future. */}
+            <pattern
+              id={`${uid}-hatch`}
+              width={6}
+              height={6}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <line
+                x1={0}
+                y1={0}
+                x2={0}
+                y2={6}
+                stroke="var(--pmo-accent)"
+                strokeWidth={1}
+                opacity={0.065}
+              />
+            </pattern>
           </defs>
-          {/* The tab's lead series: a soft fill under its actual period, below every line. */}
+          {/* The tab's lead series: a soft fill under its actual period and a lighter one under its
+              projected line after today (existing forecast values only, not a range), below every
+              line. */}
           {paths
             .filter((p) => p.fill)
             .map((p) => (
-              <path
-                key={`${p.key}-fill`}
-                d={p.fill}
-                fill={`url(#${uid}-lead)`}
-                clipPath={`url(#${uid}-actual)`}
-                opacity={focus && focus !== p.key ? 0.35 : 1}
-              />
+              <g key={`${p.key}-fill`} opacity={focus && focus !== p.key ? 0.35 : 1}>
+                <path d={p.fill} fill={`url(#${uid}-lead)`} clipPath={`url(#${uid}-actual)`} />
+                <path
+                  d={p.fill}
+                  fill={`url(#${uid}-lead-forecast)`}
+                  clipPath={`url(#${uid}-forecast)`}
+                />
+              </g>
             ))}
           {paths.map((p) => {
             const meta = SERIES[p.key];

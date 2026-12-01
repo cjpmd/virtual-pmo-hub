@@ -324,11 +324,14 @@ says "dotted" for forecasts.
 No database change. Portfolio and project overview: the summary strip, progress chart and signals
 sit in one raised card (`components/overview/hero-panel.tsx`) with an accent line along its top.
 
-**Notes from 1.10 (01/12/2026):** variance is the lead summary cell; figures are coloured only for
-overspend (red) and report-vs-data gaps (amber, new `--pmo-warn-text`); "no change m/m" reads
-"flat m/m". Signals are small cards on a recessed rail; the portfolio report-vs-data signal reads
-"Report on track · data off track". The chart's Today label is a filled pill and the future tint
-uses the accent; only the tab's lead series has a fill. The selected programme card carries the
+**Notes from 1.10 (01/12/2026):** "Forecast vs budget" is the lead summary cell (forecast, with
+"of £X approved · £Y over / under"; `forecastVsBudget` in `services/overview.ts`); variance is a
+normal cell; Spent to date has an accent % of budget bar (`spendShare`). Figures are coloured only
+for overspend (red) and report-vs-data gaps (amber, new `--pmo-warn-text`); "no change m/m" reads
+"flat m/m". Signals are small cards on a recessed rail with an amber count badge; the portfolio
+report-vs-data signal reads "Report on track · data off track". Chart: Today is a filled accent
+pill; the future region has a 4% accent tint and faint hatching; only the tab's lead series is
+filled, under its actuals and (lighter) under its projected line. The selected programme card carries the
 accent line. Spec: `docs/design/portfolio-overview-spec.md` §2.
 
 **Backlog (found in 1.10, not built):**

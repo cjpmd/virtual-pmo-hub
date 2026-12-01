@@ -211,6 +211,31 @@ export function valueTone(metric: SummaryMetric): "bad" | "warn" | "neutral" {
   return "neutral";
 }
 
+/**
+ * The lead "Forecast vs budget" cell's second line: the approved budget, and how far the forecast
+ * is over or under it (forecast − budget, the same figure as the variance cell's money). Null when
+ * the strip has no budget or forecast metric.
+ */
+export function forecastVsBudget(metrics: SummaryMetric[]) {
+  const budget = metrics.find((m) => m.key === "budget");
+  const forecast = metrics.find((m) => m.key === "forecast");
+  if (!budget || !forecast) return null;
+  const difference = forecast.value - budget.value;
+  return {
+    budget: budget.value,
+    difference: Math.abs(difference),
+    direction: difference > 0 ? "over" : difference < 0 ? "under" : "on",
+  } as const;
+}
+
+/** Spent to date as a share of the approved budget (0–100, capped), for the spend cell's bar. */
+export function spendShare(metrics: SummaryMetric[]) {
+  const budget = metrics.find((m) => m.key === "budget")?.value ?? 0;
+  const spend = metrics.find((m) => m.key === "spend")?.value;
+  if (spend === undefined || budget <= 0) return null;
+  return Math.min(100, Math.max(0, (spend / budget) * 100));
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Month labels for the status bar: the latest closed financial month and the open one after it. */

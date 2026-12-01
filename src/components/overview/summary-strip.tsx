@@ -2,9 +2,11 @@ import { useFormat } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
   changeTone,
+  forecastVsBudget,
   type MetricKey,
   type MetricUnit,
   type SummaryMetric,
+  spendShare,
   type Tone,
   valueTone,
 } from "@/services/overview";
@@ -25,13 +27,14 @@ const valueClass = {
  * The overview's headline figures: label, value and change since last month per cell. Change
  * colour follows the metric's good/bad direction (METRIC_SENSE), never up or down, and is always
  * paired with an arrow and words. Uses the pmo tokens, so it follows whichever theme wraps it
- * (the hero panel on the overview). The lead metric (variance) gets a wider cell and a larger
- * figure; a figure is coloured only when it carries a verdict (valueTone).
+ * (the hero panel on the overview). The lead metric (forecast, shown as "Forecast vs budget")
+ * gets a wider cell, a larger figure and "of £X approved · £Y over / under" beneath; a figure is
+ * coloured only when it carries a verdict (valueTone). Spent to date has a % of budget bar.
  */
 export function SummaryStrip({
   metrics,
   scope = "portfolio",
-  lead = "variance",
+  lead = "forecast",
   className,
 }: {
   metrics: SummaryMetric[];
@@ -49,6 +52,8 @@ export function SummaryStrip({
     if (unit === "percent") return `${sign}${abs.toFixed(1)}%`;
     return `${sign}${format.number(abs, 0)}`;
   };
+  const vsBudget = forecastVsBudget(metrics);
+  const spent = spendShare(metrics);
   return (
     <section
       aria-label="Summary"
@@ -83,7 +88,7 @@ export function SummaryStrip({
             )}
           >
             <span className="text-[11px] uppercase tracking-[0.05em] text-pmo-muted">
-              {metric.label}
+              {isLead && metric.key === "forecast" ? "Forecast vs budget" : metric.label}
             </span>
             <span
               className={cn(
@@ -94,6 +99,35 @@ export function SummaryStrip({
             >
               {value}
             </span>
+            {isLead && metric.key === "forecast" && vsBudget && (
+              <span className="pmo-num text-[12px] text-pmo-muted">
+                of {format.compact(vsBudget.budget)} approved ·{" "}
+                {vsBudget.direction === "on" ? (
+                  "on budget"
+                ) : (
+                  <span
+                    className={
+                      vsBudget.direction === "over"
+                        ? "text-pmo-bad-text"
+                        : "text-health-good-foreground"
+                    }
+                  >
+                    {format.compact(vsBudget.difference)} {vsBudget.direction}
+                  </span>
+                )}
+              </span>
+            )}
+            {metric.key === "spend" && spent !== null && (
+              <span
+                aria-hidden
+                className="my-1 block h-1 w-full max-w-[160px] overflow-hidden rounded-full bg-pmo-track"
+              >
+                <span
+                  className="block h-full rounded-full bg-pmo-accent"
+                  style={{ width: `${spent}%` }}
+                />
+              </span>
+            )}
             {change !== null ? (
               <span className={cn("pmo-num text-[11px]", toneClass[tone])}>{change}</span>
             ) : !metric.detail ? (

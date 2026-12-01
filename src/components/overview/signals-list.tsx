@@ -117,7 +117,15 @@ export function SignalsList({
   if (scope === "project") return <ProjectSignals signals={signals} />;
   return (
     <section aria-label="Signals" className="flex min-w-0 flex-col px-4 py-4 font-geist sm:px-5">
-      <h2 className="mb-1 text-sm font-semibold text-pmo-text">Signals this month</h2>
+      <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-pmo-text">
+        Signals this month
+        {signals.length > 0 && (
+          <span className="pmo-num inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-pmo-warn/15 px-1.5 text-[11px] font-semibold text-pmo-warn-text ring-1 ring-inset ring-pmo-warn/40">
+            {signals.length}
+            <span className="sr-only"> signals</span>
+          </span>
+        )}
+      </h2>
       {signals.length ? (
         <ol className="mt-1.5 grid gap-2">
           {signals.map((signal) => (
