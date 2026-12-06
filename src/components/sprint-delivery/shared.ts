@@ -6,9 +6,8 @@ export const fmt = (d: Date | null | undefined) =>
   d ? formatDate(toIso(d).split("-").reverse().join("/")) : "—";
 export const itemTypes: ItemType[] = ["story", "task", "bug", "spike", "milestone_task"];
 export const selectCls = "h-8 rounded-md border border-input bg-background px-2 text-xs";
-/** Views shown today. Reports and Forecast (reports-view.tsx, forecast-view.tsx) return in 3.3,
- *  reading the database's burn-up, velocity and forecast instead of the browser. */
-export const views = ["Backlog", "Sprints", "Board"] as const;
+/** Delivery views. Reports and Forecast read the database's burn-up, velocity and forecast (3.3). */
+export const views = ["Backlog", "Sprints", "Board", "Reports", "Forecast"] as const;
 export type View = (typeof views)[number];
 
 /** A number from a CommitInput: blank is null, anything unreadable or negative is ignored. */

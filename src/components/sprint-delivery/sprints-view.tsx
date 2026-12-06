@@ -18,7 +18,6 @@ import {
   effectiveUnits,
   isDone,
   liveItems,
-  rollingVelocity,
   sprintUnits,
   statusOf,
   toDate,
@@ -66,13 +65,16 @@ export function Sprints({
   d,
   actions,
   canEdit,
+  velocity,
 }: {
   d: ProjectDelivery;
   actions: DeliveryMutations;
   canEdit: boolean;
+  /** Rolling 3-sprint average from the database (v_sprint_velocity). */
+  velocity: number;
 }) {
   const [closing, setClosing] = useState<Sprint | null>(null);
-  const v = rollingVelocity(d);
+  const v = velocity;
   const open = d.sprints
     .filter((s) => s.status !== "closed")
     .sort((a, b) => a.start.localeCompare(b.start));

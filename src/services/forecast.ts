@@ -195,7 +195,7 @@ export function getProjectForecast(
   else if (gapUnits <= 0)
     explanation = `Delivery is ${Math.abs(gapUnits)} units ahead of the baseline plan at ${basisLabel.toLowerCase()} of ${velocity} units.`;
   else
-    explanation = `At ${basisLabel.toLowerCase()} of ${velocity} units, the gap ${trend >= 0 ? "narrows" : "widens"} by ${Math.abs(round1(trend))} units per period; finishing on time needs ${requiredVelocity ?? "—"}+ per period, which the team has achieved ${input.completed.filter((c) => requiredVelocity !== null && c >= requiredVelocity).length === 0 ? "never" : `${input.completed.filter((c) => requiredVelocity !== null && c >= requiredVelocity).length} time(s)`}.`;
+    explanation = `At ${basisLabel.toLowerCase()} of ${velocity} units, the gap ${trend >= 0 ? "narrows" : "widens"} by ${Math.abs(round1(trend))} units per period; finishing on time needs ${requiredVelocity ?? "—"}+ per period, which the team has ${input.completed.filter((c) => requiredVelocity !== null && c >= requiredVelocity).length === 0 ? "not yet achieved" : `achieved ${input.completed.filter((c) => requiredVelocity !== null && c >= requiredVelocity).length} time(s)`}.`;
 
   return {
     periodsClosed: n,

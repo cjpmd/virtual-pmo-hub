@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import {
   Area,
   CartesianGrid,
@@ -12,22 +11,24 @@ import {
   YAxis,
 } from "recharts";
 import { LegendItem } from "@/components/charts/chart-card";
-import { type ForecastResult } from "@/services/forecast";
-import { closedPeriodCount, periodEndDate, type ProjectDelivery } from "@/services/sprints";
-import { fmt } from "./shared";
-import { burnUpSeries } from "./report-data";
+import type { DbForecast } from "@/services/sprint-reports";
+import { lastActualRow, type BurnRow } from "./report-data";
 
+/** The burn-up from the database (get_sprint_forecast): actuals, plan, forecast and range. */
 export function BurnUpChart({
-  d,
+  rows,
   f,
   height = 300,
 }: {
-  d: ProjectDelivery;
-  f: ForecastResult;
+  rows: BurnRow[];
+  f: DbForecast;
   height?: number;
 }) {
-  const rows = useMemo(() => burnUpSeries(d, f), [d, f]);
-  const recovery = f.recoveryPeriod !== null && f.gapUnits > 0 ? rows[f.recoveryPeriod] : undefined;
+  const recovery =
+    f.recoveryPeriod !== null && f.gapUnits > 0
+      ? rows.find((r) => r.period === f.recoveryPeriod)
+      : undefined;
+  const today = lastActualRow(rows);
   return (
     <div style={{ height }}>
       <ResponsiveContainer>
@@ -85,11 +86,13 @@ export function BurnUpChart({
             dot={false}
             isAnimationActive={false}
           />
-          <ReferenceLine
-            x={fmt(periodEndDate(d, closedPeriodCount(d)))}
-            stroke="var(--viz-axis)"
-            label={{ value: "Today", fontSize: 10, position: "top" }}
-          />
+          {today && (
+            <ReferenceLine
+              x={today.label}
+              stroke="var(--viz-axis)"
+              label={{ value: "Today", fontSize: 10, position: "top" }}
+            />
+          )}
           {recovery && (
             <ReferenceDot
               x={recovery.label}

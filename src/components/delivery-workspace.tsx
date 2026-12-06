@@ -2,37 +2,41 @@ import { lazy, Suspense } from "react";
 import { PageSkeleton } from "@/components/query-state";
 
 /**
- * The project's Delivery tab (shown when VITE_SPRINT_DELIVERY is on). Since 3.2 the backlog,
- * sprint plan and board read and write Supabase (./sprint-delivery). The evidence-based
- * forecast still says "no sprint data" until 3.3 moves the forecast into the database.
+ * The project's Delivery tab and forecast card (shown when VITE_SPRINT_DELIVERY is on). The
+ * backlog, sprint plan and board read and write Supabase (3.2); the reports and the
+ * evidence-based forecast are worked out in the database (3.3). Both load on demand.
  */
 const SprintDeliveryWorkspace = lazy(() =>
   import("./sprint-delivery/sprint-delivery-workspace").then((module) => ({
     default: module.SprintDeliveryWorkspace,
   })),
 );
+const LazyForecastPanel = lazy(() =>
+  import("./sprint-delivery/forecast-view").then((module) => ({
+    default: module.SprintForecastPanel,
+  })),
+);
 
-function NoSprintData({ title }: { title: string }) {
-  return (
-    <div className="rounded-lg border border-dashed border-border bg-card p-5 text-sm">
-      <p className="font-semibold">{title}</p>
-      <p className="mt-1 text-muted-foreground">
-        No sprint forecast yet. The burn-up, velocity and the what-if forecast return once the
-        forecast is worked out in ORMO PMO&apos;s database.
-      </p>
-    </div>
-  );
-}
-
-/** projectId is the project's id (uuid). */
-export function DeliveryWorkspace({ projectId }: { projectId: string }) {
+/** projectId is the project's id (uuid); projectCode names CSV exports. */
+export function DeliveryWorkspace({
+  projectId,
+  projectCode,
+}: {
+  projectId: string;
+  projectCode: string;
+}) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <SprintDeliveryWorkspace projectId={projectId} />
+      <SprintDeliveryWorkspace projectId={projectId} projectCode={projectCode} />
     </Suspense>
   );
 }
 
-export function ForecastPanel(_props: { projectId: string; compact?: boolean }) {
-  return <NoSprintData title="Evidence-based forecast" />;
+/** The evidence-based forecast card, for the project overview (loads on demand). */
+export function ForecastPanel({ projectId, compact }: { projectId: string; compact?: boolean }) {
+  return (
+    <Suspense fallback={<div className="h-32 animate-pulse rounded-lg border bg-card" />}>
+      <LazyForecastPanel projectId={projectId} {...(compact !== undefined && { compact })} />
+    </Suspense>
+  );
 }

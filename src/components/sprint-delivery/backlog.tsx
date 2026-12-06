@@ -10,7 +10,6 @@ import {
   isDone,
   liveItems,
   rankForMove,
-  rollingVelocity,
   unitLabel,
   type ProjectDelivery,
 } from "@/services/sprints";
@@ -21,10 +20,13 @@ export function Backlog({
   d,
   actions,
   canEdit,
+  velocity,
 }: {
   d: ProjectDelivery;
   actions: DeliveryMutations;
   canEdit: boolean;
+  /** Rolling 3-sprint average from the database (v_sprint_velocity); 0 before a sprint closes. */
+  velocity: number;
 }) {
   const [type, setType] = useState("");
   const [stream, setStream] = useState("");
@@ -40,7 +42,7 @@ export function Backlog({
   const unestimated = items.filter(
     (i) => i.estimateUnits === null && d.settings.workUnit !== "tasks",
   ).length;
-  const v = rollingVelocity(d);
+  const v = velocity;
   const groups = agile
     ? [["", items] as const]
     : streams

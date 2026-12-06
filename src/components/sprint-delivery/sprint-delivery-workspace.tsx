@@ -2,24 +2,36 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { QueryState } from "@/components/query-state";
 import { useProjectEditPermissions } from "@/hooks/use-org-access";
-import { useDelivery, useDeliveryMutations } from "@/hooks/use-sprint-delivery";
+import { useDelivery, useDeliveryMutations, useSprintHistory } from "@/hooks/use-sprint-delivery";
 import type { ProjectDelivery } from "@/services/sprints";
 import { views, type View } from "./shared";
 import { Backlog } from "./backlog";
 import { Sprints } from "./sprints-view";
 import { SprintBoard } from "./sprint-board";
 import { DeliverySettingsPanel } from "./delivery-settings-panel";
+import { Reports } from "./reports-view";
+import { ForecastView } from "./forecast-view";
 
-/** The project's Delivery tab (3.2): backlog, sprint plan and board from Supabase. Reports and
- *  the forecast come back in 3.3, when they read the database's views. */
-export function SprintDeliveryWorkspace({ projectId }: { projectId: string }) {
+/** The project's Delivery tab: backlog, sprint plan and board (3.2), and the reports and
+ *  forecast, which the database works out (3.3). */
+export function SprintDeliveryWorkspace({
+  projectId,
+  projectCode,
+}: {
+  projectId: string;
+  projectCode: string;
+}) {
   const query = useDelivery(projectId);
-  return <QueryState query={query}>{(d) => <Workspace d={d} />}</QueryState>;
+  return (
+    <QueryState query={query}>{(d) => <Workspace d={d} projectCode={projectCode} />}</QueryState>
+  );
 }
 
-function Workspace({ d }: { d: ProjectDelivery }) {
+function Workspace({ d, projectCode }: { d: ProjectDelivery; projectCode: string }) {
   const canEdit = useProjectEditPermissions(d.projectId).canEdit;
   const actions = useDeliveryMutations(d);
+  // The latest closed sprint's rolling 3-sprint average, from the database (v_sprint_velocity).
+  const velocity = useSprintHistory(d.projectId).data?.velocity.at(-1)?.average ?? 0;
   const agile = d.settings.approach !== "waterfall";
   const [view, setView] = useState<View>("Backlog");
   const available = views.filter((v) => agile || (v !== "Sprints" && v !== "Board"));
@@ -58,9 +70,22 @@ function Workspace({ d }: { d: ProjectDelivery }) {
           No sprints yet. Add work to the backlog, then plan the first sprint in the Sprints view.
         </p>
       )}
-      {shown === "Backlog" && <Backlog d={d} actions={actions} canEdit={canEdit} />}
-      {shown === "Sprints" && <Sprints d={d} actions={actions} canEdit={canEdit} />}
+      {shown === "Backlog" && (
+        <Backlog d={d} actions={actions} canEdit={canEdit} velocity={velocity} />
+      )}
+      {shown === "Sprints" && (
+        <Sprints d={d} actions={actions} canEdit={canEdit} velocity={velocity} />
+      )}
       {shown === "Board" && <SprintBoard d={d} actions={actions} canEdit={canEdit} />}
+      {shown === "Reports" && (
+        <Reports
+          projectCode={projectCode}
+          d={d}
+          canEdit={canEdit}
+          onSavePlanVelocity={(planVelocity) => actions.saveSettings.mutate({ planVelocity })}
+        />
+      )}
+      {shown === "Forecast" && <ForecastView d={d} />}
       <DeliverySettingsPanel d={d} actions={actions} canEdit={canEdit} />
     </div>
   );

@@ -7,6 +7,7 @@
 #   supabase/tests/local/run.sh test     run supabase/tests/reports_*.sql
 #   supabase/tests/local/run.sh cross    run supabase/tests/cross_tenant.sql (GL-10; after migrate + seed)
 #   supabase/tests/local/run.sh purge    run supabase/tests/organisation_purge.sql (GL-11; after migrate + seed)
+#   supabase/tests/local/run.sh forecast run supabase/tests/forecast_parity.sql (3.3; after migrate)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 BIN=/usr/lib/postgresql/16/bin
@@ -57,7 +58,14 @@ purge() {
     echo "$out" | grep -E 'ERROR|FAIL|COVERAGE|SETUP' | head -20; echo "FAIL organisation_purge.sql"; return 1
   fi
 }
+forecast() {
+  if out=$(cd "$ROOT" && psql -v ON_ERROR_STOP=1 -At -d vpmo -f supabase/tests/forecast_parity.sql 2>&1); then
+    echo "$out" | grep -E 'forecast_parity:'; echo "PASS forecast_parity.sql"
+  else
+    echo "$out" | grep -E 'ERROR|FAIL|SETUP|^  ' | head -30; echo "FAIL forecast_parity.sql"; return 1
+  fi
+}
 case "$cmd" in
-  init) init ;; migrate) init; migrate ;; seed) seed ;; test) tests ;; cross) cross ;; purge) purge ;;
+  init) init ;; migrate) init; migrate ;; seed) seed ;; test) tests ;; cross) cross ;; purge) purge ;; forecast) forecast ;;
   all) init; migrate; seed; tests ;;
 esac
