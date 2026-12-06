@@ -556,6 +556,28 @@ Propose the schema, reusing work_items rather than duplicating it:
 - carry-over on close recorded in work_item_events
 All tenant rules apply. SQL to docs/sql/3-1-sprints.sql and stop.
 ```
+**Notes from 3.1 (06/12/2026):** migration `20261206213944_3_1_sprints` (`docs/sql/3-1-sprints.sql`),
+approved and applied to production 06/12/2026; all nine functions md5-identical to the local build.
+`work_items` already had `item_type`, `story_points`, `backlog_rank` and `done_at` (trigger), so only
+`sprint_id` was added (composite FK to `sprints (id, project_id)`). New tables: `project_delivery_settings`
+(one row per project: approach, work unit points | tasks | effort_hours, sprint length 14, baseline,
+RAG tolerance 10 days, plan velocity, estimate defaults), `sprints` (planned | active | closed, one
+active per project, frozen committed / completed / added / removed totals on close),
+`sprint_commitments` (scope at start, plus added after start / removed while active; written only by
+`start_sprint` and a `work_items` trigger) and `sprint_daily_snapshots` (per project per London day;
+job `vpmo-capture-sprint-snapshots` at 02:25 UTC). State changes only through `start_sprint` /
+`close_sprint` (definer, `can_edit_project`); a plain client update of state is refused (hint
+`sprint_state_rpc`), a closed sprint and its items are frozen (`sprint_closed`), only an unstarted
+sprint can be deleted (`sprint_started`). Close carries unfinished items to a planned sprint or the
+backlog and logs `carry_over` events; `work_item_events` now also logs `sprint` moves. Cancelled and
+deleted items are out of scope. Closure days: `private.project_closure_days` reads the
+organisation's holiday dates. Tests (local): `supabase/tests/sprints.sql` (34 checks),
+`cross_tenant.sql` (cases for both RPCs; 0 leaks), `organisation_purge.sql`, `read_only_mode.sql`.
+Types: the sprint blocks were spliced from the local generator (`gen-types.sh`) into the committed
+file and their columns and arguments checked against production's generated types; a full
+regeneration isn't used because the hosted generator now emits a newer format and the local build
+still has `committee_packs` (dropped by hand on production). Still dormant in the UI until 3.2
+(`VITE_SPRINT_DELIVERY` off).
 
 ### 3.2 Backlog, sprints and board UI
 ```
@@ -737,6 +759,6 @@ scheduled pack drafts (`forums.auto_create_packs`, daily job), `lessons_learned`
 - [x] 0.1 Test harness  - [x] 0.2 Clean-up  - [x] 0.3 Migration history and indexes  - [x] 0.4 Copy  - [x] 0.5 Benefits timeout  - [x] 0.6 Sign-in without personal email
 - [x] 1.1 Data import/export  - [x] 1.2 Pack export  - [x] 1.3 Dashboards and views  - [x] 1.4 Calendar and automations flag  - [x] 1.5 Notes and map layout  - [x] 1.6 Workspaces  - [x] 1.7 Board date sort  - [x] 1.9 Progress chart polish
 - [x] 2.1 Invites  - [ ] 2.2 Self sign-up  - [x] 2.3 Stripe
-- [ ] 3.1 Sprint schema  - [ ] 3.2 Sprint UI  - [ ] 3.3 Reports and forecast
+- [x] 3.1 Sprint schema  - [ ] 3.2 Sprint UI  - [ ] 3.3 Reports and forecast
 - [ ] 4.1 Notifications  - [ ] 4.2 AI drafting  - [ ] 4.3 Automations  - [ ] 4.4 Programme report
 - [ ] 5.x Planner  - [x] 6.1 Multi-tenant refresh and RLS suite (measured and decided in GL-17; built as GL-17b)

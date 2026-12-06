@@ -1,6 +1,7 @@
--- Work package 3.1 Sprint schema (build plan Phase 3, "option A"). PROPOSAL: not applied.
--- Checked only by applying it inside a rolled-back transaction on the local Postgres
--- (supabase/tests/local/run.sh migrate, then this file).
+-- Work package 3.1 Sprint schema (build plan Phase 3, "option A"). Approved 06/12/2026.
+-- Migration supabase/migrations/20261206213944_3_1_sprints.sql (this SQL); applied to production 06/12/2026. Tested on the local
+-- Postgres: supabase/tests/sprints.sql (34 checks), cross_tenant.sql, organisation_purge.sql,
+-- read_only_mode.sql.
 --
 -- Additive only: one enum, four tables, one column on work_items, functions, triggers and a
 -- pg_cron job. No drop, delete or truncate. The one replaced function,
@@ -46,7 +47,7 @@
 -- (is_workspace_member to read, can_edit_project to write, as work_items), the tenant guard and
 -- the zz_org_read_only trigger. New private functions have execute revoked from public and anon.
 -- The purge (catalog-generated) and the GL-11b export (catalog-generated) pick the tables up.
--- cross_tenant.sql will need cases for start_sprint and close_sprint (added with the build).
+-- cross_tenant.sql has cases for start_sprint and close_sprint.
 
 -- =====================================================================================
 -- A. Delivery settings per project
@@ -414,7 +415,7 @@ $$;
 revoke execute on function public.start_sprint(uuid) from public, anon;
 grant execute on function public.start_sprint(uuid) to authenticated;
 
--- p_carry_to: a planned (or, when none is active, any open) sprint of the same project, or null
+-- p_carry_to: a planned sprint of the same project, or null
 -- for the backlog. Unfinished items move there; each move is a 'carry_over' event as well as the
 -- 'sprint' event the trigger writes.
 create function public.close_sprint(p_sprint uuid, p_carry_to uuid default null)
