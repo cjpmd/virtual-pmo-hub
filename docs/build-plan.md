@@ -624,8 +624,11 @@ Work package 3.3.
 - Propose (don't build) how the sprint forecast should feed v_project_divergence.
 SQL first, then stop.
 ```
-**Built (06/12/2026); SQL not applied, waiting for Chris's approval:** migration
-`20261206230000_3_3_sprint_forecast` (`docs/sql/3-3-sprint-forecast.sql`), additive only. The
+**Done (06/12/2026):** migration `20261206223730_3_3_sprint_forecast`
+(`docs/sql/3-3-sprint-forecast.sql`), additive only, approved and applied to production 06/12/2026;
+all eight functions and both views md5-identical to the local build, the three RPCs and both views
+closed to `anon`, both views `security_invoker`, the worked example gives finish period 14 on
+production, and the security advisor shows nothing new. The
 engine is `private.forecast_engine` (getProjectForecast line for line on float8), fed by
 `private.sprint_forecast_input` (stored settings and items; null until a baseline scope, start and
 periods are saved). Public, all SECURITY INVOKER: `get_sprint_forecast(project, basis, velocity,
@@ -648,7 +651,7 @@ baseline). The browser no longer runs the engine: `forecastInputFor`, `forecastH
 `burnUpSeries`, `sprintDaily`, `workingDays` and the browser velocity average are gone; the backlog
 and capacity marker use `v_sprint_velocity`. The divergence proposal is in the SQL file's header.
 Types for the three functions and two views spliced from the local generator. Everything stays
-behind `VITE_SPRINT_DELIVERY`. Tick 3.3 once the SQL is applied.
+behind `VITE_SPRINT_DELIVERY`.
 
 ---
 
@@ -805,6 +808,6 @@ scheduled pack drafts (`forums.auto_create_packs`, daily job), `lessons_learned`
 - [x] 0.1 Test harness  - [x] 0.2 Clean-up  - [x] 0.3 Migration history and indexes  - [x] 0.4 Copy  - [x] 0.5 Benefits timeout  - [x] 0.6 Sign-in without personal email
 - [x] 1.1 Data import/export  - [x] 1.2 Pack export  - [x] 1.3 Dashboards and views  - [x] 1.4 Calendar and automations flag  - [x] 1.5 Notes and map layout  - [x] 1.6 Workspaces  - [x] 1.7 Board date sort  - [x] 1.9 Progress chart polish
 - [x] 2.1 Invites  - [ ] 2.2 Self sign-up  - [x] 2.3 Stripe
-- [x] 3.1 Sprint schema  - [x] 3.2 Sprint UI  - [ ] 3.3 Reports and forecast
+- [x] 3.1 Sprint schema  - [x] 3.2 Sprint UI  - [x] 3.3 Reports and forecast
 - [ ] 4.1 Notifications  - [ ] 4.2 AI drafting  - [ ] 4.3 Automations  - [ ] 4.4 Programme report
 - [ ] 5.x Planner  - [x] 6.1 Multi-tenant refresh and RLS suite (measured and decided in GL-17; built as GL-17b)
