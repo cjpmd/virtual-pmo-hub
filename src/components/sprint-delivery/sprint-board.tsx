@@ -1,15 +1,25 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import type { DeliveryMutations } from "@/hooks/use-sprint-delivery";
 import {
   activeSprint,
   effectiveUnits,
   liveItems,
+  statusOf,
   unitLabel,
-  updateItem,
   type ProjectDelivery,
 } from "@/services/sprints";
+import { selectCls } from "./shared";
 
-export function SprintBoard({ projectId, d }: { projectId: string; d: ProjectDelivery }) {
+export function SprintBoard({
+  d,
+  actions,
+  canEdit,
+}: {
+  d: ProjectDelivery;
+  actions: DeliveryMutations;
+  canEdit: boolean;
+}) {
   const sprint = activeSprint(d);
   const [who, setWho] = useState("");
   if (!sprint)
@@ -31,6 +41,7 @@ export function SprintBoard({ projectId, d }: { projectId: string; d: ProjectDel
             <button
               key={n || "all"}
               onClick={() => setWho(n)}
+              aria-pressed={who === n}
               className={cn(
                 "rounded-full border px-2.5 py-1 text-xs",
                 who === n
@@ -43,16 +54,22 @@ export function SprintBoard({ projectId, d }: { projectId: string; d: ProjectDel
           ))}
         </div>
       </div>
-      <div className="grid gap-3 overflow-x-auto md:grid-cols-3 xl:grid-cols-6">
+      <div
+        className={cn(
+          "grid gap-3 overflow-x-auto md:grid-cols-2",
+          d.statuses.length > 4 ? "xl:grid-cols-5" : "xl:grid-cols-4",
+        )}
+      >
         {d.statuses.map((status) => {
-          const list = shown.filter((i) => i.statusId === status.id);
+          const list = shown.filter((i) => statusOf(d, i).id === status.id);
           return (
             <div
               key={status.id}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
-                const id = e.dataTransfer.getData("text/plain");
-                if (id) updateItem(projectId, id, { statusId: status.id });
+                const item = d.items.find((i) => i.id === e.dataTransfer.getData("text/plain"));
+                if (canEdit && item && item.statusId !== status.id)
+                  actions.updateItem.mutate({ item, patch: { statusId: status.id } });
               }}
               className="min-h-40 rounded-lg border border-border/70 bg-muted/30 p-2"
             >
@@ -66,10 +83,11 @@ export function SprintBoard({ projectId, d }: { projectId: string; d: ProjectDel
                 {list.map((i) => (
                   <div
                     key={i.id}
-                    draggable
+                    draggable={canEdit}
                     onDragStart={(e) => e.dataTransfer.setData("text/plain", i.id)}
                     className={cn(
-                      "cursor-grab rounded-md border bg-card p-2 text-sm shadow-sm",
+                      "rounded-md border bg-card p-2 text-sm shadow-sm",
+                      canEdit && "cursor-grab",
                       status.id === "blocked" ? "border-health-bad/40" : "border-border/70",
                     )}
                   >
@@ -80,6 +98,25 @@ export function SprintBoard({ projectId, d }: { projectId: string; d: ProjectDel
                         {effectiveUnits(d, i)} {unitLabel(d)}
                       </span>
                     </div>
+                    {canEdit && (
+                      <select
+                        aria-label={`Status of ${i.title}`}
+                        className={cn(selectCls, "mt-2 w-full")}
+                        value={i.statusId}
+                        onChange={(e) =>
+                          actions.updateItem.mutate({
+                            item: i,
+                            patch: { statusId: e.target.value },
+                          })
+                        }
+                      >
+                        {d.statuses.map((option) => (
+                          <option key={option.id} value={option.id}>
+                            {option.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 ))}
               </div>

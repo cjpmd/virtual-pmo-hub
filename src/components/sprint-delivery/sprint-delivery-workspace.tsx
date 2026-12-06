@@ -1,21 +1,29 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { getDelivery, useDeliveryVersion } from "@/services/sprints";
+import { QueryState } from "@/components/query-state";
+import { useProjectEditPermissions } from "@/hooks/use-org-access";
+import { useDelivery, useDeliveryMutations } from "@/hooks/use-sprint-delivery";
+import type { ProjectDelivery } from "@/services/sprints";
 import { views, type View } from "./shared";
 import { Backlog } from "./backlog";
 import { Sprints } from "./sprints-view";
 import { SprintBoard } from "./sprint-board";
-import { Reports } from "./reports-view";
-import { ForecastView } from "./forecast-view";
 import { DeliverySettingsPanel } from "./delivery-settings-panel";
 
-/** Kept for the sprints phase; not rendered (see NoSprintData). */
+/** The project's Delivery tab (3.2): backlog, sprint plan and board from Supabase. Reports and
+ *  the forecast come back in 3.3, when they read the database's views. */
 export function SprintDeliveryWorkspace({ projectId }: { projectId: string }) {
-  useDeliveryVersion();
-  const d = getDelivery(projectId);
+  const query = useDelivery(projectId);
+  return <QueryState query={query}>{(d) => <Workspace d={d} />}</QueryState>;
+}
+
+function Workspace({ d }: { d: ProjectDelivery }) {
+  const canEdit = useProjectEditPermissions(d.projectId).canEdit;
+  const actions = useDeliveryMutations(d);
   const agile = d.settings.approach !== "waterfall";
   const [view, setView] = useState<View>("Backlog");
   const available = views.filter((v) => agile || (v !== "Sprints" && v !== "Board"));
+  const shown = available.includes(view) ? view : "Backlog";
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -32,9 +40,10 @@ export function SprintDeliveryWorkspace({ projectId }: { projectId: string }) {
             <button
               key={v}
               onClick={() => setView(v)}
+              aria-pressed={shown === v}
               className={cn(
                 "rounded-md px-3 py-1.5 text-sm",
-                view === v
+                shown === v
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
@@ -44,12 +53,15 @@ export function SprintDeliveryWorkspace({ projectId }: { projectId: string }) {
           ))}
         </div>
       </div>
-      {view === "Backlog" && <Backlog projectId={projectId} d={d} />}
-      {view === "Sprints" && <Sprints projectId={projectId} d={d} />}
-      {view === "Board" && <SprintBoard projectId={projectId} d={d} />}
-      {view === "Reports" && <Reports projectId={projectId} d={d} />}
-      {view === "Forecast" && <ForecastView projectId={projectId} d={d} />}
-      <DeliverySettingsPanel projectId={projectId} d={d} />
+      {!d.sprints.length && agile && (
+        <p className="rounded-lg border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">
+          No sprints yet. Add work to the backlog, then plan the first sprint in the Sprints view.
+        </p>
+      )}
+      {shown === "Backlog" && <Backlog d={d} actions={actions} canEdit={canEdit} />}
+      {shown === "Sprints" && <Sprints d={d} actions={actions} canEdit={canEdit} />}
+      {shown === "Board" && <SprintBoard d={d} actions={actions} canEdit={canEdit} />}
+      <DeliverySettingsPanel d={d} actions={actions} canEdit={canEdit} />
     </div>
   );
 }

@@ -62,6 +62,9 @@ export const qk = {
     overview: (orgId: string, projectId: string) =>
       ["org", orgId, "projects", projectId, "overview"] as const,
     allTasks: (orgId: string) => ["org", orgId, "projects", "all-tasks"] as const,
+    /** Sprint delivery: backlog, sprints, commitments and delivery settings (3.2). */
+    delivery: (orgId: string, projectId: string) =>
+      ["org", orgId, "projects", projectId, "delivery"] as const,
     tasks: (orgId: string, projectId: string) =>
       ["org", orgId, "projects", projectId, "tasks"] as const,
     financials: (orgId: string, projectId: string) =>

@@ -105,6 +105,7 @@ const KEY_COLUMN: Partial<Record<TableName, string>> = {
   ms_connections: "organisation_id",
   project_plan_links: "project_id",
   programme_office_notes: "programme_id",
+  project_delivery_settings: "project_id",
 };
 /** Tables keyed by several columns (membership rows). */
 const KEY_COLUMNS: Partial<Record<TableName, string[]>> = {

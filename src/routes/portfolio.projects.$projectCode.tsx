@@ -480,7 +480,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
           {tab === "plan" && sub === "tasks" && (
             <TaskWorkspace projectId={project.id} taskSource={toTaskSource(project.taskSource)} />
           )}
-          {tab === "delivery" && <DeliveryWorkspace projectId={project.code} />}
+          {tab === "delivery" && <DeliveryWorkspace projectId={project.id} />}
           {tab === "resources" && <ProjectResources projectId={project.id} />}
           {tab === "benefits" && <ProjectBenefits projectId={project.id} />}
           {tab === "plan" && sub === "dependencies" && (
