@@ -1,7 +1,6 @@
 import { useState, type DragEvent } from "react";
-import { CheckCircle2, GripVertical, Play, Plus, Square } from "lucide-react";
+import { CheckCircle2, GripVertical, Play, Plus, Square, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -12,25 +11,23 @@ import {
 } from "@/components/ui/dialog";
 import { ChartCard } from "@/components/charts/chart-card";
 import { cn } from "@/lib/utils";
-import { getProjectForecast } from "@/services/forecast";
+import type { DeliveryMutations } from "@/hooks/use-sprint-delivery";
+import { errorMessage } from "@/services/service-error";
 import {
-  closeSprint,
-  createSprint,
+  byRank,
   effectiveUnits,
-  forecastInputFor,
   isDone,
   liveItems,
+  rollingVelocity,
   sprintUnits,
-  startSprint,
   statusOf,
   toDate,
   unitLabel,
-  updateItem,
-  updateSprint,
   type ProjectDelivery,
   type Sprint,
 } from "@/services/sprints";
-import { fmt } from "./shared";
+import { CommitInput } from "./commit-input";
+import { fmt, parseUnits } from "./shared";
 
 function CapacityBar({
   used,
@@ -58,17 +55,24 @@ function CapacityBar({
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        {used} committed of {capacity} capacity
-        {velocity > 0 ? ` · rolling velocity ${velocity} (marker)` : ""}
+        {used} planned of {capacity} capacity
+        {velocity > 0 ? ` · average of the last 3 closed sprints ${velocity} (marker)` : ""}
       </p>
     </div>
   );
 }
 
-export function Sprints({ projectId, d }: { projectId: string; d: ProjectDelivery }) {
+export function Sprints({
+  d,
+  actions,
+  canEdit,
+}: {
+  d: ProjectDelivery;
+  actions: DeliveryMutations;
+  canEdit: boolean;
+}) {
   const [closing, setClosing] = useState<Sprint | null>(null);
-  const [message, setMessage] = useState("");
-  const v = getProjectForecast(forecastInputFor(d)).velocities.rolling3;
+  const v = rollingVelocity(d);
   const open = d.sprints
     .filter((s) => s.status !== "closed")
     .sort((a, b) => a.start.localeCompare(b.start));
@@ -77,28 +81,43 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
     .sort((a, b) => b.start.localeCompare(a.start));
   const backlog = liveItems(d)
     .filter((i) => !i.sprintId && !isDone(d, i))
-    .sort((a, b) => a.backlogRank - b.backlogRank);
+    .sort(byRank);
   const drop = (sprintId: string | null) => (e: DragEvent) => {
-    const id = e.dataTransfer.getData("text/plain");
-    if (id) updateItem(projectId, id, { sprintId, ...(sprintId ? {} : { statusId: "backlog" }) });
+    const item = d.items.find((i) => i.id === e.dataTransfer.getData("text/plain"));
+    if (canEdit && item && item.sprintId !== sprintId)
+      actions.updateItem.mutate({ item, patch: { sprintId } });
   };
+  const startError = actions.startSprint.error;
   const u = unitLabel(d);
   return (
     <div className="grid gap-6 xl:grid-cols-12">
       <div className="space-y-4 xl:col-span-8">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-lg font-semibold">Sprint plan</h3>
-          <Button variant="outline" onClick={() => createSprint(projectId)}>
-            <Plus />
-            Plan a sprint
-          </Button>
+          {canEdit && (
+            <Button
+              variant="outline"
+              onClick={() => actions.createSprint.mutate()}
+              disabled={actions.createSprint.isPending}
+            >
+              <Plus />
+              Plan a sprint
+            </Button>
+          )}
         </div>
-        {message && (
+        {startError && (
           <p
             role="alert"
             className="rounded-md border border-health-warn/30 bg-health-warn/10 p-3 text-sm"
           >
-            {message}
+            {errorMessage(startError)}
+          </p>
+        )}
+        {!open.length && (
+          <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            {canEdit
+              ? "No sprint planned. Plan a sprint, then drag backlog items into it."
+              : "No sprint planned."}
           </p>
         )}
         {open.map((sprint) => {
@@ -132,34 +151,54 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
                 </div>
                 <Label className="text-xs">
                   Capacity
-                  <Input
+                  <CommitInput
                     type="number"
+                    min={0}
+                    step="any"
                     className="mt-1 h-8 w-20"
-                    value={sprint.capacityUnits}
-                    onChange={(e) =>
-                      updateSprint(projectId, sprint.id, { capacityUnits: Number(e.target.value) })
-                    }
+                    disabled={!canEdit}
+                    value={String(sprint.capacityUnits)}
+                    onCommit={(text) => {
+                      const units = parseUnits(text);
+                      if (units !== undefined)
+                        actions.updateSprint.mutate({ sprint, patch: { capacityUnits: units } });
+                    }}
                   />
                 </Label>
-                {sprint.status === "planned" ? (
-                  <Button
-                    size="sm"
-                    onClick={() => setMessage(startSprint(projectId, sprint.id) ?? "")}
-                  >
-                    <Play />
-                    Start sprint
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="outline" onClick={() => setClosing(sprint)}>
-                    <Square />
-                    Close sprint
-                  </Button>
-                )}
+                {canEdit &&
+                  (sprint.status === "planned" ? (
+                    <>
+                      <Button
+                        size="sm"
+                        onClick={() => actions.startSprint.mutate(sprint)}
+                        disabled={actions.startSprint.isPending}
+                      >
+                        <Play />
+                        Start sprint
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="size-8"
+                        aria-label={`Delete ${sprint.name}`}
+                        onClick={() => actions.deleteSprint.mutate(sprint)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => setClosing(sprint)}>
+                      <Square />
+                      Close sprint
+                    </Button>
+                  ))}
               </div>
-              <Input
+              <CommitInput
+                aria-label={`Goal for ${sprint.name}`}
                 placeholder="Sprint goal"
                 value={sprint.goal}
-                onChange={(e) => updateSprint(projectId, sprint.id, { goal: e.target.value })}
+                disabled={!canEdit}
+                onCommit={(goal) => actions.updateSprint.mutate({ sprint, patch: { goal } })}
                 className="h-8 text-sm"
               />
               <CapacityBar used={used} capacity={sprint.capacityUnits} velocity={v} />
@@ -167,7 +206,7 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
                 {items.map((i) => (
                   <div
                     key={i.id}
-                    draggable
+                    draggable={canEdit}
                     onDragStart={(e) => e.dataTransfer.setData("text/plain", i.id)}
                     className="flex items-center gap-2 px-3 py-1.5 text-sm"
                   >
@@ -187,11 +226,26 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
                     <span className="w-12 text-right text-xs">
                       {effectiveUnits(d, i)} {u}
                     </span>
+                    {canEdit && !isDone(d, i) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-xs"
+                        aria-label={`Return ${i.title} to the backlog`}
+                        onClick={() =>
+                          actions.updateItem.mutate({ item: i, patch: { sprintId: null } })
+                        }
+                      >
+                        Remove
+                      </Button>
+                    )}
                   </div>
                 ))}
                 {!items.length && (
                   <p className="p-4 text-center text-xs text-muted-foreground">
-                    Drag backlog items here.
+                    {canEdit
+                      ? "Drag backlog items here, or pick this sprint for an item in the Backlog view."
+                      : "No items in this sprint."}
                   </p>
                 )}
               </div>
@@ -240,9 +294,7 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
             </tbody>
           </table>
           {!closed.length && (
-            <p className="py-4 text-sm text-muted-foreground">
-              No sprints closed yet. Close 3 sprints to unlock forecasting.
-            </p>
+            <p className="py-4 text-sm text-muted-foreground">No sprints closed yet.</p>
           )}
         </ChartCard>
       </div>
@@ -253,15 +305,15 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
       >
         <h3 className="font-semibold">Backlog</h3>
         <p className="text-xs text-muted-foreground">
-          Drag items into a sprint, or drop them back here.
+          {canEdit ? "Drag items into a sprint, or drop them back here." : "Items not in a sprint."}
         </p>
         <div className="max-h-[640px] space-y-1 overflow-y-auto">
           {backlog.map((i) => (
             <div
               key={i.id}
-              draggable
+              draggable={canEdit}
               onDragStart={(e) => e.dataTransfer.setData("text/plain", i.id)}
-              className="flex cursor-grab items-center gap-2 rounded-md border border-border/60 px-2 py-1.5 text-sm hover:bg-accent/40"
+              className="flex items-center gap-2 rounded-md border border-border/60 px-2 py-1.5 text-sm hover:bg-accent/40"
             >
               <GripVertical className="size-3.5 text-muted-foreground" aria-hidden />
               <span className="flex-1 truncate">{i.title}</span>
@@ -272,8 +324,8 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
       </aside>
       {closing && (
         <CloseSprintDialog
-          projectId={projectId}
           d={d}
+          actions={actions}
           sprint={closing}
           onClose={() => setClosing(null)}
         />
@@ -283,17 +335,21 @@ export function Sprints({ projectId, d }: { projectId: string; d: ProjectDeliver
 }
 
 function CloseSprintDialog({
-  projectId,
   d,
+  actions,
   sprint,
   onClose,
 }: {
-  projectId: string;
   d: ProjectDelivery;
+  actions: DeliveryMutations;
   sprint: Sprint;
   onClose: () => void;
 }) {
   const [carry, setCarry] = useState<"next" | "backlog">("next");
+  const close = actions.closeSprint;
+  const next = d.sprints
+    .filter((s) => s.status === "planned")
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
   const incomplete = liveItems(d).filter((i) => i.sprintId === sprint.id && !isDone(d, i));
   const done = liveItems(d)
     .filter((i) => i.sprintId === sprint.id && isDone(d, i))
@@ -320,7 +376,7 @@ function CloseSprintDialog({
           <legend className="font-medium">Unfinished items</legend>
           <label className="flex items-center gap-2">
             <input type="radio" checked={carry === "next"} onChange={() => setCarry("next")} />
-            Move to next sprint
+            {next ? `Move to ${next.name}` : "Move to a new sprint (planned now)"}
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -331,17 +387,24 @@ function CloseSprintDialog({
             Return to backlog
           </label>
         </fieldset>
+        <p className="text-xs text-muted-foreground">
+          Closing records what was committed, added, removed and completed. A closed sprint can't be
+          changed.
+        </p>
+        {close.error && (
+          <p role="alert" className="text-sm text-health-bad">
+            {errorMessage(close.error)}
+          </p>
+        )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={close.isPending}>
             Cancel
           </Button>
           <Button
-            onClick={() => {
-              closeSprint(projectId, sprint.id, carry);
-              onClose();
-            }}
+            disabled={close.isPending}
+            onClick={() => close.mutate({ sprint, carry }, { onSuccess: onClose })}
           >
-            Close sprint
+            {close.isPending ? "Closing…" : "Close sprint"}
           </Button>
         </DialogFooter>
       </DialogContent>

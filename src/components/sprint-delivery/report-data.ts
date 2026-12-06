@@ -88,7 +88,7 @@ export function sprintDaily(d: ProjectDelivery, sprint: Sprint) {
   const committed =
     commits.filter((c) => !c.addedAfterStart).reduce((s, c) => s + c.unitsAtStart, 0) ||
     items.reduce((s, i) => s + effectiveUnits(d, i), 0);
-  const work = workingDays(start, end);
+  const work = workingDays(start, end, d.closures);
   const rows: {
     label: string;
     remaining?: number | undefined;

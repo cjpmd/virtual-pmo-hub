@@ -24,7 +24,6 @@ import {
   forecastInputFor,
   liveItems,
   periodEndDate,
-  saveSettings,
   scopeAt,
   statusOf,
   toDate,
@@ -36,7 +35,16 @@ import { today, fmt } from "./shared";
 import { burnUpSeries, sprintDaily } from "./report-data";
 import { BurnUpChart, burnLegend } from "./burn-up-chart";
 
-export function Reports({ projectId, d }: { projectId: string; d: ProjectDelivery }) {
+/** Not rendered until 3.3, when it reads the database's burn-up, velocity and forecast. */
+export function Reports({
+  projectId,
+  d,
+  onSavePlanVelocity,
+}: {
+  projectId: string;
+  d: ProjectDelivery;
+  onSavePlanVelocity: (velocity: number | undefined) => void;
+}) {
   const f = getProjectForecast(forecastInputFor(d));
   const sprint = activeSprint(d);
   const closed = d.sprints
@@ -74,7 +82,7 @@ export function Reports({ projectId, d }: { projectId: string; d: ProjectDeliver
     .map((i) => {
       const ev = [...d.events].reverse().find((e) => e.workItemId === i.id && e.field === "status");
       const since = ev ? toDate(ev.changedAt) : toDate(i.createdAt);
-      return { item: i, days: workingDays(since, today).length };
+      return { item: i, days: workingDays(since, today, d.closures).length };
     })
     .filter((x) => x.days > 10);
   const burn = sprint ? sprintDaily(d, sprint) : null;
@@ -311,7 +319,7 @@ export function Reports({ projectId, d }: { projectId: string; d: ProjectDeliver
           </ResponsiveContainer>
         </div>
       </ChartCard>
-      <RecoveryPlan projectId={projectId} d={d} />
+      <RecoveryPlan d={d} onSavePlanVelocity={onSavePlanVelocity} />
     </div>
   );
 }
@@ -343,7 +351,13 @@ function SimpleTable({ columns, rows }: { columns: string[]; rows: string[][] })
   );
 }
 
-function RecoveryPlan({ projectId, d }: { projectId: string; d: ProjectDelivery }) {
+function RecoveryPlan({
+  d,
+  onSavePlanVelocity,
+}: {
+  d: ProjectDelivery;
+  onSavePlanVelocity: (velocity: number | undefined) => void;
+}) {
   const [value, setValue] = useState(String(d.settings.planVelocity ?? ""));
   return (
     <div className="rounded-lg border border-border/70 bg-card p-5 shadow-sm xl:col-span-2">
@@ -364,7 +378,7 @@ function RecoveryPlan({ projectId, d }: { projectId: string; d: ProjectDelivery 
         </Label>
         <Button
           variant="outline"
-          onClick={() => saveSettings(projectId, value ? { planVelocity: Number(value) } : {})}
+          onClick={() => onSavePlanVelocity(value ? Number(value) : undefined)}
         >
           Save plan
         </Button>

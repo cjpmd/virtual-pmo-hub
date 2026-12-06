@@ -10,26 +10,16 @@ import { basisLabels, getProjectForecast, type VelocityBasis } from "@/services/
 import {
   activeSprint,
   forecastInputFor,
-  getDelivery,
   toDate,
   unitLabel,
-  useDeliveryVersion,
   type ProjectDelivery,
 } from "@/services/sprints";
 import { fmt } from "./shared";
 import { sprintDaily } from "./report-data";
 import { BurnUpChart, burnLegend } from "./burn-up-chart";
 
-/** Kept for the sprints phase; not rendered (see NoSprintData). */
-export function SprintForecastPanel({
-  projectId,
-  compact,
-}: {
-  projectId: string;
-  compact?: boolean;
-}) {
-  useDeliveryVersion();
-  const d = getDelivery(projectId);
+/** Not rendered until 3.3, when the forecast comes from the database (no forecast in the browser). */
+export function SprintForecastPanel({ d, compact }: { d: ProjectDelivery; compact?: boolean }) {
   const f = getProjectForecast(forecastInputFor(d));
   const u = unitLabel(d);
   if (f.deliveryStatus === "insufficient_evidence")
@@ -149,7 +139,7 @@ export function ForecastView({ projectId, d }: { projectId: string; d: ProjectDe
   const burn = sprint ? sprintDaily(d, sprint) : null;
   return (
     <div className="space-y-6">
-      <SprintForecastPanel projectId={projectId} />
+      <SprintForecastPanel d={d} />
       <ChartCard
         title="Burn-up with forecast"
         subtitle={`${basisLabels[basis]} · diamond marks the recovery point`}

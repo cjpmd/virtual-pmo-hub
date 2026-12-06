@@ -587,6 +587,27 @@ dialog), drag items between backlog and sprint, and estimates. Remove the localS
 from sprints.ts and keep only pure helpers. NoSprintData shows only when a project has no
 sprints.
 ```
+**Notes from 3.2 (06/12/2026):** no database change. `services/sprint-delivery.ts` loads a project's
+backlog (`work_items`, not deleted or cancelled), sprints, commitments, delivery settings and the
+organisation's holiday dates into the `ProjectDelivery` shape; writes go through `write.ts`
+(`project_delivery_settings` is keyed by `project_id`) and the `start_sprint` / `close_sprint` RPCs.
+Hooks in `hooks/use-sprint-delivery.ts` (`qk.projects.delivery`); every write also refreshes the
+project's task lists. `services/sprints.ts` keeps only types and pure helpers: the generator,
+the localStorage store and the browser mutations are gone. Statuses are the stored
+`work_item_status` values (To do, In progress, Blocked, Done; Issued only while an item has it);
+a missing estimate counts 0, as in the database, and a type's default estimate is set when an
+item is added. Views shown: Backlog, Sprints, Board, plus the settings panel; Reports and Forecast
+(`reports-view.tsx`, `forecast-view.tsx`) take their data as props and stay unrendered until 3.3.
+Closure days are read-only here (Settings › Working time). Text and number fields save on blur
+or Enter (`CommitInput`), not per keystroke. Keyboard paths for every drag: backlog Move up / down
+and a Sprint picker per row, Remove in a sprint, a status select on each board card. Viewers and
+read-only organisations see no edit controls (`useProjectEditPermissions`). The workspace loads on
+demand from `components/delivery-workspace.tsx`; the project route now passes the project's id.
+The "No sprints yet" note shows only when a project has no sprints; `ForecastPanel` still shows
+NoSprintData until 3.3. The Delivery tab stays behind `VITE_SPRINT_DELIVERY` (off). Tests:
+`services/sprint-delivery.test.ts` (ranks, units, velocity, next sprint, mapping) and
+`report-data.test.ts` rebuilt on a hand-made fixture. Not run: e2e (stays off production). Found,
+not changed: the build's >500 kB chunk warning is back on main (`index-*.js` 532 kB) since GL-18.
 
 ### 3.3 Reports and forecast
 ```
@@ -759,6 +780,6 @@ scheduled pack drafts (`forums.auto_create_packs`, daily job), `lessons_learned`
 - [x] 0.1 Test harness  - [x] 0.2 Clean-up  - [x] 0.3 Migration history and indexes  - [x] 0.4 Copy  - [x] 0.5 Benefits timeout  - [x] 0.6 Sign-in without personal email
 - [x] 1.1 Data import/export  - [x] 1.2 Pack export  - [x] 1.3 Dashboards and views  - [x] 1.4 Calendar and automations flag  - [x] 1.5 Notes and map layout  - [x] 1.6 Workspaces  - [x] 1.7 Board date sort  - [x] 1.9 Progress chart polish
 - [x] 2.1 Invites  - [ ] 2.2 Self sign-up  - [x] 2.3 Stripe
-- [x] 3.1 Sprint schema  - [ ] 3.2 Sprint UI  - [ ] 3.3 Reports and forecast
+- [x] 3.1 Sprint schema  - [x] 3.2 Sprint UI  - [ ] 3.3 Reports and forecast
 - [ ] 4.1 Notifications  - [ ] 4.2 AI drafting  - [ ] 4.3 Automations  - [ ] 4.4 Programme report
 - [ ] 5.x Planner  - [x] 6.1 Multi-tenant refresh and RLS suite (measured and decided in GL-17; built as GL-17b)
