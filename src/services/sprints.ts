@@ -1,16 +1,11 @@
 import { todayIso } from "@/lib/today";
-import {
-  addDays,
-  daysBetween,
-  getProjectForecast,
-  type ForecastInput,
-  type ForecastResult,
-} from "./forecast";
+import { addDays } from "./forecast";
 
 /** Sprint delivery: the shapes the Delivery screens use and pure helpers over them. The data
  *  comes from Supabase (services/sprint-delivery.ts, work package 3.2); nothing here stores
  *  anything. Counting follows the database (docs/sql/3-1-sprints.sql): a missing estimate counts
- *  0, cancelled and deleted items are out of scope. */
+ *  0, cancelled and deleted items are out of scope. The forecast, burn-up, burndown and
+ *  velocity are worked out in the database (services/sprint-reports.ts, 3.3), never here. */
 
 export type DeliveryApproach = "agile" | "waterfall" | "hybrid";
 export type WorkUnit = "points" | "tasks" | "effort_hours";
@@ -153,109 +148,10 @@ export const activeSprint = (d: ProjectDelivery) => d.sprints.find((s) => s.stat
 export const periodEndDate = (d: ProjectDelivery, k: number) =>
   addDays(toDate(d.settings.baselineStart), k * d.settings.sprintLengthDays);
 
-export function closedPeriodCount(d: ProjectDelivery) {
-  if (d.settings.approach !== "waterfall" && d.sprints.length)
-    return d.sprints.filter((s) => s.status === "closed").length;
-  return Math.max(
-    0,
-    Math.floor(daysBetween(toDate(d.settings.baselineStart), today) / d.settings.sprintLengthDays),
-  );
-}
-export function scopeAt(d: ProjectDelivery, when: Date) {
-  return d.items
-    .filter((i) => toDate(i.createdAt) < when && (!i.deletedAt || toDate(i.deletedAt) >= when))
-    .reduce((s, i) => s + effectiveUnits(d, i), 0);
-}
-export function doneBetween(d: ProjectDelivery, from: Date, to: Date) {
-  return liveItems(d)
-    .filter((i) => i.doneAt && toDate(i.doneAt) >= from && toDate(i.doneAt) < to)
-    .reduce((s, i) => s + effectiveUnits(d, i), 0);
-}
-
-export function forecastInputFor(
-  d: ProjectDelivery,
-  periods = closedPeriodCount(d),
-): ForecastInput {
-  const completed: number[] = [],
-    scopeHistory: number[] = [];
-  for (let k = 0; k < periods; k++) {
-    completed.push(
-      doneBetween(d, k === 0 ? new Date(0) : periodEndDate(d, k), periodEndDate(d, k + 1)),
-    );
-    scopeHistory.push(scopeAt(d, periodEndDate(d, k + 1)));
-  }
-  return {
-    baselineStart: toDate(d.settings.baselineStart),
-    periodLengthDays: d.settings.sprintLengthDays,
-    baselinePeriods: d.settings.baselinePeriods,
-    baselineScope: d.settings.baselineScope,
-    completed,
-    scopeHistory,
-    planVelocity: d.settings.planVelocity,
-    ragToleranceDays: d.settings.ragToleranceDays,
-  };
-}
-export function forecastHistory(d: ProjectDelivery) {
-  const n = closedPeriodCount(d);
-  const out: {
-    date: Date;
-    finish: Date | null;
-    rag: ForecastResult["evidencedRag"];
-    status: ForecastResult["deliveryStatus"];
-  }[] = [];
-  for (let k = 1; k <= n; k++) {
-    const f = getProjectForecast(forecastInputFor(d, k));
-    out.push({
-      date: periodEndDate(d, k),
-      finish: f.forecastFinishDate,
-      rag: f.evidencedRag,
-      status: f.deliveryStatus,
-    });
-  }
-  return out;
-}
-export function lastActivity(d: ProjectDelivery) {
-  let max = toDate(d.settings.baselineStart);
-  for (const i of d.items)
-    for (const v of [i.createdAt, i.doneAt, i.deletedAt])
-      if (v && toDate(v) > max && toDate(v) <= today) max = toDate(v);
-  for (const e of d.events)
-    if (toDate(e.changedAt) > max && toDate(e.changedAt) <= today) max = toDate(e.changedAt);
-  return max;
-}
-export const isStale = (d: ProjectDelivery) => daysBetween(lastActivity(d), today) >= 14;
-
-export function workingDays(from: Date, to: Date, closures: NonWorkingPeriod[] = []) {
-  const days: Date[] = [];
-  for (let day = new Date(from); day <= to; day = addDays(day, 1)) {
-    const dow = day.getDay();
-    const iso = toIso(day);
-    if (dow === 0 || dow === 6 || closures.some((c) => iso >= c.start && iso <= c.end)) continue;
-    days.push(new Date(day));
-  }
-  return days;
-}
-export function sprintCommittedUnits(d: ProjectDelivery, sprint: Sprint) {
-  return d.commitments
-    .filter((c) => c.sprintId === sprint.id)
-    .reduce((s, c) => s + c.unitsAtStart, 0);
-}
 export function sprintUnits(d: ProjectDelivery, sprintId: string) {
   return liveItems(d)
     .filter((i) => i.sprintId === sprintId)
     .reduce((s, i) => s + effectiveUnits(d, i), 0);
-}
-
-/** Average completed units of the last `n` closed sprints (their totals frozen at close), or 0. */
-export function rollingVelocity(d: ProjectDelivery, n = 3) {
-  const last = d.sprints
-    .filter((s) => s.status === "closed" && s.completedUnits != null)
-    .sort((a, b) => a.start.localeCompare(b.start))
-    .slice(-n);
-  if (!last.length) return 0;
-  return (
-    Math.round((last.reduce((sum, s) => sum + (s.completedUnits ?? 0), 0) / last.length) * 10) / 10
-  );
 }
 
 /** A backlog rank that places an item before `next` and after `previous` (either may be missing). */

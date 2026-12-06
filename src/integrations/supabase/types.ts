@@ -19331,6 +19331,99 @@ export type Database = {
           },
         ]
       }
+      v_project_cumulative_flow: {
+        Row: {
+          done_units: number | null
+          organisation_id: string | null
+          project_id: string | null
+          scope_units: number | null
+          snapshot_date: string | null
+          todo_units: number | null
+          wip_units: number | null
+          work_unit: string | null
+          workspace_id: string | null
+        }
+        Insert: {
+          done_units?: number | null
+          organisation_id?: string | null
+          project_id?: string | null
+          scope_units?: number | null
+          snapshot_date?: string | null
+          todo_units?: number | null
+          wip_units?: number | null
+          work_unit?: string | null
+          workspace_id?: string | null
+        }
+        Update: {
+          done_units?: number | null
+          organisation_id?: string | null
+          project_id?: string | null
+          scope_units?: number | null
+          snapshot_date?: string | null
+          todo_units?: number | null
+          wip_units?: number | null
+          work_unit?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       v_project_delivery_health: {
         Row: {
           baseline_finish_date: string | null
@@ -19992,6 +20085,83 @@ export type Database = {
           },
           {
             foreignKeyName: "roadmap_key_dates_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      v_sprint_velocity: {
+        Row: {
+          added_units: number | null
+          closed_at: string | null
+          committed_units: number | null
+          completed_units: number | null
+          end_date: string | null
+          name: string | null
+          organisation_id: string | null
+          project_id: string | null
+          recency: number | null
+          removed_units: number | null
+          rolling_average: number | null
+          say_do_ratio: number | null
+          sprint_id: string | null
+          start_date: string | null
+          workspace_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_workspace_id_organisation_id_fkey"
             columns: ["workspace_id", "organisation_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -20754,6 +20924,15 @@ export type Database = {
         }[]
       }
       get_invite_preview: { Args: { p_token: string }; Returns: Json }
+      get_long_blocked_items: {
+        Args: { p_min_days?: number; p_project: string }
+        Returns: {
+          blocked_since: string
+          title: string
+          work_item_id: string
+          working_days: number
+        }[]
+      }
       get_portfolio_overview: {
         Args: {
           p_portfolio?: string
@@ -20765,6 +20944,16 @@ export type Database = {
       }
       get_project_overview: { Args: { p_project: string }; Returns: Json }
       get_seat_usage: { Args: { p_organisation_id: string }; Returns: Json }
+      get_sprint_burndown: { Args: { p_sprint: string }; Returns: Json }
+      get_sprint_forecast: {
+        Args: {
+          p_basis?: string
+          p_project: string
+          p_scope_growth?: number
+          p_velocity?: number
+        }
+        Returns: Json
+      }
       impact_assessment_gaps: {
         Args: { p_org: string }
         Returns: {

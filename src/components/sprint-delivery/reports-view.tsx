@@ -16,77 +16,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
 import { RagPill } from "@/components/evidence-ui";
-import { addDays, getProjectForecast } from "@/services/forecast";
 import {
-  activeSprint,
-  closedPeriodCount,
-  effectiveUnits,
-  forecastInputFor,
-  liveItems,
-  periodEndDate,
-  scopeAt,
-  statusOf,
-  toDate,
-  unitLabel,
-  workingDays,
-  type ProjectDelivery,
-} from "@/services/sprints";
-import { today, fmt } from "./shared";
-import { burnUpSeries, sprintDaily } from "./report-data";
+  useSprintBurndown,
+  useSprintForecast,
+  useSprintHistory,
+} from "@/hooks/use-sprint-delivery";
+import { activeSprint, toDate, unitLabel, type ProjectDelivery } from "@/services/sprints";
+import { fmt } from "./shared";
+import { burndownRows, burnRows } from "./report-data";
 import { BurnUpChart, burnLegend } from "./burn-up-chart";
 
-/** Not rendered until 3.3, when it reads the database's burn-up, velocity and forecast. */
+/** Burn-up, burndown, velocity and cumulative flow, all from the database (3.3). */
 export function Reports({
-  projectId,
+  projectCode,
   d,
+  canEdit,
   onSavePlanVelocity,
 }: {
-  projectId: string;
+  projectCode: string;
   d: ProjectDelivery;
+  canEdit: boolean;
   onSavePlanVelocity: (velocity: number | undefined) => void;
 }) {
-  const f = getProjectForecast(forecastInputFor(d));
   const sprint = activeSprint(d);
-  const closed = d.sprints
-    .filter((s) => s.status === "closed")
-    .sort((a, b) => a.start.localeCompare(b.start));
-  const velocityRows = closed.map((s, i) => {
-    const last3 = closed.slice(Math.max(0, i - 2), i + 1);
-    return {
-      label: s.name,
-      committed: s.committedUnits ?? 0,
-      completed: s.completedUnits ?? 0,
-      average:
-        Math.round((last3.reduce((a, x) => a + (x.completedUnits ?? 0), 0) / last3.length) * 10) /
-        10,
-    };
-  });
-  const n = closedPeriodCount(d);
-  const input = forecastInputFor(d);
-  const cfd = Array.from({ length: n + 1 }, (_, k) => {
-    const at = k === n ? addDays(today, 1) : periodEndDate(d, k);
-    const scope = scopeAt(d, at);
-    const done = liveItems(d)
-      .filter((i) => i.doneAt && toDate(i.doneAt) < at)
-      .reduce((s, i) => s + effectiveUnits(d, i), 0);
-    const wip =
-      k === n
-        ? liveItems(d)
-            .filter((i) => statusOf(d, i).category === "wip")
-            .reduce((s, i) => s + effectiveUnits(d, i), 0)
-        : Math.round((input.completed[k] ?? 0) * 0.6);
-    return { label: k === n ? "Today" : fmt(at), done, wip, todo: Math.max(0, scope - done - wip) };
-  });
-  const blocked = liveItems(d)
-    .filter((i) => i.statusId === "blocked")
-    .map((i) => {
-      const ev = [...d.events].reverse().find((e) => e.workItemId === i.id && e.field === "status");
-      const since = ev ? toDate(ev.changedAt) : toDate(i.createdAt);
-      return { item: i, days: workingDays(since, today, d.closures).length };
-    })
-    .filter((x) => x.days > 10);
-  const burn = sprint ? sprintDaily(d, sprint) : null;
-  const bu = burnUpSeries(d, f);
+  const forecast = useSprintForecast(d.projectId).data;
+  const f = forecast?.forecast ?? null;
+  const bu = burnRows(forecast?.burnup ?? []);
+  const n = f?.periodsClosed ?? 0;
+  const burnQuery = useSprintBurndown(sprint?.id, d.projectId).data;
+  const burn = burnQuery ? { ...burnQuery, rows: burndownRows(burnQuery.rows) } : null;
+  const history = useSprintHistory(d.projectId).data;
+  const velocityRows = (history?.velocity ?? []).map((row) => ({
+    label: row.name,
+    committed: row.committed,
+    completed: row.completed,
+    average: row.average,
+  }));
+  const cfd = (history?.flow ?? []).map((row) => ({
+    label: fmt(toDate(row.date)),
+    todo: row.todo,
+    wip: row.wip,
+    done: row.done,
+  }));
+  const blocked = history?.blocked ?? [];
+  const projectId = projectCode;
   return (
     <div className="grid gap-6 xl:grid-cols-2">
       <ChartCard
@@ -109,12 +82,17 @@ export function Reports({
           />
         }
         empty={
-          n < 1
-            ? { title: "No history yet", detail: "Close the first sprint to start the burn-up." }
-            : undefined
+          !forecast?.input
+            ? {
+                title: "No baseline yet",
+                detail: "Set the baseline scope, start and periods in Delivery settings below.",
+              }
+            : n < 1
+              ? { title: "No history yet", detail: "Close the first sprint to start the burn-up." }
+              : undefined
         }
       >
-        <BurnUpChart d={d} f={f} />
+        {f && <BurnUpChart rows={bu} f={f} />}
       </ChartCard>
       <ChartCard
         title="Sprint burndown"
@@ -154,9 +132,11 @@ export function Reports({
               {burn.remaining} {unitLabel(d)} left, completing about {burn.forecast.rate} a day over
               the last 3 days.{" "}
               {burn.forecast.willLand
-                ? `On course to finish by ${fmt(burn.forecast.landDate)}.`
+                ? burn.forecast.landDate
+                  ? `On course to finish by ${fmt(toDate(burn.forecast.landDate))}.`
+                  : "Everything in the sprint is done."
                 : burn.forecast.landDate
-                  ? `At this rate it finishes ${fmt(burn.forecast.landDate)}, after the sprint ends.`
+                  ? `At this rate it finishes ${fmt(toDate(burn.forecast.landDate))}, after the sprint ends.`
                   : "Nothing completed recently, so it won't finish at this rate."}
             </p>
           )
@@ -250,7 +230,12 @@ export function Reports({
         className="xl:col-span-2"
         title="Cumulative flow"
         subtitle="To do, in progress and done over time"
-        info="Stacked units by status category at the end of each period. A widening middle band means work is piling up in progress."
+        info="Stacked units by status category from the nightly snapshot. A widening middle band means work is piling up in progress."
+        empty={
+          !cfd.length
+            ? { title: "No snapshots yet", detail: "The first one is taken overnight." }
+            : undefined
+        }
         legend={
           <>
             <LegendItem colour="var(--viz-track)" label="To do" />
@@ -274,7 +259,7 @@ export function Reports({
             <p className="flex items-center gap-2 text-sm text-health-bad-foreground">
               <AlertTriangle className="size-4" />
               {blocked
-                .map((b) => `"${b.item.title}" has been Blocked for ${b.days} working days`)
+                .map((b) => `"${b.title}" has been Blocked for ${b.workingDays} working days`)
                 .join("; ")}
               .
             </p>
@@ -319,7 +304,7 @@ export function Reports({
           </ResponsiveContainer>
         </div>
       </ChartCard>
-      <RecoveryPlan d={d} onSavePlanVelocity={onSavePlanVelocity} />
+      {canEdit && <RecoveryPlan d={d} onSavePlanVelocity={onSavePlanVelocity} />}
     </div>
   );
 }

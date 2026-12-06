@@ -65,6 +65,9 @@ export const qk = {
     /** Sprint delivery: backlog, sprints, commitments and delivery settings (3.2). */
     delivery: (orgId: string, projectId: string) =>
       ["org", orgId, "projects", projectId, "delivery"] as const,
+    /** Sprint reports and forecast (3.3); every key starts with this prefix. */
+    sprintReports: (orgId: string, projectId: string) =>
+      ["org", orgId, "projects", projectId, "sprint-reports"] as const,
     tasks: (orgId: string, projectId: string) =>
       ["org", orgId, "projects", projectId, "tasks"] as const,
     financials: (orgId: string, projectId: string) =>

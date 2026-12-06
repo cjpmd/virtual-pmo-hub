@@ -1,145 +1,52 @@
 import { describe, expect, it } from "vitest";
-import { addDays, getProjectForecast } from "@/services/forecast";
-import {
-  closedPeriodCount,
-  defaultSettings,
-  deliveryStatuses,
-  forecastInputFor,
-  toDate,
-  toIso,
-  TODAY,
-  type ProjectDelivery,
-  type Sprint,
-  type WorkItem,
-} from "@/services/sprints";
-import { burnUpSeries, sprintDaily } from "./report-data";
+import type { BurnUpPoint } from "@/services/sprint-reports";
+import { burndownRows, burnRows, lastActualRow } from "./report-data";
 
-// A small project built by hand (the browser-generated store is gone, 3.2): four closed
-// two-week sprints of 10, 12, 9 and 11 points, an active sprint with 12 points committed, and a
-// baseline of 120 points over 10 sprints.
-function fixture(): ProjectDelivery {
-  const len = 14;
-  const start = addDays(toDate(TODAY), -(4 * len) - 5);
-  const iso = (offset: number) => toIso(addDays(start, offset));
-  const items: WorkItem[] = [];
-  const add = (units: number, extra: Partial<WorkItem>) => {
-    items.push({
-      id: `wi-${items.length + 1}`,
-      title: `Item ${items.length + 1}`,
-      itemType: "story",
-      workstream: "Unassigned",
-      estimateUnits: units,
-      statusId: "not_started",
-      sprintId: null,
-      backlogRank: items.length,
-      createdAt: iso(-3),
-      doneAt: null,
-      updatedAt: null,
-      ...extra,
-    });
-  };
-  const sprints: Sprint[] = [];
-  [10, 12, 9, 11].forEach((done, k) => {
-    const id = `s${k + 1}`;
-    sprints.push({
-      id,
-      name: `Sprint ${k + 1}`,
-      goal: "",
-      start: iso(k * len),
-      end: iso((k + 1) * len - 1),
-      status: "closed",
-      capacityUnits: 12,
-      committedUnits: done,
-      completedUnits: done,
-      addedUnits: 0,
-      removedUnits: 0,
-      updatedAt: null,
-    });
-    add(done, { statusId: "done", sprintId: id, doneAt: iso(k * len + 3) });
-  });
-  sprints.push({
-    id: "s5",
-    name: "Sprint 5",
-    goal: "",
-    start: iso(4 * len),
-    end: iso(5 * len - 1),
-    status: "active",
-    capacityUnits: 12,
-    updatedAt: null,
-  });
-  add(5, { statusId: "done", sprintId: "s5", doneAt: iso(4 * len + 2) });
-  add(7, { statusId: "in_progress", sprintId: "s5" });
-  add(40, {});
-  add(26, {});
-  return {
-    projectId: "project-1",
-    settings: {
-      ...defaultSettings(),
-      sprintLengthDays: len,
-      baselineScope: 120,
-      baselineStart: iso(0),
-      baselinePeriods: 10,
-    },
-    settingsSaved: true,
-    settingsUpdatedAt: null,
-    closures: [],
-    statuses: deliveryStatuses,
-    items,
-    sprints,
-    commitments: [
-      { sprintId: "s5", workItemId: "wi-5", unitsAtStart: 5, addedAfterStart: false },
-      { sprintId: "s5", workItemId: "wi-6", unitsAtStart: 7, addedAfterStart: false },
-    ],
-    events: [],
-    estimateDefaults: {},
-    justifications: [],
-  };
-}
+// The figures are the database's (supabase/tests/sprint_reports.sql); this checks the labelling.
+const points: BurnUpPoint[] = [
+  { period: 0, date: "2026-11-02", planned: 0, scope: 30, done: 0 },
+  {
+    period: 1,
+    date: "2026-11-16",
+    planned: 5,
+    scope: 30,
+    done: 5,
+    forecast: 5,
+    forecastScope: 30,
+    coneLow: 5,
+    coneHigh: 5,
+  },
+  {
+    period: 2,
+    date: "2026-11-30",
+    planned: 10,
+    forecast: 10,
+    forecastScope: 31,
+    coneLow: 8,
+    coneHigh: 12,
+  },
+];
 
-describe("burnUpSeries", () => {
-  const d = fixture();
-  const f = getProjectForecast(forecastInputFor(d));
-  const rows = burnUpSeries(d, f);
-  const n = closedPeriodCount(d);
-
-  it("has one row per period from 0, in order", () => {
-    expect(rows.length).toBeGreaterThan(n);
-    rows.forEach((row, index) => expect(row.period).toBe(index));
+describe("burnRows", () => {
+  const rows = burnRows(points);
+  it("keeps the database's figures and labels each period end", () => {
+    expect(rows.map((r) => r.period)).toEqual([0, 1, 2]);
+    expect(rows[2]).toMatchObject({ planned: 10, forecast: 10, forecastScope: 31, cone: [8, 12] });
+    expect(rows[2]?.done).toBeUndefined();
+    expect(rows[0]?.cone).toBeUndefined();
   });
-  it("starts at the baseline scope with nothing done", () => {
-    expect(rows[0]?.scope).toBe(d.settings.baselineScope);
-    expect(rows[0]?.done).toBe(0);
-  });
-  it("never plans more than the baseline scope", () => {
-    for (const row of rows) expect(row.planned).toBeLessThanOrEqual(d.settings.baselineScope);
-    expect(rows.at(-1)?.planned).toBe(
-      Math.round(
-        Math.min(
-          d.settings.baselineScope,
-          ((rows.length - 1) * d.settings.baselineScope) / d.settings.baselinePeriods,
-        ),
-      ),
-    );
-  });
-  it("forecasts from the last closed period, inside its range and the forecast scope", () => {
-    for (const row of rows.slice(n)) {
-      expect(row.forecast).toBeLessThanOrEqual(row.forecastScope!);
-      expect(row.cone?.length).toBe(2);
-    }
-    for (const row of rows.slice(0, n)) expect(row.forecast).toBeUndefined();
+  it("finds the last period with actuals", () => {
+    expect(lastActualRow(rows)?.period).toBe(1);
   });
 });
 
-describe("sprintDaily", () => {
-  const d = fixture();
-  const sprint = d.sprints.find((s) => s.status === "active") ?? d.sprints[0];
-
-  it("gives an ideal line from the commitment down to zero", () => {
-    if (!sprint) return;
-    const result = sprintDaily(d, sprint);
-    expect(result.rows.length).toBeGreaterThan(0);
-    expect(result.rows[0]?.ideal).toBe(Math.round(result.committed * 10) / 10);
-    if (result.rows.length > 1) expect(result.rows.at(-1)?.ideal).toBe(0);
-    for (const row of result.rows) expect(row.ideal).toBeLessThanOrEqual(result.committed);
+describe("burndownRows", () => {
+  it("keeps remaining only where the database gave it", () => {
+    const rows = burndownRows([
+      { day: "2026-12-01", ideal: 5, remaining: 5 },
+      { day: "2026-12-02", ideal: 0 },
+    ]);
+    expect(rows[0]?.remaining).toBe(5);
+    expect(rows[1]?.remaining).toBeUndefined();
   });
 });

@@ -14,7 +14,6 @@ import {
   nextSprintPlan,
   rankBetween,
   rankForMove,
-  rollingVelocity,
   statusesFor,
   type ProjectDelivery,
   type Sprint,
@@ -82,26 +81,13 @@ describe("backlog ranks", () => {
   });
 });
 
-describe("units and velocity", () => {
+describe("units", () => {
   it("counts a missing estimate as 0, and 1 per item when counting tasks", () => {
     const d = delivery();
     expect(effectiveUnits(d, item("a", 0))).toBe(0);
     expect(effectiveUnits(d, item("a", 0, { estimateUnits: 3 }))).toBe(3);
     const tasks = delivery({ settings: { ...defaultSettings(), workUnit: "tasks" } });
     expect(effectiveUnits(tasks, item("a", 0, { estimateUnits: 3 }))).toBe(1);
-  });
-  it("averages the last three closed sprints' frozen totals", () => {
-    const d = delivery({
-      sprints: [
-        sprint("s1", { start: "2026-09-01", status: "closed", completedUnits: 4 }),
-        sprint("s2", { start: "2026-09-15", status: "closed", completedUnits: 10 }),
-        sprint("s3", { start: "2026-09-29", status: "closed", completedUnits: 12 }),
-        sprint("s4", { start: "2026-10-13", status: "closed", completedUnits: 9 }),
-        sprint("s5", { start: "2026-10-27", status: "active" }),
-      ],
-    });
-    expect(rollingVelocity(d)).toBe(10.3);
-    expect(rollingVelocity(delivery())).toBe(0);
   });
 });
 

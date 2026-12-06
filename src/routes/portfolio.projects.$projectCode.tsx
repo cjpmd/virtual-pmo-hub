@@ -10,7 +10,8 @@ import { BenefitsHandoverWizard } from "@/components/benefits-handover";
 import { ProjectAppraisal, ProjectBenefits } from "@/components/project-benefits";
 import { DecisionPanel } from "@/components/decision-panel";
 import { DecisionLog } from "@/components/decision-log";
-import { DeliveryWorkspace } from "@/components/delivery-workspace";
+import { DeliveryWorkspace, ForecastPanel } from "@/components/delivery-workspace";
+import { sprintDelivery } from "@/lib/features";
 import { DependencyTab } from "@/components/dependency-tab";
 import { ClinicalSafetyTab } from "@/components/clinical-safety/clinical-safety-tab";
 import { ImpactAssessmentPanel } from "@/components/impact-assessment/impact-assessment-panel";
@@ -377,6 +378,7 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
           onOpen={(target) => setTab(target.tab, "sub" in target ? target.sub : undefined)}
         />
       )}
+      {tab === "overview" && sprintDelivery && <ForecastPanel projectId={project.id} compact />}
       {tab === "plan" && sub === "milestones" && <ProjectMilestones projectId={project.id} />}
       {tab === "plan" && sub === "gates" && (
         <GateChecklist
@@ -480,7 +482,9 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
           {tab === "plan" && sub === "tasks" && (
             <TaskWorkspace projectId={project.id} taskSource={toTaskSource(project.taskSource)} />
           )}
-          {tab === "delivery" && <DeliveryWorkspace projectId={project.id} />}
+          {tab === "delivery" && (
+            <DeliveryWorkspace projectId={project.id} projectCode={project.code} />
+          )}
           {tab === "resources" && <ProjectResources projectId={project.id} />}
           {tab === "benefits" && <ProjectBenefits projectId={project.id} />}
           {tab === "plan" && sub === "dependencies" && (

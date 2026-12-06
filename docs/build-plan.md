@@ -624,6 +624,31 @@ Work package 3.3.
 - Propose (don't build) how the sprint forecast should feed v_project_divergence.
 SQL first, then stop.
 ```
+**Built (06/12/2026); SQL not applied, waiting for Chris's approval:** migration
+`20261206230000_3_3_sprint_forecast` (`docs/sql/3-3-sprint-forecast.sql`), additive only. The
+engine is `private.forecast_engine` (getProjectForecast line for line on float8), fed by
+`private.sprint_forecast_input` (stored settings and items; null until a baseline scope, start and
+periods are saved). Public, all SECURITY INVOKER: `get_sprint_forecast(project, basis, velocity,
+scope_growth)` (forecast, trend per closed period, burn-up rows with the forecast line and its
+best–worst range), `get_sprint_burndown(sprint)` (working days without weekends and holiday
+dates, ideal line, remaining rebuilt from the items' done dates and commitments, scope added
+mid-sprint, in-sprint forecast), `get_long_blocked_items(project, min_days)`, `v_sprint_velocity`
+(say / do, rolling 3-sprint average) and `v_project_cumulative_flow` (nightly snapshots). Parity:
+`scripts/forecast-parity.ts` writes 312 cases (the worked example under every basis and override,
+plus seeded random projects) to `supabase/tests/forecast-cases.json`;
+`supabase/tests/forecast_parity.sql` (`run.sh forecast`) matches all 9,048 fields, explanation
+included; `scripts/forecast-parity.test.ts` fails if the cases drift from `forecast.ts`. Copy fix
+in both engines: "which the team has not yet achieved". Tests (local): `sprint_reports.sql` (35),
+`cross_tenant.sql` (cases for the three RPCs; 0 leaks), `organisation_purge.sql`, `read_only_mode.sql`,
+`sprints.sql`. Front end: `services/sprint-reports.ts`, hooks in `use-sprint-delivery.ts`
+(`qk.projects.sprintReports`, refreshed by every delivery write); Reports and Forecast views are
+back in the Delivery tab, the what-if sliders send overrides to the database once they settle, and
+the forecast card shows on the project overview (compact; hidden for projects without a sprint
+baseline). The browser no longer runs the engine: `forecastInputFor`, `forecastHistory`,
+`burnUpSeries`, `sprintDaily`, `workingDays` and the browser velocity average are gone; the backlog
+and capacity marker use `v_sprint_velocity`. The divergence proposal is in the SQL file's header.
+Types for the three functions and two views spliced from the local generator. Everything stays
+behind `VITE_SPRINT_DELIVERY`. Tick 3.3 once the SQL is applied.
 
 ---
 
