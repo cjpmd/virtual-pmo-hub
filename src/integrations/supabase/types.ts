@@ -11679,6 +11679,134 @@ export type Database = {
           },
         ]
       }
+      project_delivery_settings: {
+        Row: {
+          approach: string
+          baseline_periods: number | null
+          baseline_scope: number | null
+          baseline_start: string | null
+          created_at: string
+          created_by: string | null
+          estimate_defaults: Json
+          organisation_id: string
+          plan_velocity: number | null
+          project_id: string
+          rag_tolerance_days: number
+          sprint_length_days: number
+          updated_at: string
+          updated_by: string | null
+          work_unit: string
+          workspace_id: string
+        }
+        Insert: {
+          approach?: string
+          baseline_periods?: number | null
+          baseline_scope?: number | null
+          baseline_start?: string | null
+          created_at?: string
+          created_by?: string | null
+          estimate_defaults?: Json
+          organisation_id: string
+          plan_velocity?: number | null
+          project_id: string
+          rag_tolerance_days?: number
+          sprint_length_days?: number
+          updated_at?: string
+          updated_by?: string | null
+          work_unit?: string
+          workspace_id: string
+        }
+        Update: {
+          approach?: string
+          baseline_periods?: number | null
+          baseline_scope?: number | null
+          baseline_start?: string | null
+          created_at?: string
+          created_by?: string | null
+          estimate_defaults?: Json
+          organisation_id?: string
+          plan_velocity?: number | null
+          project_id?: string
+          rag_tolerance_days?: number
+          sprint_length_days?: number
+          updated_at?: string
+          updated_by?: string | null
+          work_unit?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_delivery_settings_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_delivery_settings_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       project_health_current: {
         Row: {
           benefit: Database["public"]["Enums"]["health"] | null
@@ -14648,6 +14776,398 @@ export type Database = {
           },
         ]
       }
+      sprint_commitments: {
+        Row: {
+          added_after_start: boolean
+          committed_at: string
+          organisation_id: string
+          project_id: string
+          removed_at: string | null
+          sprint_id: string
+          units_at_start: number
+          work_item_id: string
+          workspace_id: string
+        }
+        Insert: {
+          added_after_start?: boolean
+          committed_at?: string
+          organisation_id: string
+          project_id: string
+          removed_at?: string | null
+          sprint_id: string
+          units_at_start?: number
+          work_item_id: string
+          workspace_id: string
+        }
+        Update: {
+          added_after_start?: boolean
+          committed_at?: string
+          organisation_id?: string
+          project_id?: string
+          removed_at?: string | null
+          sprint_id?: string
+          units_at_start?: number
+          work_item_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_sprint_id_project_id_fkey"
+            columns: ["sprint_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_work_item_id_project_id_fkey"
+            columns: ["work_item_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "v_issued_work_items"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_work_item_id_project_id_fkey"
+            columns: ["work_item_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "v_work_items"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_work_item_id_project_id_fkey"
+            columns: ["work_item_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "work_items"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "sprint_commitments_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      sprint_daily_snapshots: {
+        Row: {
+          captured_at: string
+          done_items: number
+          done_units: number
+          organisation_id: string
+          project_id: string
+          scope_items: number
+          scope_units: number
+          snapshot_date: string
+          sprint_done_units: number | null
+          sprint_id: string | null
+          sprint_scope_units: number | null
+          todo_units: number
+          wip_items: number
+          wip_units: number
+          work_unit: string
+          workspace_id: string
+        }
+        Insert: {
+          captured_at?: string
+          done_items: number
+          done_units: number
+          organisation_id: string
+          project_id: string
+          scope_items: number
+          scope_units: number
+          snapshot_date: string
+          sprint_done_units?: number | null
+          sprint_id?: string | null
+          sprint_scope_units?: number | null
+          todo_units: number
+          wip_items: number
+          wip_units: number
+          work_unit: string
+          workspace_id: string
+        }
+        Update: {
+          captured_at?: string
+          done_items?: number
+          done_units?: number
+          organisation_id?: string
+          project_id?: string
+          scope_items?: number
+          scope_units?: number
+          snapshot_date?: string
+          sprint_done_units?: number | null
+          sprint_id?: string | null
+          sprint_scope_units?: number | null
+          todo_units?: number
+          wip_items?: number
+          wip_units?: number
+          work_unit?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_sprint_id_project_id_fkey"
+            columns: ["sprint_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "sprint_daily_snapshots_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
+      sprints: {
+        Row: {
+          added_units: number | null
+          capacity_units: number | null
+          closed_at: string | null
+          closed_by: string | null
+          committed_units: number | null
+          completed_units: number | null
+          created_at: string
+          created_by: string | null
+          end_date: string
+          goal: string | null
+          id: string
+          name: string
+          organisation_id: string
+          project_id: string
+          removed_units: number | null
+          start_date: string
+          started_at: string | null
+          started_by: string | null
+          state: Database["public"]["Enums"]["sprint_state"]
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          added_units?: number | null
+          capacity_units?: number | null
+          closed_at?: string | null
+          closed_by?: string | null
+          committed_units?: number | null
+          completed_units?: number | null
+          created_at?: string
+          created_by?: string | null
+          end_date: string
+          goal?: string | null
+          id?: string
+          name: string
+          organisation_id: string
+          project_id: string
+          removed_units?: number | null
+          start_date: string
+          started_at?: string | null
+          started_by?: string | null
+          state?: Database["public"]["Enums"]["sprint_state"]
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          added_units?: number | null
+          capacity_units?: number | null
+          closed_at?: string | null
+          closed_by?: string | null
+          committed_units?: number | null
+          completed_units?: number | null
+          created_at?: string
+          created_by?: string | null
+          end_date?: string
+          goal?: string | null
+          id?: string
+          name?: string
+          organisation_id?: string
+          project_id?: string
+          removed_units?: number | null
+          start_date?: string
+          started_at?: string | null
+          started_by?: string | null
+          state?: Database["public"]["Enums"]["sprint_state"]
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sprints_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "sprints_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sprints_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       status_report_decisions: {
         Row: {
           created_at: string
@@ -16650,6 +17170,7 @@ export type Database = {
           priority: Database["public"]["Enums"]["priority"]
           project_id: string
           ref: string
+          sprint_id: string | null
           start_date: string | null
           status: Database["public"]["Enums"]["work_item_status"]
           status_category: Database["public"]["Enums"]["status_category"]
@@ -16686,6 +17207,7 @@ export type Database = {
           priority?: Database["public"]["Enums"]["priority"]
           project_id: string
           ref: string
+          sprint_id?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["work_item_status"]
           status_category?: Database["public"]["Enums"]["status_category"]
@@ -16722,6 +17244,7 @@ export type Database = {
           priority?: Database["public"]["Enums"]["priority"]
           project_id?: string
           ref?: string
+          sprint_id?: string | null
           start_date?: string | null
           status?: Database["public"]["Enums"]["work_item_status"]
           status_category?: Database["public"]["Enums"]["status_category"]
@@ -16835,6 +17358,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "v_projects"
             referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "work_items_sprint_fkey"
+            columns: ["sprint_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "sprints"
+            referencedColumns: ["id", "project_id"]
           },
           {
             foreignKeyName: "work_items_workspace_id_organisation_id_fkey"
@@ -19880,6 +20410,38 @@ export type Database = {
         }
       }
       close_my_account: { Args: { p_confirm_email: string }; Returns: Json }
+      close_sprint: {
+        Args: { p_carry_to?: string; p_sprint: string }
+        Returns: {
+          added_units: number | null
+          capacity_units: number | null
+          closed_at: string | null
+          closed_by: string | null
+          committed_units: number | null
+          completed_units: number | null
+          created_at: string
+          created_by: string | null
+          end_date: string
+          goal: string | null
+          id: string
+          name: string
+          organisation_id: string
+          project_id: string
+          removed_units: number | null
+          start_date: string
+          started_at: string | null
+          started_by: string | null
+          state: Database["public"]["Enums"]["sprint_state"]
+          updated_at: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sprints"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       commit_actuals_import: {
         Args: {
           p_file_name: string
@@ -20823,6 +21385,38 @@ export type Database = {
         Args: { p_organisation_id: string }
         Returns: string
       }
+      start_sprint: {
+        Args: { p_sprint: string }
+        Returns: {
+          added_units: number | null
+          capacity_units: number | null
+          closed_at: string | null
+          closed_by: string | null
+          committed_units: number | null
+          completed_units: number | null
+          created_at: string
+          created_by: string | null
+          end_date: string
+          goal: string | null
+          id: string
+          name: string
+          organisation_id: string
+          project_id: string
+          removed_units: number | null
+          start_date: string
+          started_at: string | null
+          started_by: string | null
+          state: Database["public"]["Enums"]["sprint_state"]
+          updated_at: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "sprints"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       submit_business_case: {
         Args: { p_version_id: string }
         Returns: {
@@ -21441,6 +22035,7 @@ export type Database = {
       request_status: "new" | "in_review" | "on_hold" | "approved" | "rejected"
       risk_response: "avoid" | "reduce" | "transfer" | "accept"
       spend_type: "capital" | "operating"
+      sprint_state: "planned" | "active" | "closed"
       status_category: "todo" | "in_progress" | "done"
       status_report_status: "draft" | "submitted"
       sync_health: "healthy" | "warning" | "failing"
@@ -21733,6 +22328,7 @@ export const Constants = {
       request_status: ["new", "in_review", "on_hold", "approved", "rejected"],
       risk_response: ["avoid", "reduce", "transfer", "accept"],
       spend_type: ["capital", "operating"],
+      sprint_state: ["planned", "active", "closed"],
       status_category: ["todo", "in_progress", "done"],
       status_report_status: ["draft", "submitted"],
       sync_health: ["healthy", "warning", "failing"],

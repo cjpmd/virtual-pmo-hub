@@ -398,6 +398,8 @@ union all select 'a_contribution', (select id::text from public.programme_contri
 union all select 'a_notification', (select id::text from public.notifications where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_impact_assessment', (select id::text from public.impact_assessments where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_efficiency_scheme', (select id::text from public.efficiency_schemes where organisation_id = pg_temp.ct_org('A') limit 1)
+union all select 'a_sprint', (select id::text from public.sprints where organisation_id = pg_temp.ct_org('A') limit 1)
+union all select 'a_sprint_planned', (select id::text from public.sprints where organisation_id = pg_temp.ct_org('A') and state = 'planned' limit 1)
 union all select 'a_cs_document', (select id::text from public.clinical_safety_documents where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_cs_project', (select project_id::text from public.project_clinical_safety where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_phase', (select id::text from public.lifecycle_phases where organisation_id = pg_temp.ct_org('A') order by sort_order limit 1)
@@ -452,6 +454,9 @@ insert into ct_cases (fn, call, expect, note) values
   ('submit_clinical_safety_document(uuid,timestamp with time zone)', $c$select public.submit_clinical_safety_document('{a_cs_document}')$c$, 'empty', null),
   ('decide_clinical_safety_document(uuid,text,text)', $c$select public.decide_clinical_safety_document('{a_step}', 'approved')$c$, 'empty', null),
   ('set_clinical_safety_settings(uuid,jsonb)', $c$select public.set_clinical_safety_settings('{a_org}', '{"acceptableRating": 5}')$c$, 'empty', null),
+  ('start_sprint(uuid)', $c$select public.start_sprint('{a_sprint}')$c$, 'empty', '3.1'),
+  ('close_sprint(uuid,uuid)', $c$select public.close_sprint('{a_sprint}', '{a_sprint_planned}')$c$, 'empty', '3.1'),
+  ('close_sprint(uuid,uuid)', $c$select public.close_sprint('{a_sprint}')$c$, 'empty', '3.1'),
   ('efficiency_settings(uuid)', $c$select public.efficiency_settings('{a_org}')$c$, 'empty', null),
   ('set_efficiency_settings(uuid,jsonb)', $c$select public.set_efficiency_settings('{a_org}', '{"requireAssessment": false}')$c$, 'empty', null),
   ('efficiency_stage_check(uuid,text)', $c$select public.efficiency_stage_check('{a_efficiency_scheme}', 'in_delivery')$c$, 'empty', null),
