@@ -1,7 +1,7 @@
 // GL-3: features that aren't live stay hidden from customers (Planner sync behind
-// VITE_PLANNER_SYNC, sprint delivery behind VITE_SPRINT_DELIVERY, the email / Teams / digest
-// notification settings until GL-13; Teams until Planner sync; Planner as a task source). Runs
-// with the flags at their defaults (off).
+// VITE_PLANNER_SYNC, the email / Teams / digest notification settings until GL-13; Teams until
+// Planner sync; Planner as a task source). Runs with those flags at their defaults (off).
+// Sprint delivery (VITE_SPRINT_DELIVERY) is on since 07/12/2026: the Delivery tab must open.
 import type { Route } from "@playwright/test";
 import { expect, expectNoErrorBoundary, settle, test } from "./fixtures";
 
@@ -33,7 +33,7 @@ test("Settings › Notifications offers In-app and Email, not Teams", async ({ p
   await expectNoErrorBoundary(page);
 });
 
-test("a project has no Delivery tab, and ?tab=delivery opens Overview", async ({ page }) => {
+test("a project's Delivery tab opens (sprint delivery is on)", async ({ page }) => {
   await page.goto("/portfolio/projects");
   await settle(page);
   const hrefs = await page
@@ -44,12 +44,11 @@ test("a project has no Delivery tab, and ?tab=delivery opens Overview", async ({
   await page.goto(`${href}?tab=delivery`);
   await settle(page);
   const tabs = page.getByRole("tablist", { name: "Project sections" });
-  await expect(tabs.getByRole("tab", { name: "Overview" })).toHaveAttribute(
+  await expect(tabs.getByRole("tab", { name: "Delivery" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(tabs.getByRole("tab", { name: "Delivery" })).toHaveCount(0);
-  await expect(page.getByText("No sprint data yet.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Backlog" })).toBeVisible();
   await expectNoErrorBoundary(page);
 });
 
