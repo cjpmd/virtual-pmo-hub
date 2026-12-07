@@ -555,6 +555,10 @@ insert into ct_cases (fn, call, expect, note) values
   ('seed_sample_data(uuid)', $c$select public.seed_sample_data('{a_org}')$c$, 'empty', null),
   ('seed_nhs_sample_data(uuid)', $c$select public.seed_nhs_sample_data('{a_org}')$c$, 'empty', null),
   ('set_join_requests_enabled(uuid,boolean)', $c$select public.set_join_requests_enabled('{a_org}', true)$c$, 'empty', null),
+  -- GL-23: switching A's rule on or off as B's admin; B's own blocked list never names A.
+  ('set_microsoft_signin_required(uuid,boolean)', $c$select public.set_microsoft_signin_required('{a_org}', true)$c$, 'empty', null),
+  ('set_microsoft_signin_required(uuid,boolean)', $c$select public.set_microsoft_signin_required('{a_org}', false)$c$, 'empty', null),
+  ('my_microsoft_signin_blocks()', $c$select * from public.my_microsoft_signin_blocks()$c$, 'own', null),
   ('set_report_inclusion(uuid,uuid,text)', $c$select public.set_report_inclusion('{a_report}', '{a_project}', 'pinned')$c$, 'empty', null),
   ('start_business_case_version(uuid)', $c$select public.start_business_case_version('{a_business_case}')$c$, 'empty', null),
   ('submit_business_case(uuid)', $c$select public.submit_business_case('{a_bc_version}')$c$, 'empty', null),

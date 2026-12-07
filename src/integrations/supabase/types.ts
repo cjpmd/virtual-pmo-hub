@@ -9595,24 +9595,40 @@ export type Database = {
       }
       organisation_join_settings: {
         Row: {
+          microsoft_signin_changed_at: string | null
+          microsoft_signin_changed_by: string | null
+          microsoft_signin_required: boolean
           organisation_id: string
           requests_enabled: boolean
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          microsoft_signin_changed_at?: string | null
+          microsoft_signin_changed_by?: string | null
+          microsoft_signin_required?: boolean
           organisation_id: string
           requests_enabled?: boolean
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          microsoft_signin_changed_at?: string | null
+          microsoft_signin_changed_by?: string | null
+          microsoft_signin_required?: boolean
           organisation_id?: string
           requests_enabled?: boolean
           updated_at?: string
           updated_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "organisation_join_settings_microsoft_signin_changed_by_fkey"
+            columns: ["microsoft_signin_changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "organisation_join_settings_organisation_id_fkey"
             columns: ["organisation_id"]
@@ -21020,6 +21036,13 @@ export type Database = {
         Args: { p_id: string; p_result: Json }
         Returns: undefined
       }
+      my_microsoft_signin_blocks: {
+        Args: never
+        Returns: {
+          organisation_id: string
+          organisation_name: string
+        }[]
+      }
       my_system_drafted_packs: {
         Args: never
         Returns: {
@@ -21535,6 +21558,10 @@ export type Database = {
       }
       set_join_requests_enabled: {
         Args: { p_enabled: boolean; p_organisation_id: string }
+        Returns: undefined
+      }
+      set_microsoft_signin_required: {
+        Args: { p_organisation_id: string; p_required: boolean }
         Returns: undefined
       }
       set_my_notification_preferences: {

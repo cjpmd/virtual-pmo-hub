@@ -31,6 +31,12 @@ export const getRouter = () => {
           void queryClient.invalidateQueries({
             predicate: (query) => query.queryKey[0] === "org" && query.queryKey[2] === "access",
           });
+        // GL-23: the organisation now requires Microsoft sign-in and this session doesn't meet it.
+        // Reloading memberships lets the gate show the "sign in with Microsoft" screen.
+        if (isServiceError(error) && error.kind === "microsoft_signin_required")
+          void queryClient.invalidateQueries({
+            predicate: (query) => query.queryKey[0] === "me" && query.queryKey[2] === "memberships",
+          });
         if (mutation.meta?.["silent"]) return;
         toast.error(errorMessage(error));
       },

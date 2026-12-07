@@ -84,6 +84,7 @@ export function MembersSettings() {
       <MembersCard />
       {isAdmin && <InvitesCard />}
       {isAdmin && <JoinSettingsCard />}
+      {isAdmin && <MicrosoftSignInCard />}
     </>
   );
 }
@@ -918,6 +919,95 @@ function JoinSettingsCard() {
           </div>
         )}
       </QueryState>
+    </SettingsCard>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Require Microsoft sign-in (GL-23)
+// ---------------------------------------------------------------------------------------------
+
+function MicrosoftSignInCard() {
+  const join = useJoinSettings();
+  const mutations = useMemberMutations();
+  const [confirming, setConfirming] = useState(false);
+  const onError = (error: unknown) => toast.error(errorMessage(error));
+  const save = (required: boolean) =>
+    mutations.setMicrosoftSignInRequired.mutate(required, {
+      onError,
+      onSuccess: () => {
+        setConfirming(false);
+        toast.success(
+          required
+            ? "Microsoft sign-in is now required."
+            : "Microsoft sign-in is no longer required.",
+        );
+      },
+    });
+  return (
+    <SettingsCard
+      title="Require Microsoft sign-in"
+      description="Members can open this organisation only when they sign in with Microsoft from your organisation's account. When your IT team disables someone's Microsoft account, they lose access here too, even if they also set a password."
+    >
+      <QueryState query={join} loading={<p className="text-sm text-muted-foreground">Loading…</p>}>
+        {(data) => {
+          const tenants = data.domains.filter((domain) => domain.kind === "entra_tenant");
+          const noTenant = tenants.length === 0;
+          return (
+            <div className="space-y-3">
+              <label className="flex items-center justify-between gap-3 rounded-md border p-4">
+                <span className="text-sm font-medium">Require Microsoft sign-in</span>
+                <Switch
+                  checked={data.microsoftSignInRequired}
+                  disabled={
+                    mutations.setMicrosoftSignInRequired.isPending ||
+                    (noTenant && !data.microsoftSignInRequired)
+                  }
+                  onCheckedChange={(value) => (value ? setConfirming(true) : save(false))}
+                  aria-label="Require Microsoft sign-in"
+                />
+              </label>
+              {noTenant && !data.microsoftSignInRequired ? (
+                <p className="text-xs text-muted-foreground">
+                  First add your Microsoft organisation under "Let colleagues ask to join": sign in
+                  with Microsoft, then choose Add my Microsoft organisation.
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  You need to be signed in with Microsoft from{" "}
+                  {tenants.length === 1 ? "this organisation" : "one of these organisations"} to
+                  change this. Microsoft {tenants.length === 1 ? "tenant" : "tenants"}:{" "}
+                  {tenants.map((tenant) => tenant.value).join(", ")}.
+                </p>
+              )}
+            </div>
+          );
+        }}
+      </QueryState>
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Require Microsoft sign-in?</DialogTitle>
+            <DialogDescription>
+              Members who sign in with a password, or with a Microsoft account from another
+              organisation, will lose access until they sign in with their Microsoft work account.
+              They'll see a "Sign in with Microsoft" screen. Nothing is deleted, and you can switch
+              this off again.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => save(true)}
+              disabled={mutations.setMicrosoftSignInRequired.isPending}
+            >
+              Require Microsoft sign-in
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </SettingsCard>
   );
 }

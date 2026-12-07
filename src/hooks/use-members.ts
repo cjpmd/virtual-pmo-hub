@@ -23,6 +23,7 @@ import {
   scheduleSeatReduction,
   sendInvites,
   setJoinRequestsEnabled,
+  setMicrosoftSignInRequired,
   type JoinDomain,
 } from "@/services/members";
 import { qk } from "@/services/query-keys";
@@ -131,6 +132,11 @@ export function useMemberMutations() {
     removeDomain: useMutation({
       meta: { silent: true },
       mutationFn: removeJoinDomain,
+      onSettled: refresh,
+    }),
+    setMicrosoftSignInRequired: useMutation({
+      meta: { silent: true },
+      mutationFn: (required: boolean) => setMicrosoftSignInRequired(orgId, required),
       onSettled: refresh,
     }),
   };

@@ -411,6 +411,8 @@ export interface JoinDomain {
 export interface JoinSettings {
   enabled: boolean;
   domains: JoinDomain[];
+  /** GL-23: members reach the organisation only with Microsoft sign-in from its tenants. */
+  microsoftSignInRequired: boolean;
 }
 
 export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
@@ -418,7 +420,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
     rpc(
       supabase
         .from("organisation_join_settings")
-        .select("requests_enabled")
+        .select("requests_enabled, microsoft_signin_required")
         .eq("organisation_id", orgId)
         .maybeSingle(),
       "Loading join settings",
@@ -434,6 +436,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
   ]);
   return {
     enabled: settings?.requests_enabled ?? false,
+    microsoftSignInRequired: settings?.microsoft_signin_required ?? false,
     domains: (domains ?? []).map((row) => ({
       id: row.id,
       kind: row.kind === "entra_tenant" ? "entra_tenant" : "email_domain",
@@ -457,6 +460,21 @@ export const addJoinDomain = (orgId: string, kind: JoinDomain["kind"]) =>
 
 export const removeJoinDomain = (domainId: string) =>
   rpc(supabase.rpc("remove_join_domain", { p_domain_id: domainId }), "Removing the domain");
+
+/**
+ * GL-23: switch "Require Microsoft sign-in" on or off (admins). The database refuses to switch
+ * it on without a Microsoft organisation (hint entra_tenant_missing) or from a session that
+ * isn't Microsoft sign-in from one (microsoft_session_needed), and refuses either change from a
+ * session that doesn't meet the rule once it is on.
+ */
+export const setMicrosoftSignInRequired = (orgId: string, required: boolean) =>
+  rpc(
+    supabase.rpc("set_microsoft_signin_required", {
+      p_organisation_id: orgId,
+      p_required: required,
+    }),
+    "Saving the sign-in setting",
+  );
 
 export interface JoinRequest {
   id: string;

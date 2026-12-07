@@ -1120,6 +1120,190 @@ Settings › Lists, where a rename still makes a new type.
 
 ---
 
+## Sign-in and access security (GL-23 to GL-29)
+
+Added 07/12/2026 after a review of what a customer's IT team will ask before allowing
+"Sign in with Microsoft": what happens to leavers, and whether ORMO follows their identity
+controls. Today a customer's Entra tenant is checked only when someone **joins**
+(`organisation_join_domains`, kind `entra_tenant`). Nothing re-checks it, and Supabase links a
+Microsoft identity and an email + password identity to the same user, so a leaver who ever set
+an ORMO password keeps access until an admin removes them by hand.
+
+What's already in place (audit 07/12/2026): removing a member takes effect at once, because every
+RLS policy goes through the membership helpers and `workspace_members` cascades
+(`remove_member`); the audit log is shown to PMO / admins in Settings › Data; account linking
+needs Entra's `xms_edov` claim (`docs/auth-setup.md` a.5); the forms are ready for Turnstile.
+
+Run in this order. GL-23 and GL-24 together are the minimum before selling to an organisation
+that uses Entra: a leaver loses access within the session limit with no extra integration.
+
+### GL-23 Require Microsoft sign-in per organisation [DB]
+
+```
+Work package GL-23. SQL proposal written: docs/sql/gl-23-require-microsoft-signin.sql (read its
+header, including the decision about claims without session_id). Review it with me first.
+After approval:
+- Apply to the local Postgres, write supabase/tests/microsoft_signin.sql from the list in the
+  SQL file's footer (generate the table list from pg_class as cross_tenant.sql does), add the
+  two new public functions to cross_tenant.sql, run read_only_mode.sql, organisation_purge.sql,
+  account_closure.sql and the GL-17b parity check. Measure signed-in reads (docs/perf.md).
+- Then apply as a migration and regenerate types.
+- Front end: Settings › Members & invitations, beside the Microsoft organisation (Entra
+  tenant) list: "Require Microsoft sign-in" switch (admins), disabled with a reason when there
+  is no tenant or the admin isn't on a Microsoft session; a confirmation that says members
+  using a password will lose access until they sign in with Microsoft.
+- services/service-error.ts: hint microsoft_signin_required → "This organisation requires
+  Microsoft sign-in" with a Sign out and use Microsoft button.
+- After sign-in, call my_microsoft_signin_blocks(); if it lists organisations, show
+  "<Org> requires Microsoft sign-in" with Sign in with Microsoft, instead of sending the person
+  to /signup/setup as if they had no organisation.
+- The members list shows each person's sign-in method (needs GL-29's RPC; until then, omit).
+- e2e: switch off by default; a password session to a requiring organisation shows the
+  message (replace the RPC response as org-access.e2e.ts does).
+Update docs/auth-setup.md (how a customer turns it on; the recovery line for Chris).
+```
+
+**Done (07/12/2026), both migrations applied 07/12/2026, merged (#161):** migration
+`20261207160000_gl_23_require_microsoft_signin` (`docs/sql/gl-23-require-microsoft-signin.sql`, run by
+Chris through `docs/sql/gl-23-run-in-sql-editor.sql`). Before applying, the 14 functions and the policy
+it replaces were md5-identical on production to the repo; afterwards all 22 objects matched the local
+build. Decided by running it: JWTs without `session_id` (GL-17b's admin claims) aren't user sessions
+and skip the check. `supabase/tests/microsoft_signin.sql` (28 checks; every public table and view with
+`organisation_id` is counted, so new tables are covered) then found that report visibility also grants
+access by forum role and by report creator outside the membership helpers: a forum member or a
+report's creator on a password session could still read the organisation's reports. Fixed in
+`20261207170000_gl_23b_reports_and_cost` (`docs/sql/gl-23b-run-in-sql-editor.sql`, applied by Chris; all 13 functions md5-identical to the local build afterwards): `forum_role_of`,
+`can_view_report` and `can_edit_report` apply the rule. The same migration made the check cheap: GL-23
+called the SECURITY DEFINER `org_access_ok` for every membership row (never inlined), so
+`my_workspace_ids` cost 0.14 ms a call instead of 0.02 ms even with the rule off; each helper and the
+read-only trigger now test the setting inline first (0.023 ms off, about 0.24 ms on, local Postgres).
+No organisation had the rule on in between. Tests (local): `microsoft_signin.sql` (28),
+`cross_tenant.sql` (9,701; three new cases), `read_only_mode.sql`, `organisation_purge.sql`,
+`account_closure.sql`, `collections.sql`, `notifications.sql`, `terms_acceptances.sql`,
+`sample_data.sql`, `approval_reminders.sql` and `reports_phase1`–`5` pass (`reports_phase6` fails
+locally as before: the shim has no `vpmo-report-notify` job). Types: the new columns and both RPCs
+spliced from the local generator. Front end: Settings › Members & invitations › Require Microsoft
+sign-in (admins; disabled until a Microsoft organisation is added; confirmation before switching on);
+the database's own refusals (no tenant, not a Microsoft session) show as they come back.
+`services/service-error.ts` kind `microsoft_signin_required` (hint `microsoft_signin_required`); a write
+refused that way reloads memberships. `organisation-provider.tsx` also loads
+`my_microsoft_signin_blocks()`; with no openable organisation and some blocked, `AuthGate` shows "Sign
+in with Microsoft" (names the organisations, Microsoft button, sign out) instead of organisation setup,
+and the remembered organisation isn't replaced while it's only blocked. The members list already showed
+each person's sign-in methods. Tests: `service-error.test.ts` (3 new), e2e `e2e/microsoft-signin.e2e.ts`
+(replaces the membership and blocks responses; not run: e2e stays off production). Not done: someone in
+two organisations, one blocked, gets no notice about the blocked one while working in the other.
+
+### GL-24 Session limits and expiry handling
+
+Mostly dashboard settings (Supabase Pro). Small front-end change.
+
+```
+Work package GL-24. Supabase Auth session limits are being switched on (time-box 12 hours,
+inactivity timeout 2 hours; Chris sets them in Authentication → Sessions). Make sure the app
+handles an ended session well: any request that fails because the refresh token is no longer
+valid signs the person out to /login?next=<current page> with "Your session has ended. Sign
+in again." Never lose unsaved form text silently: where a form is open, keep its values in
+memory and show the message over it. e2e with a mocked 401 on refresh. Document the settings
+in docs/auth-setup.md.
+Option (propose, don't build unless I say so): a per-organisation stricter limit
+("sign in again after N hours"), enforced in private.org_access_ok by comparing the oauth amr
+timestamp with now(). [DB]
+```
+
+### GL-25 SCIM provisioning from Entra [DB, edge function]
+
+Design first. For larger customers (universities, NHS trusts).
+
+```
+Work package GL-25. Design SCIM 2.0 provisioning so a customer's Entra (Enterprise application
+→ Provisioning, non-gallery app) creates, updates and deactivates ORMO members automatically.
+Write docs/design/scim.md, then stop:
+- Endpoint: an edge function scim (verify_jwt off) at /scim/v2/Users and /Groups, authenticated
+  by a per-organisation bearer token (stored hashed, shown once, rotatable, Settings ›
+  Members › Provisioning, admins).
+- Matching: Entra's externalId = object id; tenant must be one of the organisation's Entra
+  tenants. A provisioned person is linked to the auth user when they first sign in with
+  Microsoft (tenant + object id), never by email alone.
+- Create: an invite-like pending member with the role from a group mapping (e.g. Entra group →
+  ORMO role; default viewer). Paid seats: refuse with a SCIM error when seats are full, or
+  create as viewer (decide).
+- active=false or DELETE: remove_member (same rules, last admin protected), release the seat,
+  audit as 'member.deprovisioned'.
+- Rate limits, idempotency, the read-only and pending-deletion states, and what Entra's
+  "Test connection" needs.
+- Tests: Microsoft's SCIM validator, plus SQL tests for the matching rules.
+```
+
+### GL-26 Removed members: immediate and visible
+
+No database change expected; tests and front end.
+
+```
+Work package GL-26. Removing a member already stops their data access at once (RLS reads
+organisation_members on every query; workspace_members cascade). Prove it and tidy the
+experience:
+- SQL test: a member reads rows in every RLS table, is removed, and in the same session reads
+  none (generated table list, as cross_tenant.sql).
+- Front end: when the current organisation disappears from the person's memberships, show
+  "You no longer have access to <Org>" and move them to their next organisation, or the
+  no-organisation page, instead of empty screens.
+- Don't end their Supabase sessions: they may belong to other organisations.
+```
+
+### GL-27 Identity hardening [DB]
+
+```
+Work package GL-27. Audit and fix:
+- profiles.email is still updatable by its owner (found in the auth package, docs/auth-setup.md
+  "RLS"). Revoke update (email) on public.profiles from authenticated (column grants), and check
+  that accept_invite, find_joinable_organisations and every email comparison read
+  auth.users.email (confirmed), never profiles.email.
+- Microsoft identities: key any per-person Microsoft logic on tenant id + object id
+  (identity_data custom_claims tid / oid), not the email claim. List where email is used.
+- Confirm in the dashboard that "Allow manual linking" is off and record it.
+- Personal Microsoft accounts: decide whether the app registration should allow them; if not,
+  document switching the registration to work accounts only.
+SQL first, then stop.
+```
+
+### GL-28 Two-step verification for password accounts [DB]
+
+```
+Work package GL-28. Supabase Auth supports TOTP (authenticator app) factors.
+- Settings › Account: set up, list and remove an authenticator app (supabase.auth.mfa enroll /
+  challenge / verify / unenroll); recovery is "ask your admin" (admins can't see factors;
+  Chris can remove one in the dashboard).
+- Sign-in: after a password sign-in, if the person has a verified factor, ask for the code
+  (aal2) before the app opens.
+- Organisation setting "Require two-step verification for password sign-in" (admins), and
+  always for admins: enforced in the database by private.org_access_ok — a password session
+  (amr password) must have aal = 'aal2' in the JWT when the organisation requires it; Microsoft
+  sessions are left to the customer's own MFA / Conditional Access. Same lock-out guards as
+  GL-23 (the admin switching it on must already be aal2).
+SQL first, then stop.
+```
+
+### GL-29 Sign-in audit and member sign-in details [DB]
+
+```
+Work package GL-29.
+- RPC org_member_sign_in_details(org) (admins): per member, sign-in methods
+  (auth.identities providers), last sign-in, whether two-step verification is set up
+  (auth.mfa_factors verified). No other auth data.
+- RPC org_sign_in_events(org, from, to) (admins): sign-in, sign-out, password change and
+  failed sign-in events for current members from auth.audit_log_entries (actor id in the
+  organisation's members), with IP address and time. Say how long Supabase keeps those entries
+  and whether we need to copy them nightly into our own table to keep 12 months.
+- Settings › Members: method badges (Microsoft / Password / both), last sign-in, two-step
+  status, filter "password only" and "not signed in for 90 days".
+- Settings › Data › Audit log: add the sign-in events, filters (person, event, date) and CSV
+  export.
+SQL first, then stop. cross_tenant.sql cases for both RPCs.
+```
+
+---
+
 ## Not for Claude Code (me)
 
 - Stripe: confirm the webhook endpoint points at production `stripe-webhook`; run a full test-mode cycle; then live keys and prices.
@@ -1127,6 +1311,13 @@ Settings › Lists, where a rename still makes a new type.
 - Cloudflare Turnstile widget, `VITE_TURNSTILE_SITE_KEY` and the Supabase CAPTCHA secret.
 - Confirm the production edge-function secrets: `RESEND_API_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` and the Stripe keys.
 - Legal review of GL-7 before it merges.
+- Sign-in security (with GL-23 to GL-29): Supabase → Authentication → Sessions: time-box 12 hours
+  and inactivity timeout 2 hours (Pro plan); leaked-password protection on; Turnstile on.
+  Microsoft publisher verification (`docs/auth-setup.md` d). A calendar reminder a month before the
+  Entra client secret expires. A short customer-facing "Microsoft sign-in and permissions" page
+  for IT teams (what ORMO asks for, what it doesn't, how to restrict it with "Assignment
+  required"). A standard DPA ready to send (GL-7). An external penetration test before the first
+  NHS customer.
 
 ## Progress
 
@@ -1134,3 +1325,4 @@ Settings › Lists, where a rename still makes a new type.
 - [x] GL-8 Sector  - [x] GL-9 Sample data  - [x] GL-10 Cross-tenant  - [ ] GL-11 Closure  - [x] GL-12 Bugs  - [ ] GL-13 Notifications  - [x] GL-14 Committee packs
 - [x] GL-15 Reminders  - [ ] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [ ] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
 - [ ] GL-22 Collections
+- [x] GL-23 Require Microsoft sign-in  - [ ] GL-24 Sessions  - [ ] GL-25 SCIM  - [ ] GL-26 Removed members  - [ ] GL-27 Identity  - [ ] GL-28 Two-step  - [ ] GL-29 Sign-in audit

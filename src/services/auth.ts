@@ -270,6 +270,25 @@ export async function listMemberships(userId: string): Promise<Membership[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** An organisation the user belongs to that this session can't open (GL-23). */
+export interface SignInBlock {
+  organisationId: string;
+  name: string;
+}
+
+/**
+ * GL-23: organisations the user is a member of whose "Require Microsoft sign-in" this session
+ * doesn't meet (signed in with a password, or with Microsoft from another tenant). They are left
+ * out of listMemberships by RLS, so without this the person would look like they have none.
+ */
+export async function listMicrosoftSignInBlocks(): Promise<SignInBlock[]> {
+  const rows = unwrap(
+    await supabase.rpc("my_microsoft_signin_blocks"),
+    "Checking your organisations",
+  );
+  return rows.map((row) => ({ organisationId: row.organisation_id, name: row.organisation_name }));
+}
+
 /** Remembers the organisation the user is working in (used on next sign-in). */
 export async function setLastOrganisation(userId: string, organisationId: string) {
   unwrapWrite(
