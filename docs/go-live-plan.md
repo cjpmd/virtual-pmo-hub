@@ -1380,8 +1380,16 @@ recorded: failed sign-ins and password changes (not visible to the database). Hi
 
 ## Progress
 
-- [x] GL-1 Migrations  - [x] GL-2 Cron  - [x] GL-3 Hide dead ends  - [x] GL-4 Read-only  - [x] GL-5 Banners  - [x] GL-6 Billing emails  - [ ] GL-7 Legal pages
-- [x] GL-8 Sector  - [x] GL-9 Sample data  - [x] GL-10 Cross-tenant  - [ ] GL-11 Closure  - [x] GL-12 Bugs  - [ ] GL-13 Notifications  - [x] GL-14 Committee packs
-- [x] GL-15 Reminders  - [ ] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [ ] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
-- [ ] GL-22 Collections
+- [x] GL-1 Migrations  - [x] GL-2 Cron  - [x] GL-3 Hide dead ends  - [x] GL-4 Read-only  - [x] GL-5 Banners  - [x] GL-6 Billing emails  - [ ] GL-7 Legal pages (legal review)
+- [x] GL-8 Sector  - [x] GL-9 Sample data  - [x] GL-10 Cross-tenant  - [ ] GL-11 Closure (first purge by hand)  - [x] GL-12 Bugs  - [x] GL-13 Notifications  - [x] GL-14 Committee packs
+- [x] GL-15 Reminders  - [x] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [x] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
+- [x] GL-22 Collections
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
+
+Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
+merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
+(`organisation_purge_url`, `organisation_export_url`, `notification_email_url`, `billing_notice_url`,
+`report_notify_url`, `report_notify_service_key`); the purge stays in `dry_run` and none has run, as
+no organisation has asked for deletion. GL-14c section D has run (`committee_packs` is gone). Open:
+GL-7 (legal review), GL-11 (first purge by hand, once a deletion falls due), GL-25 (decisions D1–D4
+in `docs/design/scim.md` and an Entra test tenant).
