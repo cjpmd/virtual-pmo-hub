@@ -5,7 +5,7 @@ import { routeTree } from "./routeTree.gen";
 import { abortPageReads, installPageReadAbort } from "./lib/page-reads";
 import { isNewPage } from "./lib/scroll";
 import { setSharedQueryClient } from "./services/shared-query";
-import { errorMessage, isServiceError } from "./services/service-error";
+import { errorMessage, isAccessRuleError, isServiceError } from "./services/service-error";
 
 /**
  * Only failures that might succeed on a second try are retried. A timeout is not: it would
@@ -31,9 +31,9 @@ export const getRouter = () => {
           void queryClient.invalidateQueries({
             predicate: (query) => query.queryKey[0] === "org" && query.queryKey[2] === "access",
           });
-        // GL-23: the organisation now requires Microsoft sign-in and this session doesn't meet it.
-        // Reloading memberships lets the gate show the "sign in with Microsoft" screen.
-        if (isServiceError(error) && error.kind === "microsoft_signin_required")
+        // GL-23 / GL-24 / GL-28: this session no longer meets the organisation's sign-in rules.
+        // Reloading memberships lets the gate show what to do (Microsoft, a code, or sign in again).
+        if (isAccessRuleError(error))
           void queryClient.invalidateQueries({
             predicate: (query) => query.queryKey[0] === "me" && query.queryKey[2] === "memberships",
           });

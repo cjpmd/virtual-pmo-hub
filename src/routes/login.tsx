@@ -10,15 +10,25 @@ import { useCaptcha } from "@/components/auth/captcha";
 import { OrDivider, ProviderButtons } from "@/components/auth/provider-buttons";
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
-import { isUnconfirmedEmail, resendConfirmation, signInWithPassword } from "@/services/auth";
+import {
+  isUnconfirmedEmail,
+  resendConfirmation,
+  signInWithPassword,
+  SIGN_OUT_REASONS,
+  type SignOutReason,
+} from "@/services/auth";
 import { nextLocation, safeNext } from "@/lib/safe-next";
 
 const title = "Sign in — ORMO PMO";
 const description = "Sign in to ORMO PMO with Microsoft or your email and password.";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>): { next?: string | undefined } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { next?: string | undefined; reason?: SignOutReason | undefined } => ({
     next: safeNext(search["next"]),
+    // GL-24: why the app signed the person out (shown above the form).
+    reason: SIGN_OUT_REASONS.find((item) => item === search["reason"]),
   }),
   head: () => ({
     meta: [
@@ -34,8 +44,15 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
+const SIGN_OUT_NOTICES: Record<SignOutReason, string> = {
+  idle: "You were signed out because you hadn't used ORMO PMO for a while. Sign in again to carry on.",
+  expired:
+    "Your organisation asks everyone to sign in again after a set time. Sign in to carry on.",
+  ended: "Your session has ended. Sign in again to carry on where you left off.",
+};
+
 function LoginPage() {
-  const { next } = Route.useSearch();
+  const { next, reason } = Route.useSearch();
   const demo = next === "/auth/demo";
   const session = useSession();
   const captcha = useCaptcha();
@@ -63,6 +80,14 @@ function LoginPage() {
           ? "Sign in or create a free account to explore the demo portfolio, read-only."
           : "Welcome back. Sign in to your organisation's portfolio."}
       </p>
+      {reason && (
+        <p
+          role="status"
+          className="mt-4 rounded-md border border-border bg-muted/50 p-3 text-sm text-foreground"
+        >
+          {SIGN_OUT_NOTICES[reason]}
+        </p>
+      )}
       <div className="mt-5">
         <ProviderButtons next={next} />
       </div>

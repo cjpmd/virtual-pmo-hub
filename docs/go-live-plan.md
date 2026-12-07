@@ -1211,6 +1211,22 @@ Option (propose, don't build unless I say so): a per-organisation stricter limit
 timestamp with now(). [DB]
 ```
 
+**Done (07/12/2026), merged with GL-24 to GL-29:** migration
+`20261207180000_gl_24_28_access_rules` (`supabase/migrations`), applied to production
+07/12/2026 after the local tests; built without Supabase Pro, so it replaces Pro's session settings
+rather than relying on them. Settings › Members & invitations › Session rules (admins): *sign in
+again after N hours* (1–168, suggested 12) is enforced in the database: `private.org_access_problem`
+(which `org_access_ok` now wraps) compares the session's start (`auth.sessions.created_at`) with now
+and returns `session_expired`; *sign out after N minutes idle* (5–1440, suggested 60) is enforced in
+the browser (`components/auth/session-guard.tsx`: activity shared across tabs, a one-minute warning,
+then sign-out with the reason on `/login`). The membership helpers test a generated
+`organisation_join_settings.access_rules` column inline, so organisations with no rule pay nothing
+(0.023 ms a helper call, as after GL-23b). `my_access_blocks()` replaces `my_microsoft_signin_blocks()`
+in the app and gives the reason; the blocked screen offers Microsoft, two-step or "Sign in again". A
+write refused for an access reason reloads memberships. Not met: unsaved form text survives only
+through the idle warning (the person can stay signed in); an expired session doesn't keep the form.
+The idle limit isn't a server control.
+
 ### GL-25 SCIM provisioning from Entra [DB, edge function]
 
 Design first. For larger customers (universities, NHS trusts).
@@ -1235,6 +1251,10 @@ Write docs/design/scim.md, then stop:
 - Tests: Microsoft's SCIM validator, plus SQL tests for the matching rules.
 ```
 
+**Design written (07/12/2026), not built:** `docs/design/scim.md`. Decisions D1–D4 for Chris (seats
+full → create as viewer; no admin by SCIM by default; provisioning switches on GL-23; no Groups in
+v1). Needs an Entra test tenant to validate.
+
 ### GL-26 Removed members: immediate and visible
 
 No database change expected; tests and front end.
@@ -1251,6 +1271,16 @@ experience:
 - Don't end their Supabase sessions: they may belong to other organisations.
 ```
 
+**Done (07/12/2026), applied:** migration `20261207183000_gl_26_removed_members`.
+`supabase/tests/removed_member.sql` (9 checks; generated table list): a member sees rows in 70
+tables, is removed, then sees none in the same session. It found two leaks, now fixed: a report's
+creator kept seeing (and editing) the report after removal (`can_view_report` / `can_edit_report`
+now require membership on the creator branch), and ownership-only paths (`my_authored_request_ids`,
+`my_incomplete_document_ids`, own dashboards, saved views and favourites updates or deletes) now
+also require membership. Front end: when the remembered organisation disappears the app shows "You
+no longer have access to <Org>" and moves to the next organisation or the no-organisation card.
+Sessions aren't ended.
+
 ### GL-27 Identity hardening [DB]
 
 ```
@@ -1266,6 +1296,15 @@ Work package GL-27. Audit and fix:
   document switching the registration to work accounts only.
 SQL first, then stop.
 ```
+
+**Done (07/12/2026), applied:** migration `20261207181000_gl_27_identity`: `update` on
+`public.profiles` is now granted to `authenticated` only for `display_name`, `avatar_path`,
+`last_organisation_id` and `preferences`, so a member can't change `profiles.email`. This closed a
+real path: `private.link_profile_to_resource` matches by `profiles.email`, so someone could set a
+colleague's address and be linked to their resource on joining. `accept_invite` and
+`find_joinable_organisations` already read `auth.users.email`; GL-23's tenant check reads the
+identity's `tid`. Still for Chris: confirm "Allow manual linking" is off in the dashboard, and decide
+whether the app registration accepts personal Microsoft accounts (`docs/auth-setup.md`).
 
 ### GL-28 Two-step verification for password accounts [DB]
 
@@ -1284,6 +1323,15 @@ Work package GL-28. Supabase Auth supports TOTP (authenticator app) factors.
 SQL first, then stop.
 ```
 
+**Done (07/12/2026), applied:** in `20261207180000_gl_24_28_access_rules`. Settings › Account ›
+Two-step verification (authenticator app; set up with a QR code, remove; half-finished factors are
+cleared), and the sign-in screen asks for the code when the person has one. *Require two-step
+verification for password sign-in* (admins, `set_two_step_required`) is enforced in the database: a
+password session must be `aal2` (reason `two_step_required`); Microsoft sessions are left to the
+customer's MFA. The admin switching it on must be on an `aal2` or Microsoft session. Decided with
+Chris: optional per organisation, not always required for admins. Recovery: remove the person's
+factor in the Supabase dashboard. Tests: `supabase/tests/access_rules.sql` (36), `cross_tenant.sql`.
+
 ### GL-29 Sign-in audit and member sign-in details [DB]
 
 ```
@@ -1301,6 +1349,17 @@ Work package GL-29.
   export.
 SQL first, then stop. cross_tenant.sql cases for both RPCs.
 ```
+
+**Done (07/12/2026), applied:** migration `20261207182000_gl_29_sign_in_events`.
+`auth.audit_log_entries` is empty on this project, so it can't be the source: triggers on
+`auth.mfa_amr_claims` (sign-in method, two-step) and `auth.sessions` (session ended) write
+`private.sign_in_events`, swallowing any error so a sign-in never fails; kept 13 months
+(`vpmo-prune-sign-in-events`, 03:50 UTC). `org_member_security(org)` (admins: methods, last sign-in,
+two-step on) and `org_sign_in_events(org, from, to)` (admins: events since each person joined, at most
+5,000). Settings › Members: two-step badge and filters (password only, no two-step, not signed in for
+90 days); Settings › Data › Sign-in history with person, event and date filters and CSV export. Not
+recorded: failed sign-ins and password changes (not visible to the database). History starts
+07/12/2026.
 
 ---
 
@@ -1325,4 +1384,4 @@ SQL first, then stop. cross_tenant.sql cases for both RPCs.
 - [x] GL-8 Sector  - [x] GL-9 Sample data  - [x] GL-10 Cross-tenant  - [ ] GL-11 Closure  - [x] GL-12 Bugs  - [ ] GL-13 Notifications  - [x] GL-14 Committee packs
 - [x] GL-15 Reminders  - [ ] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [ ] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
 - [ ] GL-22 Collections
-- [x] GL-23 Require Microsoft sign-in  - [ ] GL-24 Sessions  - [ ] GL-25 SCIM  - [ ] GL-26 Removed members  - [ ] GL-27 Identity  - [ ] GL-28 Two-step  - [ ] GL-29 Sign-in audit
+- [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit

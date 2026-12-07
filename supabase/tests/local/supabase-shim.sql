@@ -40,6 +40,33 @@ create table if not exists auth.sessions (
   id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz default now(), updated_at timestamptz default now()
 );
+-- GL-24 / GL-28 / GL-29: as on the hosted project (checked 07/12/2026).
+do $$ begin
+  create type auth.aal_level as enum ('aal1', 'aal2', 'aal3');
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create type auth.factor_type as enum ('totp', 'webauthn', 'phone', 'recovery_code');
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create type auth.factor_status as enum ('unverified', 'verified');
+exception when duplicate_object then null; end $$;
+alter table auth.sessions add column if not exists factor_id uuid,
+  add column if not exists aal auth.aal_level, add column if not exists not_after timestamptz,
+  add column if not exists refreshed_at timestamp, add column if not exists user_agent text,
+  add column if not exists ip inet;
+create table if not exists auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  friendly_name text, factor_type auth.factor_type not null, status auth.factor_status not null,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  secret text, phone text, last_challenged_at timestamptz
+);
+create table if not exists auth.mfa_amr_claims (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid not null references auth.sessions(id) on delete cascade,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  authentication_method text not null,
+  unique (session_id, authentication_method)
+);
 -- As on the hosted project (checked 16/11/2026): an empty claim.sub falls through to the claims.
 create or replace function auth.uid() returns uuid language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),

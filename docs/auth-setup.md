@@ -356,6 +356,53 @@ update public.organisation_join_settings set microsoft_signin_required = false
 where organisation_id = '<organisation id>';
 ```
 
+## Session limits, two-step verification and sign-in history (GL-24 to GL-29)
+
+Built 07/12/2026 without Supabase Pro (migrations `20261207180000_gl_24_28_access_rules`,
+`20261207181000_gl_27_identity`, `20261207182000_gl_29_sign_in_events`,
+`20261207183000_gl_26_removed_members`). All off by default; no organisation has them on.
+
+**Session rules** (Settings › Members & invitations › Session rules, admins):
+- *Sign in again after N hours* (1–168, suggested 12): enforced in the database. `private.org_access_problem`
+  compares the session's start (`auth.sessions.created_at` via `private.session_started_at`) with
+  now; an older session gets `session_expired` and sees nothing of the organisation. The app shows
+  "Sign in again".
+- *Sign out after N minutes idle* (5–1440, suggested 60): enforced in the browser
+  (`components/auth/session-guard.tsx`), shared across tabs, with a one-minute "Are you still
+  there?" warning. Not a server control: a stolen token isn't stopped by it (the hours limit and
+  Supabase Pro's inactivity timeout are). The login page says why someone was signed out.
+
+**Two-step verification** (authenticator app, Supabase TOTP; no Pro needed):
+- Anyone can set it up in Settings › Account › Two-step verification.
+- *Require two-step verification for password sign-in* (admins): a password session must be
+  `aal2`; Microsoft sessions are left to the customer's own MFA. The admin switching it on must be
+  on an `aal2` or Microsoft session. People without a factor are asked to set one up before the
+  organisation opens.
+
+**Sign-in history**: triggers on `auth.mfa_amr_claims` and `auth.sessions` (they never fail a
+sign-in) write `private.sign_in_events` (signed in, two-step completed, session ended), kept 13
+months (`vpmo-prune-sign-in-events`, 03:50 UTC). Supabase's own `auth.audit_log_entries` is empty
+on this project, so it isn't used. Failed sign-ins aren't recorded (Auth doesn't expose them to
+the database). Admins see each member's sign-in methods, last sign-in and two-step status
+(`org_member_security`) and the history with CSV export in Settings › Data
+(`org_sign_in_events`, only events since the person joined).
+
+**Profile email** (GL-27): members can no longer edit `profiles.email` (column grants);
+it syncs from `auth.users`. Before this, someone could set their profile email to a colleague's
+and be linked to that colleague's resource on joining.
+
+**Recovery** (SQL editor, as the owner):
+
+```sql
+-- Turn session rules or required two-step off for an organisation
+update public.organisation_join_settings
+   set session_max_hours = null, session_idle_minutes = null, two_step_required = false
+ where organisation_id = '<organisation id>';
+```
+
+Someone who lost their authenticator: Supabase dashboard › Authentication › Users › the person ›
+remove the MFA factor; they then sign in with their password and set up a new one.
+
 ---
 
 ## CAPTCHA later (Cloudflare Turnstile)

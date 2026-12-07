@@ -29,6 +29,17 @@ import {
   useSeatUsage,
 } from "@/hooks/use-members";
 import { useOrgRole } from "@/hooks/use-permissions";
+import { useMemberSecurity, useSessionRuleMutations, useSessionSettings } from "@/hooks/use-access";
+import {
+  DEFAULT_SESSION_IDLE_MINUTES,
+  DEFAULT_SESSION_MAX_HOURS,
+  filterMembers,
+  MEMBER_FILTERS,
+  parseRuleValue,
+  SESSION_IDLE_MINUTES_RANGE,
+  SESSION_MAX_HOURS_RANGE,
+  type MemberFilter,
+} from "@/services/access";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -85,6 +96,7 @@ export function MembersSettings() {
       {isAdmin && <InvitesCard />}
       {isAdmin && <JoinSettingsCard />}
       {isAdmin && <MicrosoftSignInCard />}
+      {isAdmin && <SessionRulesCard />}
     </>
   );
 }
@@ -197,11 +209,15 @@ function MembersCard() {
   );
 }
 
-function MembersTable({ members, isAdmin }: { members: OrgMember[]; isAdmin: boolean }) {
+function MembersTable({ members: all, isAdmin }: { members: OrgMember[]; isAdmin: boolean }) {
   const me = useUser().id;
   const settings = useSettings();
   const mutations = useMemberMutations();
   const [removing, setRemoving] = useState<OrgMember | null>(null);
+  // GL-29: admins see two-step status and can filter by how and when people sign in.
+  const security = useMemberSecurity(isAdmin);
+  const [filter, setFilter] = useState<MemberFilter>("all");
+  const members = isAdmin ? filterMembers(all, filter, Date.now()) : all;
 
   const changeRole = (member: OrgMember, role: AppRole) =>
     mutations.changeRole.mutate(
@@ -214,6 +230,30 @@ function MembersTable({ members, isAdmin }: { members: OrgMember[]; isAdmin: boo
 
   return (
     <>
+      {isAdmin && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="member-filter" className="text-muted-foreground">
+            Show
+          </label>
+          <select
+            id="member-filter"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as MemberFilter)}
+            className={selectClass}
+          >
+            {MEMBER_FILTERS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          {filter !== "all" && (
+            <span className="text-muted-foreground">
+              {members.length} of {all.length}
+            </span>
+          )}
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-table-head text-xs text-muted-foreground">
@@ -261,6 +301,11 @@ function MembersTable({ members, isAdmin }: { members: OrgMember[]; isAdmin: boo
                 </td>
                 <td className="px-3 py-2.5 text-muted-foreground">
                   {signInMethods(member.providers)}
+                  {isAdmin && security.data?.get(member.profileId)?.twoStepEnabled && (
+                    <span className="ml-2 rounded-full border px-2 py-0.5 text-[11px] font-medium text-foreground">
+                      Two-step on
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-2.5 text-muted-foreground">
                   {isAdmin
@@ -285,6 +330,9 @@ function MembersTable({ members, isAdmin }: { members: OrgMember[]; isAdmin: boo
             ))}
           </tbody>
         </table>
+        {members.length === 0 && (
+          <p className="p-3 text-sm text-muted-foreground">Nobody matches this filter.</p>
+        )}
       </div>
       <Dialog open={!!removing} onOpenChange={(open) => !open && setRemoving(null)}>
         <DialogContent>
@@ -1008,6 +1056,184 @@ function MicrosoftSignInCard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </SettingsCard>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sessions and two-step verification (GL-24, GL-28)
+// ---------------------------------------------------------------------------------------------
+
+function RuleRow({
+  label,
+  unit,
+  range,
+  enabled,
+  value,
+  onEnabled,
+  onValue,
+}: {
+  label: [string, string];
+  unit: string;
+  range: { min: number; max: number };
+  enabled: boolean;
+  value: string;
+  onEnabled: (on: boolean) => void;
+  onValue: (text: string) => void;
+}) {
+  const invalid = enabled && parseRuleValue(value, range) === null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-4">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium">{label[0]}</span>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={range.min}
+          max={range.max}
+          value={value}
+          disabled={!enabled}
+          onChange={(event) => onValue(event.target.value)}
+          aria-label={`${label[0]} (${unit})`}
+          aria-invalid={invalid}
+          className={cn(selectClass, "w-20", invalid && "border-destructive")}
+        />
+        <span className="font-medium">{label[1]}</span>
+        {invalid && (
+          <span className="text-xs text-destructive">
+            {range.min}–{range.max.toLocaleString("en-GB")} {unit}
+          </span>
+        )}
+      </div>
+      <Switch
+        checked={enabled}
+        onCheckedChange={onEnabled}
+        aria-label={`${label[0]} ${label[1]}`}
+      />
+    </div>
+  );
+}
+
+function SessionRulesCard() {
+  const settings = useSessionSettings();
+  const mutations = useSessionRuleMutations();
+  const [draft, setDraft] = useState<{
+    maxOn: boolean;
+    maxHours: string;
+    idleOn: boolean;
+    idleMinutes: string;
+  } | null>(null);
+  const onError = (error: unknown) => toast.error(errorMessage(error));
+  return (
+    <SettingsCard
+      title="Sessions and two-step verification"
+      description="Limit how long a sign-in lasts, and ask for an authenticator-app code when people sign in with a password. Each applies to everyone in this organisation."
+    >
+      <QueryState
+        query={settings}
+        loading={<p className="text-sm text-muted-foreground">Loading…</p>}
+      >
+        {(data) => {
+          const current = draft ?? {
+            maxOn: data.maxHours !== null,
+            maxHours: String(data.maxHours ?? DEFAULT_SESSION_MAX_HOURS),
+            idleOn: data.idleMinutes !== null,
+            idleMinutes: String(data.idleMinutes ?? DEFAULT_SESSION_IDLE_MINUTES),
+          };
+          const update = (patch: Partial<typeof current>) => setDraft({ ...current, ...patch });
+          const maxHours = current.maxOn
+            ? parseRuleValue(current.maxHours, SESSION_MAX_HOURS_RANGE)
+            : null;
+          const idleMinutes = current.idleOn
+            ? parseRuleValue(current.idleMinutes, SESSION_IDLE_MINUTES_RANGE)
+            : null;
+          const valid =
+            (!current.maxOn || maxHours !== null) && (!current.idleOn || idleMinutes !== null);
+          const changed = maxHours !== data.maxHours || idleMinutes !== data.idleMinutes;
+          return (
+            <div className="space-y-3">
+              <RuleRow
+                label={["Ask everyone to sign in again after", "hours"]}
+                unit="hours"
+                range={SESSION_MAX_HOURS_RANGE}
+                enabled={current.maxOn}
+                value={current.maxHours}
+                onEnabled={(on) => update({ maxOn: on })}
+                onValue={(text) => update({ maxHours: text })}
+              />
+              <RuleRow
+                label={["Sign people out after", "minutes without activity"]}
+                unit="minutes"
+                range={SESSION_IDLE_MINUTES_RANGE}
+                enabled={current.idleOn}
+                value={current.idleMinutes}
+                onEnabled={(on) => update({ idleOn: on })}
+                onValue={(text) => update({ idleMinutes: text })}
+              />
+              <p className="text-xs text-muted-foreground">
+                The sign-in limit is enforced by the database for every request, from when each
+                person signed in. The idle limit is applied by the app in the browser (a warning
+                shows a minute before). Combined with &quot;Require Microsoft sign-in&quot;, someone
+                your IT team disables loses access within the sign-in limit.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  disabled={!valid || !changed || mutations.setRules.isPending}
+                  onClick={() =>
+                    mutations.setRules.mutate(
+                      { maxHours, idleMinutes },
+                      {
+                        onSuccess: () => {
+                          setDraft(null);
+                          toast.success("Session rules saved.");
+                        },
+                        onError,
+                      },
+                    )
+                  }
+                >
+                  Save session rules
+                </Button>
+                {draft && (
+                  <Button variant="ghost" onClick={() => setDraft(null)}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
+              <label className="mt-2 flex items-center justify-between gap-3 rounded-md border p-4">
+                <span className="text-sm">
+                  <span className="font-medium">
+                    Require two-step verification for password sign-ins
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    People who sign in with a password must enter a code from an authenticator app;
+                    they&apos;re asked to set one up the first time. Microsoft sign-ins rely on your
+                    organisation&apos;s own Microsoft security. To switch this on, set up two-step
+                    for your own account first (Settings › Account) and sign in with it, or sign in
+                    with Microsoft.
+                  </span>
+                </span>
+                <Switch
+                  checked={data.twoStepRequired}
+                  disabled={mutations.setTwoStep.isPending}
+                  onCheckedChange={(value) =>
+                    mutations.setTwoStep.mutate(value, {
+                      onSuccess: () =>
+                        toast.success(
+                          value
+                            ? "Two-step verification is now required for password sign-ins."
+                            : "Two-step verification is no longer required.",
+                        ),
+                      onError,
+                    })
+                  }
+                  aria-label="Require two-step verification for password sign-ins"
+                />
+              </label>
+            </div>
+          );
+        }}
+      </QueryState>
     </SettingsCard>
   );
 }

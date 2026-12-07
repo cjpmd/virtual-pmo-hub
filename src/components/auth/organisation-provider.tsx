@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
   getProfile,
   listMemberships,
-  listMicrosoftSignInBlocks,
   setLastOrganisation,
   type Membership,
   type Profile,
-  type SignInBlock,
 } from "@/services/auth";
+import { listAccessBlocks, type AccessBlock } from "@/services/access";
 import { qk } from "@/services/query-keys";
 import { useUser } from "./session-provider";
 
@@ -25,7 +25,7 @@ const OrganisationContext = createContext<OrganisationContextValue | null>(null)
 type OrganisationState =
   | { status: "loading" }
   | { status: "error"; error: unknown; retry: () => void }
-  | { status: "none"; profile: Profile; signInBlocked: SignInBlock[] }
+  | { status: "none"; profile: Profile; signInBlocked: AccessBlock[]; lostAccess: boolean }
   | { status: "ready"; value: OrganisationContextValue };
 
 /**
@@ -41,13 +41,15 @@ export function useOrganisationState(): OrganisationState {
       const [profile, organisations, signInBlocked] = await Promise.all([
         getProfile(user.id),
         listMemberships(user.id),
-        // GL-23: organisations this session can't open. Only decides which screen to show (the
-        // database is the boundary), so a failed check counts as none rather than blocking.
-        listMicrosoftSignInBlocks().catch(() => [] as SignInBlock[]),
+        // GL-23 / GL-24 / GL-28: organisations this session can't open, and why. Only decides
+        // which screen to show (the database is the boundary), so a failed check counts as none.
+        listAccessBlocks().catch(() => [] as AccessBlock[]),
       ]);
       return { profile, organisations, signInBlocked };
     },
-    staleTime: 5 * 60_000,
+    // GL-26: a minute, so removal from an organisation shows soon after the person comes back
+    // to the tab (memberships are refetched on focus once stale).
+    staleTime: 60_000,
   });
 
   const switcher = useMutation({
@@ -79,6 +81,22 @@ export function useOrganisationState(): OrganisationState {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needsRemember, current?.organisationId]);
 
+  // GL-26: the organisation they were using has gone from their memberships (removed, or the
+  // organisation was deleted) and isn't merely blocked by a sign-in rule. Say so once.
+  const lostAccess =
+    !!data &&
+    !!data.profile.lastOrganisationId &&
+    !data.organisations.some((item) => item.organisationId === data.profile.lastOrganisationId) &&
+    !data.signInBlocked.some((item) => item.organisationId === data.profile.lastOrganisationId);
+  const toldLostAccess = useRef(false);
+  useEffect(() => {
+    if (!lostAccess || !current || toldLostAccess.current) return;
+    toldLostAccess.current = true;
+    toast.info(
+      `You no longer have access to the organisation you were using. You're now in ${current.name}.`,
+    );
+  }, [lostAccess, current]);
+
   const value = useMemo<OrganisationContextValue | null>(
     () =>
       data && current
@@ -98,7 +116,12 @@ export function useOrganisationState(): OrganisationState {
   if (me.isPending) return { status: "loading" };
   if (me.isError) return { status: "error", error: me.error, retry: () => void me.refetch() };
   if (!value)
-    return { status: "none", profile: me.data.profile, signInBlocked: me.data.signInBlocked };
+    return {
+      status: "none",
+      profile: me.data.profile,
+      signInBlocked: me.data.signInBlocked,
+      lostAccess,
+    };
   return { status: "ready", value };
 }
 
