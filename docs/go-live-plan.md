@@ -1163,7 +1163,7 @@ After approval:
 Update docs/auth-setup.md (how a customer turns it on; the recovery line for Chris).
 ```
 
-**Built (07/12/2026); GL-23 applied 07/12/2026, GL-23b waiting for Chris to run it, not merged:** migration
+**Done (07/12/2026), both migrations applied 07/12/2026, merged (#161):** migration
 `20261207160000_gl_23_require_microsoft_signin` (`docs/sql/gl-23-require-microsoft-signin.sql`, run by
 Chris through `docs/sql/gl-23-run-in-sql-editor.sql`). Before applying, the 14 functions and the policy
 it replaces were md5-identical on production to the repo; afterwards all 22 objects matched the local
@@ -1172,7 +1172,7 @@ and skip the check. `supabase/tests/microsoft_signin.sql` (28 checks; every publ
 `organisation_id` is counted, so new tables are covered) then found that report visibility also grants
 access by forum role and by report creator outside the membership helpers: a forum member or a
 report's creator on a password session could still read the organisation's reports. Fixed in
-`20261207170000_gl_23b_reports_and_cost` (`docs/sql/gl-23b-run-in-sql-editor.sql`): `forum_role_of`,
+`20261207170000_gl_23b_reports_and_cost` (`docs/sql/gl-23b-run-in-sql-editor.sql`, applied by Chris; all 13 functions md5-identical to the local build afterwards): `forum_role_of`,
 `can_view_report` and `can_edit_report` apply the rule. The same migration made the check cheap: GL-23
 called the SECURITY DEFINER `org_access_ok` for every membership row (never inlined), so
 `my_workspace_ids` cost 0.14 ms a call instead of 0.02 ms even with the rule off; each helper and the
@@ -1325,4 +1325,4 @@ SQL first, then stop. cross_tenant.sql cases for both RPCs.
 - [x] GL-8 Sector  - [x] GL-9 Sample data  - [x] GL-10 Cross-tenant  - [ ] GL-11 Closure  - [x] GL-12 Bugs  - [ ] GL-13 Notifications  - [x] GL-14 Committee packs
 - [x] GL-15 Reminders  - [ ] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [ ] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
 - [ ] GL-22 Collections
-- [ ] GL-23 Require Microsoft sign-in  - [ ] GL-24 Sessions  - [ ] GL-25 SCIM  - [ ] GL-26 Removed members  - [ ] GL-27 Identity  - [ ] GL-28 Two-step  - [ ] GL-29 Sign-in audit
+- [x] GL-23 Require Microsoft sign-in  - [ ] GL-24 Sessions  - [ ] GL-25 SCIM  - [ ] GL-26 Removed members  - [ ] GL-27 Identity  - [ ] GL-28 Two-step  - [ ] GL-29 Sign-in audit
