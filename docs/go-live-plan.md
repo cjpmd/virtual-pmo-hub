@@ -1163,6 +1163,37 @@ After approval:
 Update docs/auth-setup.md (how a customer turns it on; the recovery line for Chris).
 ```
 
+**Built (07/12/2026); GL-23 applied 07/12/2026, GL-23b waiting for Chris to run it, not merged:** migration
+`20261207160000_gl_23_require_microsoft_signin` (`docs/sql/gl-23-require-microsoft-signin.sql`, run by
+Chris through `docs/sql/gl-23-run-in-sql-editor.sql`). Before applying, the 14 functions and the policy
+it replaces were md5-identical on production to the repo; afterwards all 22 objects matched the local
+build. Decided by running it: JWTs without `session_id` (GL-17b's admin claims) aren't user sessions
+and skip the check. `supabase/tests/microsoft_signin.sql` (28 checks; every public table and view with
+`organisation_id` is counted, so new tables are covered) then found that report visibility also grants
+access by forum role and by report creator outside the membership helpers: a forum member or a
+report's creator on a password session could still read the organisation's reports. Fixed in
+`20261207170000_gl_23b_reports_and_cost` (`docs/sql/gl-23b-run-in-sql-editor.sql`): `forum_role_of`,
+`can_view_report` and `can_edit_report` apply the rule. The same migration made the check cheap: GL-23
+called the SECURITY DEFINER `org_access_ok` for every membership row (never inlined), so
+`my_workspace_ids` cost 0.14 ms a call instead of 0.02 ms even with the rule off; each helper and the
+read-only trigger now test the setting inline first (0.023 ms off, about 0.24 ms on, local Postgres).
+No organisation had the rule on in between. Tests (local): `microsoft_signin.sql` (28),
+`cross_tenant.sql` (9,701; three new cases), `read_only_mode.sql`, `organisation_purge.sql`,
+`account_closure.sql`, `collections.sql`, `notifications.sql`, `terms_acceptances.sql`,
+`sample_data.sql`, `approval_reminders.sql` and `reports_phase1`–`5` pass (`reports_phase6` fails
+locally as before: the shim has no `vpmo-report-notify` job). Types: the new columns and both RPCs
+spliced from the local generator. Front end: Settings › Members & invitations › Require Microsoft
+sign-in (admins; disabled until a Microsoft organisation is added; confirmation before switching on);
+the database's own refusals (no tenant, not a Microsoft session) show as they come back.
+`services/service-error.ts` kind `microsoft_signin_required` (hint `microsoft_signin_required`); a write
+refused that way reloads memberships. `organisation-provider.tsx` also loads
+`my_microsoft_signin_blocks()`; with no openable organisation and some blocked, `AuthGate` shows "Sign
+in with Microsoft" (names the organisations, Microsoft button, sign out) instead of organisation setup,
+and the remembered organisation isn't replaced while it's only blocked. The members list already showed
+each person's sign-in methods. Tests: `service-error.test.ts` (3 new), e2e `e2e/microsoft-signin.e2e.ts`
+(replaces the membership and blocks responses; not run: e2e stays off production). Not done: someone in
+two organisations, one blocked, gets no notice about the blocked one while working in the other.
+
 ### GL-24 Session limits and expiry handling
 
 Mostly dashboard settings (Supabase Pro). Small front-end change.

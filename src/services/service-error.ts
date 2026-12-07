@@ -13,6 +13,7 @@ export type ServiceErrorKind =
   | "timeout" // the database gave up (statement timeout) or the gateway did
   | "cancelled" // the read was abandoned because the person left the page
   | "read_only" // trial or subscription ended (GL-4), or deletion pending (GL-11)
+  | "microsoft_signin_required" // the organisation requires Microsoft sign-in (GL-23)
   | "unknown";
 
 export class ServiceError extends Error {
@@ -44,8 +45,13 @@ const messages: Record<ServiceErrorKind, string> = {
   cancelled: "Loading was cancelled.",
   read_only:
     "This organisation is read-only because its trial or subscription has ended. An admin can subscribe in Settings › Subscription to restore editing.",
+  microsoft_signin_required:
+    "This organisation requires Microsoft sign-in. Sign out, then sign in with Microsoft.",
   unknown: "Something went wrong. Please try again.",
 };
+
+/** GL-23: the database's hint when a session doesn't meet "Require Microsoft sign-in". */
+const MICROSOFT_SIGNIN_HINT = "microsoft_signin_required";
 
 /**
  * GL-4: every write in a read-only organisation is refused by the database with hint
@@ -102,6 +108,14 @@ export function fromPostgrest(
       context ? `${context}: ${readOnlyText(error)}` : readOnlyText(error),
       { code, detail: [error.message, error.hint].filter(Boolean).join(" — "), cause: error },
     );
+  }
+  if (error.hint === MICROSOFT_SIGNIN_HINT) {
+    const text = messages.microsoft_signin_required;
+    return new ServiceError("microsoft_signin_required", context ? `${context}: ${text}` : text, {
+      code,
+      detail: [error.message, error.hint].filter(Boolean).join(" — "),
+      cause: error,
+    });
   }
   let kind: ServiceErrorKind = "unknown";
   let message = messages.unknown;

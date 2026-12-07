@@ -324,6 +324,40 @@ Expected: **one row**, with `providers` = `{azure,email}`.
 
 ---
 
+## Require Microsoft sign-in (GL-23)
+
+Because linking puts a Microsoft identity and a password on the same user, an organisation can
+choose to accept only the Microsoft one: **Settings › Members & invitations › Require Microsoft
+sign-in** (admins). With it on, members reach the organisation only with a session that came from
+Microsoft sign-in from one of the organisation's Entra tenants (the "Add my Microsoft organisation"
+entries under "Let colleagues ask to join"). A password session, a password-reset session, or
+Microsoft from another tenant sees none of the organisation's data and can't write to it; the app
+shows a "Sign in with Microsoft" screen. When the customer's IT team disables someone in Entra,
+they can't sign in with Microsoft, so they lose access here too, within the session limit.
+
+How it works: `private.org_access_ok(org)` (migrations `20261207160000_gl_23_require_microsoft_signin`
+and `20261207170000_gl_23b_reports_and_cost`) checks the JWT's `amr` for an `oauth` entry and the
+tenant of the person's Microsoft identity (`private.auth_entra_tenant`). Every membership helper
+that RLS uses, report visibility, and the `zz_org_read_only` write trigger apply it, only for
+organisations that have the setting on. JWTs without `session_id` (the GL-17b health refresh,
+which reads as an admin) aren't user sessions and aren't checked. Tests:
+`supabase/tests/microsoft_signin.sql`.
+
+Guards: it can be switched on only by an admin signed in with Microsoft from one of the
+organisation's tenants, and only when there is at least one tenant; the last tenant can't be
+removed while it's on; switching it off needs a session that meets it. The demo organisation can't
+use it.
+
+**If a customer locks themselves out** (for example their Entra tenant changed), switch it off in
+the SQL editor; as the owner this is a system write and isn't checked:
+
+```sql
+update public.organisation_join_settings set microsoft_signin_required = false
+where organisation_id = '<organisation id>';
+```
+
+---
+
 ## CAPTCHA later (Cloudflare Turnstile)
 
 Out of scope for now. The forms are ready for it:

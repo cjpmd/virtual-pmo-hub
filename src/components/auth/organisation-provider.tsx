@@ -3,9 +3,11 @@ import { createContext, useContext, useEffect, useMemo, type ReactNode } from "r
 import {
   getProfile,
   listMemberships,
+  listMicrosoftSignInBlocks,
   setLastOrganisation,
   type Membership,
   type Profile,
+  type SignInBlock,
 } from "@/services/auth";
 import { qk } from "@/services/query-keys";
 import { useUser } from "./session-provider";
@@ -23,7 +25,7 @@ const OrganisationContext = createContext<OrganisationContextValue | null>(null)
 type OrganisationState =
   | { status: "loading" }
   | { status: "error"; error: unknown; retry: () => void }
-  | { status: "none"; profile: Profile }
+  | { status: "none"; profile: Profile; signInBlocked: SignInBlock[] }
   | { status: "ready"; value: OrganisationContextValue };
 
 /**
@@ -36,11 +38,14 @@ export function useOrganisationState(): OrganisationState {
   const me = useQuery({
     queryKey: qk.memberships(user.id),
     queryFn: async () => {
-      const [profile, organisations] = await Promise.all([
+      const [profile, organisations, signInBlocked] = await Promise.all([
         getProfile(user.id),
         listMemberships(user.id),
+        // GL-23: organisations this session can't open. Only decides which screen to show (the
+        // database is the boundary), so a failed check counts as none rather than blocking.
+        listMicrosoftSignInBlocks().catch(() => [] as SignInBlock[]),
       ]);
-      return { profile, organisations };
+      return { profile, organisations, signInBlocked };
     },
     staleTime: 5 * 60_000,
   });
@@ -62,8 +67,13 @@ export function useOrganisationState(): OrganisationState {
     : undefined;
 
   // First sign-in, or the remembered organisation is gone: remember the one we picked.
+  // GL-23: not when the remembered one is only hidden because this session doesn't meet its
+  // "Require Microsoft sign-in", so signing in with Microsoft returns the person to it.
   const needsRemember =
-    !!data && !!current && current.organisationId !== data.profile.lastOrganisationId;
+    !!data &&
+    !!current &&
+    current.organisationId !== data.profile.lastOrganisationId &&
+    !data.signInBlocked.some((item) => item.organisationId === data.profile.lastOrganisationId);
   useEffect(() => {
     if (needsRemember && current && !isPending) mutate(current.organisationId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,7 +97,8 @@ export function useOrganisationState(): OrganisationState {
 
   if (me.isPending) return { status: "loading" };
   if (me.isError) return { status: "error", error: me.error, retry: () => void me.refetch() };
-  if (!value) return { status: "none", profile: me.data.profile };
+  if (!value)
+    return { status: "none", profile: me.data.profile, signInBlocked: me.data.signInBlocked };
   return { status: "ready", value };
 }
 

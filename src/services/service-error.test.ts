@@ -75,3 +75,42 @@ describe("read-only refusals (GL-4)", () => {
     expect(isReadOnlyError(undefined)).toBe(false);
   });
 });
+
+describe("Microsoft sign-in required (GL-23)", () => {
+  const DB_MESSAGE =
+    "This organisation requires Microsoft sign-in. Sign out, then sign in with Microsoft.";
+
+  it("maps the microsoft_signin_required hint to its own kind", () => {
+    const error = fromPostgrest(
+      pgError({ code: "42501", message: DB_MESSAGE, hint: "microsoft_signin_required" }),
+      "Saving the risk",
+    );
+    expect(error.kind).toBe("microsoft_signin_required");
+    expect(error.message).toBe(`Saving the risk: ${DB_MESSAGE}`);
+    expect(error.code).toBe("42501");
+  });
+
+  it("isn't mistaken for a read-only refusal", () => {
+    const error = fromPostgrest(
+      pgError({ code: "42501", message: DB_MESSAGE, hint: "microsoft_signin_required" }),
+    );
+    expect(isReadOnlyError({ message: DB_MESSAGE, hint: "microsoft_signin_required" })).toBe(false);
+    expect(error.kind).not.toBe("read_only");
+  });
+
+  it("leaves the switch's own refusals as readable rule messages", () => {
+    const error = fromPostgrest(
+      pgError({
+        code: "P0001",
+        message:
+          "Sign in with Microsoft, from your organisation's tenant, before switching this on.",
+        hint: "microsoft_session_needed",
+      }),
+      "Saving the sign-in setting",
+    );
+    expect(error.kind).toBe("invalid");
+    expect(error.message).toBe(
+      "Saving the sign-in setting: Sign in with Microsoft, from your organisation's tenant, before switching this on.",
+    );
+  });
+});

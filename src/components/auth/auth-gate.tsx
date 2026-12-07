@@ -8,6 +8,7 @@ import { selfSignup } from "@/lib/features";
 import { consumeSigningOut, signOut } from "@/services/auth";
 import { errorMessage } from "@/services/service-error";
 import { OrganisationProvider, useOrganisationState } from "./organisation-provider";
+import { ProviderButtons } from "./provider-buttons";
 import { useSession } from "./session-provider";
 import { SettingsSync } from "./settings-sync";
 import { Splash } from "./splash";
@@ -64,6 +65,8 @@ function OrganisationGate({ children }: { children: ReactNode }) {
         </div>
       </CentredCard>
     );
+  if (state.status === "none" && state.signInBlocked.length > 0)
+    return <MicrosoftSignInRequired names={state.signInBlocked.map((item) => item.name)} />;
   if (state.status === "none")
     return selfSignup ? (
       <Navigate to="/signup/setup" replace />
@@ -94,6 +97,34 @@ function NoOrganisation({ email }: { email: string }) {
             View demo
           </Link>
         </Button>
+        <SignOutButton />
+      </div>
+    </CentredCard>
+  );
+}
+
+/**
+ * GL-23: the person belongs to organisations that require Microsoft sign-in, and this session
+ * isn't one (a password sign-in, or Microsoft from another organisation's tenant).
+ */
+function MicrosoftSignInRequired({ names }: { names: string[] }) {
+  const list = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(names);
+  return (
+    <CentredCard title="Sign in with Microsoft">
+      <p className="text-sm text-muted-foreground">
+        <strong className="text-foreground">{list}</strong>{" "}
+        {names.length === 1 ? "requires" : "require"} you to sign in with your Microsoft work
+        account. A password sign-in, or a Microsoft account from another organisation, can't open{" "}
+        {names.length === 1 ? "it" : "them"}.
+      </p>
+      <div className="mt-5">
+        <ProviderButtons />
+      </div>
+      <p className="mt-4 text-xs text-muted-foreground">
+        Already signed in with Microsoft? Your organisation may have removed your access. Ask your
+        administrator.
+      </p>
+      <div className="mt-3">
         <SignOutButton />
       </div>
     </CentredCard>
