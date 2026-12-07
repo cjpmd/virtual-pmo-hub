@@ -559,6 +559,13 @@ insert into ct_cases (fn, call, expect, note) values
   ('set_microsoft_signin_required(uuid,boolean)', $c$select public.set_microsoft_signin_required('{a_org}', true)$c$, 'empty', null),
   ('set_microsoft_signin_required(uuid,boolean)', $c$select public.set_microsoft_signin_required('{a_org}', false)$c$, 'empty', null),
   ('my_microsoft_signin_blocks()', $c$select * from public.my_microsoft_signin_blocks()$c$, 'own', null),
+  -- GL-24 / GL-28 / GL-29
+  ('my_access_blocks()', $c$select * from public.my_access_blocks()$c$, 'own', null),
+  ('org_session_settings(uuid)', $c$select * from public.org_session_settings('{a_org}')$c$, 'empty', null),
+  ('set_session_rules(uuid,integer,integer)', $c$select public.set_session_rules('{a_org}', 12, 60)$c$, 'empty', null),
+  ('set_two_step_required(uuid,boolean)', $c$select public.set_two_step_required('{a_org}', true)$c$, 'empty', null),
+  ('org_member_security(uuid)', $c$select * from public.org_member_security('{a_org}')$c$, 'empty', null),
+  ('org_sign_in_events(uuid,timestamp with time zone,timestamp with time zone)', $c$select * from public.org_sign_in_events('{a_org}', null, null)$c$, 'empty', null),
   ('set_report_inclusion(uuid,uuid,text)', $c$select public.set_report_inclusion('{a_report}', '{a_project}', 'pinned')$c$, 'empty', null),
   ('start_business_case_version(uuid)', $c$select public.start_business_case_version('{a_business_case}')$c$, 'empty', null),
   ('submit_business_case(uuid)', $c$select public.submit_business_case('{a_bc_version}')$c$, 'empty', null),

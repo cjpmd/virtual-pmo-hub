@@ -5,11 +5,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { SupportLink } from "@/components/support-link";
 import { Button } from "@/components/ui/button";
 import { selfSignup } from "@/lib/features";
-import { consumeSigningOut, signOut } from "@/services/auth";
+import { consumeSignOutReason, consumeSigningOut, signOut } from "@/services/auth";
 import { errorMessage } from "@/services/service-error";
 import { OrganisationProvider, useOrganisationState } from "./organisation-provider";
-import { ProviderButtons } from "./provider-buttons";
+import { accessBlockedTitle } from "@/services/access";
+import { AccessBlocked } from "./access-blocked";
 import { useSession } from "./session-provider";
+import { SessionGuard } from "./session-guard";
 import { SettingsSync } from "./settings-sync";
 import { Splash } from "./splash";
 import { TermsGate } from "./terms-gate";
@@ -32,17 +34,27 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const hrefRef = useRef(href);
   hrefRef.current = href;
   const redirected = useRef(false);
+  const wasSignedIn = useRef(false);
 
   // Redirect once per sign-out. (<Navigate> re-navigates whenever this component re-renders,
   // which it does on every router state change during the redirect itself.)
   useEffect(() => {
-    if (session.status === "signed_in") redirected.current = false;
+    if (session.status === "signed_in") {
+      redirected.current = false;
+      wasSignedIn.current = true;
+    }
     if (session.status !== "signed_out" || redirected.current) return;
     redirected.current = true;
     const next = consumeSigningOut() ? undefined : hrefRef.current;
+    // GL-24: say why, when the app signed them out (idle, expired) or the session ended by itself
+    // while they were using the app (its refresh was refused). Not for a deliberate sign-out or a
+    // first visit.
+    const reason = consumeSignOutReason() ?? (next && wasSignedIn.current ? "ended" : undefined);
+    wasSignedIn.current = false;
+    const keepNext = next && next !== "/" && !isPublicPath(next.split("?")[0] ?? "");
     void navigate({
       to: "/login",
-      search: next && next !== "/" && !isPublicPath(next.split("?")[0] ?? "") ? { next } : {},
+      search: { ...(keepNext ? { next } : {}), ...(reason ? { reason } : {}) },
       replace: true,
     });
   }, [session.status, navigate]);
@@ -66,7 +78,14 @@ function OrganisationGate({ children }: { children: ReactNode }) {
       </CentredCard>
     );
   if (state.status === "none" && state.signInBlocked.length > 0)
-    return <MicrosoftSignInRequired names={state.signInBlocked.map((item) => item.name)} />;
+    return (
+      <CentredCard title={accessBlockedTitle(state.signInBlocked)}>
+        <AccessBlocked blocks={state.signInBlocked} />
+      </CentredCard>
+    );
+  // GL-26: they were removed from their only organisation (or it was deleted).
+  if (state.status === "none" && state.lostAccess)
+    return <LostAccess email={state.profile.email} />;
   if (state.status === "none")
     return selfSignup ? (
       <Navigate to="/signup/setup" replace />
@@ -77,8 +96,32 @@ function OrganisationGate({ children }: { children: ReactNode }) {
     <OrganisationProvider value={state.value}>
       <TermsGate>
         <SettingsSync>{children}</SettingsSync>
+        <SessionGuard />
       </TermsGate>
     </OrganisationProvider>
+  );
+}
+
+function LostAccess({ email }: { email: string }) {
+  return (
+    <CentredCard title="You no longer have access">
+      <p className="text-sm text-muted-foreground">
+        You're signed in as <strong className="text-foreground">{email}</strong>, but you're no
+        longer a member of the organisation you were using. An administrator may have removed you,
+        or the organisation may have been closed.
+      </p>
+      <p className="mt-3 text-sm text-muted-foreground">
+        If that's a mistake, ask the organisation's administrator to invite you again.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        {selfSignup && (
+          <Button asChild variant="outline">
+            <Link to="/signup/setup">Set up a new organisation</Link>
+          </Button>
+        )}
+        <SignOutButton />
+      </div>
+    </CentredCard>
   );
 }
 
@@ -97,34 +140,6 @@ function NoOrganisation({ email }: { email: string }) {
             View demo
           </Link>
         </Button>
-        <SignOutButton />
-      </div>
-    </CentredCard>
-  );
-}
-
-/**
- * GL-23: the person belongs to organisations that require Microsoft sign-in, and this session
- * isn't one (a password sign-in, or Microsoft from another organisation's tenant).
- */
-function MicrosoftSignInRequired({ names }: { names: string[] }) {
-  const list = new Intl.ListFormat("en-GB", { type: "conjunction" }).format(names);
-  return (
-    <CentredCard title="Sign in with Microsoft">
-      <p className="text-sm text-muted-foreground">
-        <strong className="text-foreground">{list}</strong>{" "}
-        {names.length === 1 ? "requires" : "require"} you to sign in with your Microsoft work
-        account. A password sign-in, or a Microsoft account from another organisation, can't open{" "}
-        {names.length === 1 ? "it" : "them"}.
-      </p>
-      <div className="mt-5">
-        <ProviderButtons />
-      </div>
-      <p className="mt-4 text-xs text-muted-foreground">
-        Already signed in with Microsoft? Your organisation may have removed your access. Ask your
-        administrator.
-      </p>
-      <div className="mt-3">
         <SignOutButton />
       </div>
     </CentredCard>

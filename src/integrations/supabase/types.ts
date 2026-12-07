@@ -9595,29 +9595,41 @@ export type Database = {
       }
       organisation_join_settings: {
         Row: {
+          access_rules: boolean | null
           microsoft_signin_changed_at: string | null
           microsoft_signin_changed_by: string | null
           microsoft_signin_required: boolean
           organisation_id: string
           requests_enabled: boolean
+          session_idle_minutes: number | null
+          session_max_hours: number | null
+          two_step_required: boolean
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          access_rules?: boolean | null
           microsoft_signin_changed_at?: string | null
           microsoft_signin_changed_by?: string | null
           microsoft_signin_required?: boolean
           organisation_id: string
           requests_enabled?: boolean
+          session_idle_minutes?: number | null
+          session_max_hours?: number | null
+          two_step_required?: boolean
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          access_rules?: boolean | null
           microsoft_signin_changed_at?: string | null
           microsoft_signin_changed_by?: string | null
           microsoft_signin_required?: boolean
           organisation_id?: string
           requests_enabled?: boolean
+          session_idle_minutes?: number | null
+          session_max_hours?: number | null
+          two_step_required?: boolean
           updated_at?: string
           updated_by?: string | null
         }
@@ -21036,6 +21048,14 @@ export type Database = {
         Args: { p_id: string; p_result: Json }
         Returns: undefined
       }
+      my_access_blocks: {
+        Args: never
+        Returns: {
+          organisation_id: string
+          organisation_name: string
+          reason: string
+        }[]
+      }
       my_microsoft_signin_blocks: {
         Args: never
         Returns: {
@@ -21057,6 +21077,37 @@ export type Database = {
           organisation_id: string
           role: Database["public"]["Enums"]["app_role"]
           workspace_id: string
+        }[]
+      }
+      org_member_security: {
+        Args: { p_organisation_id: string }
+        Returns: {
+          last_sign_in_at: string
+          last_sign_in_method: string
+          profile_id: string
+          two_step_enabled: boolean
+        }[]
+      }
+      org_session_settings: {
+        Args: { p_organisation_id: string }
+        Returns: {
+          microsoft_signin_required: boolean
+          session_idle_minutes: number
+          session_max_hours: number
+          session_started_at: string
+          two_step_required: boolean
+        }[]
+      }
+      org_sign_in_events: {
+        Args: { p_from: string; p_organisation_id: string; p_to: string }
+        Returns: {
+          display_name: string
+          event: string
+          ip: string
+          method: string
+          occurred_at: string
+          profile_id: string
+          user_agent: string
         }[]
       }
       organisation_export_plan: {
@@ -21582,6 +21633,18 @@ export type Database = {
       }
       set_report_inclusion: {
         Args: { p_entity_id: string; p_mode: string; p_report_id: string }
+        Returns: undefined
+      }
+      set_session_rules: {
+        Args: {
+          p_idle_minutes: number
+          p_max_hours: number
+          p_organisation_id: string
+        }
+        Returns: undefined
+      }
+      set_two_step_required: {
+        Args: { p_organisation_id: string; p_required: boolean }
         Returns: undefined
       }
       shared_programme_overview: {

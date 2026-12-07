@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { fromPostgrest, fromStorageUpload, isReadOnlyError } from "./service-error";
+import {
+  fromPostgrest,
+  fromStorageUpload,
+  isAccessRuleError,
+  isReadOnlyError,
+} from "./service-error";
 
 const READ_ONLY_MESSAGE =
   "This organisation is read-only because its trial or subscription has ended. An admin can subscribe in Settings › Subscription to restore editing.";
@@ -112,5 +117,23 @@ describe("Microsoft sign-in required (GL-23)", () => {
     expect(error.message).toBe(
       "Saving the sign-in setting: Sign in with Microsoft, from your organisation's tenant, before switching this on.",
     );
+  });
+});
+
+describe("session and two-step refusals (GL-24, GL-28)", () => {
+  it("maps two_step_required and session_expired to their own kinds", () => {
+    const twoStep = fromPostgrest(
+      pgError({ code: "42501", message: "x", hint: "two_step_required" }),
+      "Saving",
+    );
+    expect(twoStep.kind).toBe("two_step_required");
+    expect(twoStep.message).toMatch(/authenticator app/);
+    const expired = fromPostgrest(
+      pgError({ code: "42501", message: "x", hint: "session_expired" }),
+    );
+    expect(expired.kind).toBe("session_expired");
+    expect(expired.message).toMatch(/Sign in again/);
+    expect(isAccessRuleError(expired)).toBe(true);
+    expect(isAccessRuleError(fromPostgrest(pgError({ code: "42501", message: "x" })))).toBe(false);
   });
 });

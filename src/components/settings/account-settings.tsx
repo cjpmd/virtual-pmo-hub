@@ -25,6 +25,10 @@ import { appRoleLabel } from "@/services/org-settings";
 import { saveDisplayName } from "@/services/org-settings";
 import { qk } from "@/services/query-keys";
 import { MyNotificationSettings } from "@/components/settings/my-notification-settings";
+import { TwoStepEnrol } from "@/components/auth/two-step";
+import { useRemoveTotpFactor, useTotpFactors } from "@/hooks/use-access";
+import { errorMessage } from "@/services/service-error";
+import { twoStepFactorsKey } from "@/services/mfa";
 
 export function AccountSettings() {
   const { profile, organisation } = useOrganisation();
@@ -83,8 +87,87 @@ export function AccountSettings() {
         </form>
       </SettingsCard>
       <MyNotificationSettings />
+      <TwoStepSettings />
       <CloseAccountSettings email={profile.email} />
     </>
+  );
+}
+
+/**
+ * GL-28: your authenticator app for two-step verification. Asked for after a password sign-in
+ * when an organisation requires it; Microsoft sign-ins don't use it.
+ */
+function TwoStepSettings() {
+  const factors = useTotpFactors();
+  const remove = useRemoveTotpFactor();
+  const queryClient = useQueryClient();
+  const [adding, setAdding] = useState(false);
+  const verified = (factors.data ?? []).filter((factor) => factor.verified);
+  return (
+    <SettingsCard
+      requires="self"
+      title="Two-step verification"
+      description="When you sign in with a password, also ask for a code from an authenticator app on your phone. Some organisations require it."
+    >
+      {factors.isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : factors.isError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage(factors.error)}
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {verified.length > 0 ? (
+            <ul className="divide-y rounded-md border">
+              {verified.map((factor) => (
+                <li key={factor.id} className="flex items-center justify-between gap-3 p-3 text-sm">
+                  <span>
+                    <span className="font-medium">On</span>
+                    <span className="text-muted-foreground"> · {factor.name}</span>
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={remove.isPending}
+                    onClick={() =>
+                      remove.mutate(factor.id, {
+                        onSuccess: () => toast.success("Authenticator app removed."),
+                        onError: (error) => toast.error(errorMessage(error)),
+                      })
+                    }
+                  >
+                    Remove
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Two-step verification is off.</p>
+          )}
+          {verified.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Lost your phone? Ask your organisation&apos;s administrator to contact ORMO PMO
+              support, who can remove the app so you can set it up again. Removing it is refused
+              while your current sign-in hasn&apos;t used it.
+            </p>
+          )}
+          {verified.length === 0 &&
+            (adding ? (
+              <TwoStepEnrol
+                onDone={() => {
+                  setAdding(false);
+                  void queryClient.invalidateQueries({ queryKey: twoStepFactorsKey });
+                  toast.success("Two-step verification is on.");
+                }}
+              />
+            ) : (
+              <Button variant="outline" onClick={() => setAdding(true)}>
+                Set up two-step verification
+              </Button>
+            ))}
+        </div>
+      )}
+    </SettingsCard>
   );
 }
 

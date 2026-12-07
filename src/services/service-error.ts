@@ -14,6 +14,8 @@ export type ServiceErrorKind =
   | "cancelled" // the read was abandoned because the person left the page
   | "read_only" // trial or subscription ended (GL-4), or deletion pending (GL-11)
   | "microsoft_signin_required" // the organisation requires Microsoft sign-in (GL-23)
+  | "two_step_required" // the organisation requires an authenticator code for password sign-ins (GL-28)
+  | "session_expired" // the organisation's "sign in again after N hours" has passed (GL-24)
   | "unknown";
 
 export class ServiceError extends Error {
@@ -47,11 +49,24 @@ const messages: Record<ServiceErrorKind, string> = {
     "This organisation is read-only because its trial or subscription has ended. An admin can subscribe in Settings › Subscription to restore editing.",
   microsoft_signin_required:
     "This organisation requires Microsoft sign-in. Sign out, then sign in with Microsoft.",
+  two_step_required:
+    "This organisation requires two-step verification. Enter the code from your authenticator app to continue.",
+  session_expired: "Your sign-in for this organisation has expired. Sign in again to continue.",
   unknown: "Something went wrong. Please try again.",
 };
 
-/** GL-23: the database's hint when a session doesn't meet "Require Microsoft sign-in". */
-const MICROSOFT_SIGNIN_HINT = "microsoft_signin_required";
+/**
+ * GL-23 / GL-24 / GL-28: the database's hints when a session doesn't meet an organisation's
+ * sign-in rules (private.assert_org_session). Each has its own kind, so the app can offer the
+ * right next step.
+ */
+const ACCESS_HINTS = ["microsoft_signin_required", "two_step_required", "session_expired"] as const;
+type AccessKind = (typeof ACCESS_HINTS)[number];
+const isAccessHint = (hint: string | null | undefined): hint is AccessKind =>
+  !!hint && (ACCESS_HINTS as readonly string[]).includes(hint);
+/** True for a refusal caused by the organisation's sign-in rules. */
+export const isAccessRuleError = (error: unknown) =>
+  error instanceof ServiceError && (ACCESS_HINTS as readonly string[]).includes(error.kind);
 
 /**
  * GL-4: every write in a read-only organisation is refused by the database with hint
@@ -109,9 +124,9 @@ export function fromPostgrest(
       { code, detail: [error.message, error.hint].filter(Boolean).join(" — "), cause: error },
     );
   }
-  if (error.hint === MICROSOFT_SIGNIN_HINT) {
-    const text = messages.microsoft_signin_required;
-    return new ServiceError("microsoft_signin_required", context ? `${context}: ${text}` : text, {
+  if (isAccessHint(error.hint)) {
+    const text = messages[error.hint];
+    return new ServiceError(error.hint, context ? `${context}: ${text}` : text, {
       code,
       detail: [error.message, error.hint].filter(Boolean).join(" — "),
       cause: error,

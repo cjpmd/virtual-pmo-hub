@@ -208,6 +208,13 @@ export const qk = {
     invites: (orgId: string) => ["org", orgId, "members", "invites"] as const,
     joinSettings: (orgId: string) => ["org", orgId, "members", "join-settings"] as const,
     joinRequests: (orgId: string) => ["org", orgId, "members", "join-requests"] as const,
+    /** GL-24 / GL-28: session rules and two-step setting (members read; admins change). */
+    sessionSettings: (orgId: string) => ["org", orgId, "members", "session-settings"] as const,
+    /** GL-29: two-step status and last sign-in per member (admins). */
+    security: (orgId: string) => ["org", orgId, "members", "security"] as const,
+    /** GL-29: sign-in history (admins). */
+    signInEvents: (orgId: string, from: string, to: string) =>
+      ["org", orgId, "members", "sign-in-events", from, to] as const,
   },
   phases: (orgId: string) => ["org", orgId, "phases"] as const,
   /** When stored health was last refreshed (max computed_at). */

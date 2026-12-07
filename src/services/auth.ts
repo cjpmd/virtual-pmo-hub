@@ -192,6 +192,20 @@ export const consumeSigningOut = () => {
   return value;
 };
 
+/**
+ * GL-24: why the app signed the person out, for the message on /login. "idle" and "expired" keep
+ * the return address (they didn't choose to leave); "ended" is a session that ended on its own
+ * (its refresh was refused).
+ */
+export type SignOutReason = "idle" | "expired" | "ended";
+export const SIGN_OUT_REASONS: readonly SignOutReason[] = ["idle", "expired", "ended"];
+let signOutReason: SignOutReason | null = null;
+export const consumeSignOutReason = () => {
+  const value = signOutReason;
+  signOutReason = null;
+  return value;
+};
+
 /** Recovery links raise PASSWORD_RECOVERY once, possibly before the reset page mounts. */
 let recovering = false;
 const recoveryListeners = new Set<() => void>();
@@ -210,11 +224,13 @@ export function onPasswordRecovery(listener: () => void) {
   return () => void recoveryListeners.delete(listener);
 }
 
-export async function signOut() {
-  signingOut = true;
+export async function signOut(reason?: SignOutReason) {
+  signingOut = !reason;
+  signOutReason = reason ?? null;
   const { error } = await supabase.auth.signOut();
   if (error) {
     signingOut = false;
+    signOutReason = null;
     throw fromAuth(error);
   }
 }
@@ -268,25 +284,6 @@ export async function listMemberships(userId: string): Promise<Membership[]> {
       role: row.role,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** An organisation the user belongs to that this session can't open (GL-23). */
-export interface SignInBlock {
-  organisationId: string;
-  name: string;
-}
-
-/**
- * GL-23: organisations the user is a member of whose "Require Microsoft sign-in" this session
- * doesn't meet (signed in with a password, or with Microsoft from another tenant). They are left
- * out of listMemberships by RLS, so without this the person would look like they have none.
- */
-export async function listMicrosoftSignInBlocks(): Promise<SignInBlock[]> {
-  const rows = unwrap(
-    await supabase.rpc("my_microsoft_signin_blocks"),
-    "Checking your organisations",
-  );
-  return rows.map((row) => ({ organisationId: row.organisation_id, name: row.organisation_name }));
 }
 
 /** Remembers the organisation the user is working in (used on next sign-in). */
