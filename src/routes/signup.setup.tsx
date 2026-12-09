@@ -147,7 +147,8 @@ function Setup({ userId, email }: { userId: string; email: string }) {
   const sel = "h-9 w-full rounded-md border bg-background px-2 text-sm";
 
   if (memberships.isPending) return <Splash label="Checking your organisations…" />;
-  const existing = memberships.data ?? [];
+  // Demo viewers count as having no organisation of their own yet.
+  const existing = (memberships.data ?? []).filter((item) => !item.isDemo);
   if (existing.length && step < 4 && !another)
     return (
       <CentredCard title="You're already in an organisation">

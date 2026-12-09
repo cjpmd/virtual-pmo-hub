@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Plus,
   Search,
   Settings,
   Star,
@@ -30,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { DemoBanner } from "@/components/demo-banner";
 import { OrgAccessBanner } from "@/components/org-access-banner";
 import { SectionTabs } from "@/components/section-nav";
 import { ShellSlotsContext } from "@/components/shell-slots-context";
@@ -55,6 +57,7 @@ import { errorMessage } from "@/services/service-error";
 import { toast } from "sonner";
 import { allPages, findSection, sections, settingsSection } from "@/lib/navigation";
 import { isPathEnabled } from "@/lib/modules";
+import { selfSignup } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { useJoinRequests } from "@/hooks/use-members";
 import { openIssueTask } from "@/components/issue-task-sheet";
@@ -758,6 +761,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                       </div>
                     )}
                     <DropdownMenuSeparator />
+                    {selfSignup && (
+                      <DropdownMenuItem onSelect={() => navigate({ to: "/signup/setup" })}>
+                        <Plus />
+                        Create organisation
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                       onSelect={() =>
                         navigate({ to: "/settings/$section", params: { section: "account" } })
@@ -779,6 +788,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 the page background, so it reads as one surface with the body. */}
             {/* GL-5: trial, payment and read-only banner (nothing for demo or a healthy plan). */}
             <OrgAccessBanner />
+            <DemoBanner />
             <div ref={setBandNode} className="bg-background font-geist text-foreground" />
 
             <main
