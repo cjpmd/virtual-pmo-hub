@@ -3,6 +3,7 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { LoaderCircle, LogIn, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { Splash } from "@/components/auth/auth-gate";
+import { EndGuestSession } from "@/components/auth/end-guest-session";
 import { AuthSplit } from "@/components/marketing/auth-split";
 import { siteFontLinks } from "@/components/marketing/site-fonts";
 import { Field, FormError } from "@/components/auth/auth-fields";
@@ -11,6 +12,7 @@ import { OrDivider, ProviderButtons } from "@/components/auth/provider-buttons";
 import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 import {
+  isGuestUser,
   isUnconfirmedEmail,
   resendConfirmation,
   signInWithPassword,
@@ -70,6 +72,8 @@ function LoginPage() {
   });
 
   if (session.status === "loading") return <Splash label="Checking your session…" />;
+  // A demo guest leaves the guest session before signing in.
+  if (session.status === "signed_in" && isGuestUser(session.user)) return <EndGuestSession />;
   if (session.status === "signed_in") return <Navigate {...nextLocation(next ?? "/")} replace />;
 
   const unconfirmed = isUnconfirmedEmail(signIn.error);

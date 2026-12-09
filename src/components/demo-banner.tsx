@@ -3,8 +3,10 @@
 import { Link } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import { useOrganisation } from "@/components/auth/organisation-provider";
+import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 import { selfSignup } from "@/lib/features";
+import { isGuestUser } from "@/services/auth";
 
 /** True for someone looking at the demo as a guest, not for the team that maintains it. */
 export function isDemoGuest(organisation: { isDemo: boolean; role: string }) {
@@ -13,6 +15,9 @@ export function isDemoGuest(organisation: { isDemo: boolean; role: string }) {
 
 export function DemoBanner() {
   const { organisation } = useOrganisation();
+  // An anonymous guest creates an account first (sign-up ends the guest session); a signed-in
+  // viewer goes straight to organisation setup.
+  const guest = isGuestUser(useSession().user);
   if (!selfSignup || !isDemoGuest(organisation)) return null;
   return (
     <div
@@ -29,7 +34,7 @@ export function DemoBanner() {
           </span>
         </p>
         <Button asChild size="sm" className="w-full sm:w-auto">
-          <Link to="/signup/setup">Start your free trial</Link>
+          <Link to={guest ? "/signup" : "/signup/setup"}>Start your free trial</Link>
         </Button>
       </div>
     </div>

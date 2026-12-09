@@ -3,6 +3,7 @@ import { LoaderCircle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { isGuestUser } from "@/services/auth";
 import { acceptTerms, hasAcceptedCurrentTerms, termsAction } from "@/services/terms";
 import { errorMessage } from "@/services/service-error";
 import { CentredCard, SignOutButton } from "./auth-gate";
@@ -25,6 +26,7 @@ export function TermsGate({ children }: { children: ReactNode }) {
   const accepted = useQuery({
     queryKey: key,
     queryFn: () => hasAcceptedCurrentTerms(orgId, user.id),
+    enabled: !isGuestUser(user),
     staleTime: Infinity,
     retry: 1,
     meta: { silent: true },
@@ -41,7 +43,8 @@ export function TermsGate({ children }: { children: ReactNode }) {
     if (action === "record_signup_form" && isIdle) mutate("signup_form");
   }, [action, isIdle, mutate]);
 
-  if (action !== "prompt") return <>{children}</>;
+  // Demo guests can't create anything, so they aren't asked (the database refuses their acceptance).
+  if (action !== "prompt" || isGuestUser(user)) return <>{children}</>;
   return (
     <TermsPrompt
       organisationName={organisation.name}

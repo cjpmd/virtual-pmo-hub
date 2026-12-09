@@ -13,7 +13,7 @@
 
 - Keep the public marketing and legal URL inventory in `public/sitemap.xml` and its discovery link in `public/robots.txt`; review the static list when adding public content so private app and account pages remain excluded, and omit dates without authoritative page-specific change timestamps.
 
-- Demo entry uses the public `/auth/demo` route and `joinDemoAsViewer` service backed only by the approved RPC; it confirms email before joining and refreshes organisation caches before opening the portfolio.
+- Demo entry uses the public `/auth/demo` route and `joinDemoAsViewer` service backed only by the approved RPC, and refreshes organisation caches before opening the portfolio. A signed-out visitor needs no account: `/auth/demo` signs them in as an anonymous guest (`signInAsGuest`) first. Guests are only ever demo viewers: the database refuses them anything else (hint `guest_account`; migration `20261209092555_demo_guest_access`), they see only themselves among people, and `vpmo-prune-demo-guests` removes guests idle for 7 days. `/login` and `/signup` end a guest session first (`EndGuestSession`), so real accounts are always fresh; guests are never linked to accounts.
 
 - Boards, forum details and meeting details share the existing governance/forum route and forum hooks; this preserves one source of forum data and access rules.
 - Milestone approval edits use the shared MilestoneForm so type and required forum are saved together through the existing write helper.

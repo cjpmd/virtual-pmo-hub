@@ -1361,6 +1361,25 @@ two-step on) and `org_sign_in_events(org, from, to)` (admins: events since each 
 recorded: failed sign-ins and password changes (not visible to the database). History starts
 07/12/2026.
 
+### Open demo (09/12/2026, outside the numbered plan) [DB]
+
+**Done (09/12/2026), applied:** migration `20261209092555_demo_guest_access` (proposal and decisions in
+`docs/sql/demo-guest-access.sql`; D1 guests idle 7 days are pruned, D2 guests see only themselves among
+people and the demo's 5 real resource addresses became @example.com, D3 guests skip the Terms).
+"View demo" works without an account: a signed-out visitor is signed in as a Supabase anonymous user
+and joins the demo as a viewer. Triggers refuse a guest any membership but demo viewer, creating an
+organisation, asking to join and accepting the Terms (hint `guest_account`); guests get no resource and
+the profile name "Demo guest"; `vpmo-prune-demo-guests` (04:10 UTC) ends their memberships and personal
+rows, closes the profile and deletes the auth user. Front end: `GuestDemoStart` on `/auth/demo`, the demo
+banner and user menu send guests to `/signup` ("Create account", "Leave the demo", no Account settings),
+`/login` and `/signup` end a guest session first, `/signup/setup` sends guests to `/signup`, `TermsGate`
+skips guests. Tests: `supabase/tests/demo_guest.sql` (22 checks), `cross_tenant.sql`, `organisation_purge.sql`,
+`read_only_mode.sql`, `removed_member.sql`, `microsoft_signin.sql`, `access_rules.sql`,
+`account_closure.sql`, `terms_acceptances.sql`, `reports_phase1`–`5` (local). Also from 09/12: the sign-up
+page's Microsoft button always continues to organisation setup (#164). **Chris:** turn on
+Authentication → Sign In / Providers → "Allow anonymous sign-ins" (until then "View demo" shows an error
+to signed-out visitors); Turnstile recommended before promoting the demo.
+
 ---
 
 ## Not for Claude Code (me)
