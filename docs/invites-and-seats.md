@@ -11,7 +11,7 @@ reference `docs/sql/2-1-rollback.sql`). Edge functions: `send-invite`, `notify-j
 - **Settings › Members & invitations** (`components/settings/members-settings.tsx`, hooks in
   `hooks/use-members.ts`, service `services/members.ts`). Everyone sees the seat summary and the
   member list. Admins also get: the role select and Remove on each member; Invite people
-  (addresses, role, with manager and PMO under "More roles", workspaces ticked by default, and
+  (addresses, role: Admin, PMO, Manager, Contributor or Viewer, named as on Settings › Roles (09/12/2026), workspaces ticked by default, and
   the seat check before sending); open invitations with Sent / Delivered / Not sent / Not
   delivered / Expired, Resend invite and Revoke; Requests to join (approve with role and
   workspaces, or decline); and the join settings (switch, add own email domain or Microsoft

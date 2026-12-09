@@ -19,6 +19,7 @@ import {
   splitEmails,
   tierOfRole,
   usesPaidSeat,
+  inviteTokenFromNext,
 } from "./members";
 import { ServiceError } from "./service-error";
 
@@ -48,19 +49,29 @@ describe("roles and tiers", () => {
   it("charges a seat for every role except viewer", () => {
     expect(ROLE_CHOICES.filter((choice) => usesPaidSeat(choice.role)).map((c) => c.role)).toEqual([
       "admin",
-      "contributor",
-      "manager",
       "pmo",
+      "manager",
+      "contributor",
     ]);
     expect(usesPaidSeat("viewer")).toBe(false);
   });
 
-  it("shows contributor as Member and keeps manager and PMO under advanced", () => {
-    expect(roleLabel("contributor")).toBe("Member");
-    expect(ROLE_CHOICES.filter((choice) => choice.advanced).map((c) => c.role)).toEqual([
-      "manager",
-      "pmo",
+  it("names the roles as Settings › Roles does, most rights first", () => {
+    expect(roleLabel("contributor")).toBe("Contributor");
+    expect(ROLE_CHOICES.map((c) => c.label)).toEqual([
+      "Admin",
+      "PMO",
+      "Manager",
+      "Contributor",
+      "Viewer",
     ]);
+  });
+
+  it("finds the invitation token in a next path", () => {
+    expect(inviteTokenFromNext("/invite?token=abc123")).toBe("abc123");
+    expect(inviteTokenFromNext("/invite")).toBeNull();
+    expect(inviteTokenFromNext("/signup/setup?token=abc")).toBeNull();
+    expect(inviteTokenFromNext(undefined)).toBeNull();
   });
 });
 

@@ -19,8 +19,6 @@ export interface RoleChoice {
   role: AppRole;
   label: string;
   tier: MemberTier;
-  /** Shown under "Advanced": member variants with more rights than a contributor. */
-  advanced: boolean;
   description: string;
 }
 
@@ -29,35 +27,31 @@ export const ROLE_CHOICES: RoleChoice[] = [
     role: "admin",
     label: "Admin",
     tier: "admin",
-    advanced: false,
-    description: "Manages members, billing and settings. Paid seat.",
-  },
-  {
-    role: "contributor",
-    label: "Member",
-    tier: "member",
-    advanced: false,
-    description: "Creates and edits work in their workspaces. Paid seat.",
-  },
-  {
-    role: "manager",
-    label: "Member (manager)",
-    tier: "member",
-    advanced: true,
-    description: "A member who can also raise requests and manage programmes. Paid seat.",
+    description: "Everything PMO can do, plus organisation settings and members. Paid seat.",
   },
   {
     role: "pmo",
-    label: "Member (PMO)",
+    label: "PMO",
     tier: "member",
-    advanced: true,
-    description: "A member who works across every workspace and runs governance. Paid seat.",
+    description: "Portfolio assurance and governance across every workspace. Paid seat.",
+  },
+  {
+    role: "manager",
+    label: "Manager",
+    tier: "member",
+    description:
+      "Runs programmes and projects in a workspace, including deleting records. Paid seat.",
+  },
+  {
+    role: "contributor",
+    label: "Contributor",
+    tier: "member",
+    description: "Edits projects, RAID, milestones, benefits and tasks in a workspace. Paid seat.",
   },
   {
     role: "viewer",
     label: "Viewer",
     tier: "viewer",
-    advanced: false,
     description: "Free, read-only, plus items personally assigned to them.",
   },
 ];
@@ -360,11 +354,21 @@ export interface InvitePreview {
   role: AppRole | null;
   inviterName: string | null;
   emailHint: string | null;
+  /** The invited address in full, while the invitation is open (null before that SQL is applied). */
+  email: string | null;
   expiresAt: string | null;
   acceptedByMe: boolean;
   /** null when signed out. */
   emailMatches: boolean | null;
   emailConfirmed: boolean | null;
+}
+
+/** The invitation token in a sign-up or sign-in `next` path ("/invite?token=…"), else null. */
+export function inviteTokenFromNext(next: string | undefined): string | null {
+  if (!next) return null;
+  const [path, query = ""] = next.split("?", 2);
+  if (path !== "/invite") return null;
+  return new URLSearchParams(query).get("token") || null;
 }
 
 export async function getInvitePreview(token: string): Promise<InvitePreview> {
@@ -384,6 +388,7 @@ export async function getInvitePreview(token: string): Promise<InvitePreview> {
     role: text("role") as AppRole | null,
     inviterName: text("inviter_name"),
     emailHint: text("email_hint"),
+    email: text("email"),
     expiresAt: text("expires_at"),
     acceptedByMe: row["accepted_by_me"] === true,
     emailMatches:
