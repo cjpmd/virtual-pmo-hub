@@ -75,7 +75,9 @@ function SignupPage() {
         card needed.
       </p>
       <div className="mt-5">
-        <ProviderButtons next={next} />
+        {/* Sign-up always continues to organisation setup, even for an account that already
+            belongs to an organisation (the demo included); setup offers "Set up another". */}
+        <ProviderButtons next={next ?? "/signup/setup"} />
       </div>
       <OrDivider />
       <form
