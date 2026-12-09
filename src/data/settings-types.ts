@@ -14,10 +14,15 @@ import type {
 } from "./types";
 
 // ---- 1. Organisation ----
+/** What sits behind an uploaded logo in the menu rail: a white tile, nothing, or the brand colour. */
+export type LogoBackground = "white" | "none" | "brand";
+
 export interface OrganisationSettings {
   name: string;
   shortName: string;
   logoDataUrl: string;
+  /** organisations.settings.logoBackground; white when not set. */
+  logoBackground: LogoBackground;
   brandColour: string;
   supportContact: string;
   /** organisations.settings.sector (GL-8): steers restore / reset defaults only. */
