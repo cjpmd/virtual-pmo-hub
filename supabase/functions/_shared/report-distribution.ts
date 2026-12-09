@@ -95,7 +95,7 @@ export function buildReportEmail(
 ${rating ? `<p style="margin:0 0 12px"><strong>Overall rating:</strong> ${escapeHtml(rating)}</p>` : ""}
 ${summary ? `<p style="margin:0 0 12px;line-height:1.5">${escapeHtml(summary)}${(dist.summary ?? "").length >= 300 ? "…" : ""}</p>` : ""}
 <p style="margin:0 0 16px">${escapeHtml(counts)}.</p>
-<p><a href="${escapeHtml(link)}" style="background:#0a2a6b;color:#fff;padding:10px 16px;border-radius:6px;text-decoration:none">View the pack</a></p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px"><tr><td bgcolor="#0a2a6b" style="background:#0a2a6b;border-radius:6px"><a href="${escapeHtml(link)}" target="_blank" style="display:inline-block;padding:10px 16px;border:1px solid #0a2a6b;border-radius:6px;color:#ffffff !important;text-decoration:none"><span style="color:#ffffff">View the pack</span></a></td></tr></table>
 <p style="font-size:12px;color:#555">You get this because you are a member of ${escapeHtml(forum)}. The pack is a published snapshot; live data may have moved on.</p>
 </body></html>`;
   return { subject, html, text: lines.join("\n") };
