@@ -299,6 +299,7 @@ export const defaultSettings: AppSettings = {
     name: "",
     shortName: "",
     logoDataUrl: "",
+    logoBackground: "white",
     brandColour: "#2a4c96",
     supportContact: "",
     // Shipped defaults are the General sector's (GL-8); a loaded organisation brings its own.

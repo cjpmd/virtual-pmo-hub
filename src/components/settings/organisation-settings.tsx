@@ -9,6 +9,8 @@ import { OrganisationDeletionSettings } from "@/components/settings/organisation
 import { patch } from "./settings-helpers";
 import { useOrganisation } from "@/components/auth/organisation-provider";
 import { isDemoGuest } from "@/components/demo-banner";
+import { OrgLogoTile } from "@/components/org-logo-tile";
+import { toLogoBackground } from "@/services/org-settings";
 
 export function OrganisationSettings() {
   const settings = useSettings();
@@ -74,16 +76,15 @@ export function OrganisationSettings() {
           </Field>
           <Field label="Logo">
             <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-md border bg-muted text-xs font-bold">
-                {organisation.logoDataUrl ? (
-                  <img
-                    src={organisation.logoDataUrl}
-                    alt="Organisation logo"
-                    className="size-9 object-contain"
-                  />
-                ) : (
-                  orgInitials(display.shortName)
-                )}
+              {/* Shown on the menu rail's own dark panel, as it will appear there. */}
+              <span className="dark rounded-lg bg-pmo-panel p-1.5">
+                <OrgLogoTile
+                  logoUrl={organisation.logoDataUrl}
+                  initials={orgInitials(display.shortName)}
+                  background={organisation.logoBackground}
+                  size="md"
+                  alt="Organisation logo"
+                />
               </span>
               <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm hover:bg-accent/40">
                 <Upload className="size-4" />
@@ -115,6 +116,21 @@ export function OrganisationSettings() {
               )}
             </div>
           </Field>
+          {organisation.logoDataUrl && (
+            <SelectField
+              label="Logo background"
+              value={organisation.logoBackground}
+              onChange={(value) =>
+                patch("organisation", { logoBackground: toLogoBackground(value) })
+              }
+              options={[
+                { value: "white", label: "White tile" },
+                { value: "none", label: "None (logo on the menu background)" },
+                { value: "brand", label: "Primary brand colour" },
+              ]}
+              hint="What sits behind your logo at the top of the menu. Use White if your logo is in your brand colour."
+            />
+          )}
         </div>
       </SettingsCard>
       <SettingsCard

@@ -1,3 +1,4 @@
+import { OrgLogoTile } from "@/components/org-logo-tile";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Bell,
@@ -317,17 +318,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 collapsed && "min-[900px]:justify-center min-[900px]:px-0",
               )}
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-md bg-pmo-accent text-xs font-bold text-pmo-bg">
-                {settings.organisation.logoDataUrl ? (
-                  <img
-                    src={settings.organisation.logoDataUrl}
-                    alt=""
-                    className="size-7 rounded object-contain"
-                  />
-                ) : (
-                  orgInitials(orgDisplayNames(settings).shortName)
-                )}
-              </span>
+              <OrgLogoTile
+                logoUrl={settings.organisation.logoDataUrl}
+                initials={orgInitials(orgDisplayNames(settings).shortName)}
+                background={settings.organisation.logoBackground}
+              />
               <div className={cn("ml-2.5 min-w-0", collapsed && "min-[900px]:hidden")}>
                 <p className="truncate text-sm font-semibold">ORMO PMO</p>
                 <p className="truncate text-[11px] text-pmo-muted">

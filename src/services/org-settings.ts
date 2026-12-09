@@ -26,6 +26,7 @@ import type { Database, Json } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { defaultRoles } from "@/data/settings-data";
 import { toSector } from "@/data/sectors";
+import type { LogoBackground } from "@/data/settings-types";
 import { toSectorPack } from "@/data/sector-packs";
 import { toModuleMap } from "@/lib/modules";
 import { fromIsoDate, toIsoDate } from "@/lib/format";
@@ -37,6 +38,10 @@ import { deleteRows, insertRow, insertRows, updateRow } from "./write";
 type AppRole = Database["public"]["Enums"]["app_role"];
 type GateKey = Database["public"]["Enums"]["gate_check_key"];
 type Tier = Database["public"]["Enums"]["project_tier"];
+
+/** The stored logo background, white when missing or unknown. */
+export const toLogoBackground = (value: unknown): LogoBackground =>
+  value === "none" || value === "brand" ? value : "white";
 
 export const appRoleLabel: Record<AppRole, UserRole> = {
   viewer: "Viewer",
@@ -241,6 +246,7 @@ export async function loadOrgSettings(orgId: string, userId: string): Promise<Or
     brandColour: orgRow.brand_colour ?? "#2a4c96",
     supportContact: orgRow.support_contact ?? "",
     logoDataUrl: orgRow.logo_path ? await signedLogoUrl(orgRow.logo_path) : "",
+    logoBackground: toLogoBackground(stored["logoBackground"]),
     // Missing on organisations created before GL-8: they were seeded as University.
     sector: toSector(stored["sector"]),
   };
@@ -514,9 +520,9 @@ export async function saveOrgSettings(
 }
 
 async function saveOrganisation(context: SaveContext, previous: AppSettings, next: AppSettings) {
-  // The sector lives in organisations.settings (saveJsonb), not in a column.
-  const { sector: _sectorBefore, ...before } = previous.organisation;
-  const { sector: _sectorAfter, ...after } = next.organisation;
+  // The sector and logo background live in organisations.settings (saveJsonb), not in columns.
+  const { sector: _sectorBefore, logoBackground: _logoBefore, ...before } = previous.organisation;
+  const { sector: _sectorAfter, logoBackground: _logoAfter, ...after } = next.organisation;
   if (same(before, after) && !context.logoFile) return;
   let logoPath: string | null | undefined;
   if (context.logoFile) logoPath = await uploadLogo(context.orgId, context.logoFile);
@@ -564,6 +570,7 @@ async function saveJsonb(
     data: { retentionMonths: settings.data.retentionMonths },
     tiers: settings.lifecycle.tiers,
     sector: settings.organisation.sector,
+    logoBackground: settings.organisation.logoBackground,
     roleHomes: Object.fromEntries(settings.roles.map((role) => [role.role, role.defaultHome])),
   });
   const before = strip(previous),
