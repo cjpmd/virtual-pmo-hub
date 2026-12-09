@@ -1,4 +1,4 @@
--- Demo: no real people's names or addresses (09/12/2026). PROPOSAL for Chris's approval; not applied.
+-- Demo: no real people's names or addresses (09/12/2026). Approved and applied 09/12/2026 as migration 20261209133602_demo_people_privacy.
 --
 -- The demo is public. The demo's resources (People, owners, assignees, forum chairs) include five
 -- that name real people: four created automatically when the team joined the demo (named after
