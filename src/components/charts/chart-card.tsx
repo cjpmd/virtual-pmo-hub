@@ -111,7 +111,13 @@ export interface ChartCardProps {
   aside?: ReactNode;
   /** Filters and time ranges sit in a single row above the plot. */
   controls?: ReactNode;
-  timeRange?: { value: string; options: TimeRangeOption[]; onChange: (value: string) => void };
+  timeRange?: {
+    value: string;
+    options: TimeRangeOption[];
+    onChange: (value: string) => void;
+    /** Accessible name of the switch (default "Time range"). */
+    label?: string;
+  };
   /** Legend and any direct-label key; kept out of the plot so the marks stay thin. */
   legend?: ReactNode;
   footer?: ReactNode;
@@ -272,19 +278,21 @@ export function ChartCard({
   );
 }
 
-function TimeRange({
+export function TimeRange({
   value,
   options,
   onChange,
+  label = "Time range",
 }: {
   value: string;
   options: TimeRangeOption[];
   onChange: (value: string) => void;
+  label?: string;
 }) {
   return (
     <div
       role="group"
-      aria-label="Time range"
+      aria-label={label}
       className="flex items-center gap-0.5 rounded-md bg-muted p-0.5"
     >
       {options.map((option) => (

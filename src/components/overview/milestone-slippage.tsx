@@ -1,20 +1,30 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { ChartCard, LegendItem } from "@/components/charts/chart-card";
+import { ChartCard, LegendItem, TimeRange } from "@/components/charts/chart-card";
 import { AxisStrip, Dumbbell, StatStrip, type DumbbellDatum } from "@/components/charts/primitives";
 import { useFormat } from "@/lib/format";
 import { todayIso } from "@/lib/today";
 import {
   dayNumber,
   getMilestoneMetrics,
-  getSlippedMilestones,
   scoreTextColour,
   slipColour,
   slipSeverity,
   slipTextColour,
   type PortfolioMilestone,
 } from "@/services/analytics";
+import {
+  comingUp,
+  daysOverdue,
+  defaultMilestoneView,
+  isMissed,
+  recent,
+  RECENT_DAYS,
+  slipped,
+  type MilestoneHorizon,
+  type MilestoneView,
+} from "@/services/milestone-views";
 import type { ProjectOverviewMilestone } from "@/services/project-overview";
 import { scheduleStats, slipRows, type SlipBand } from "@/services/project-schedule";
 
@@ -34,7 +44,7 @@ type Props =
       closed?: boolean | undefined;
       /** Opens the milestones list to add one (empty state). */
       onAddMilestone?: (() => void) | undefined;
-      /** Compact (portfolio row panel): next N open plus any slipped, no sort or footer. */
+      /** Compact (portfolio row panel): last two delivered, next N open plus any slipped. */
       size?: "default" | "compact" | undefined;
       /** How many upcoming milestones to show in compact mode (default 5). */
       compactLimit?: number | undefined;
@@ -42,8 +52,8 @@ type Props =
     };
 
 /**
- * Milestone slippage as dumbbells (portfolio spec §4). Portfolio: the largest reforecasts in a
- * range. Project: every milestone, by date or by slip, with today marked through every row.
+ * Milestones as dumbbells (portfolio spec §4). Portfolio: coming up, recent or slipped. Project:
+ * every milestone, by date or by slip, with today marked through every row.
  */
 export function MilestoneSlippage(props: Props) {
   return props.scope === "project" ? (
@@ -93,10 +103,16 @@ function ProjectSlippage({
   const rows = useMemo(() => {
     const all = slipRows(milestones, today, sort);
     if (!compact) return all;
-    // Next N open milestones by baseline date, plus any other open one that has slipped.
+    // The last two delivered, then the next N open milestones by baseline date, plus any other
+    // open one that has slipped.
+    const delivered = all
+      .filter((row) => row.delivered)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 2)
+      .reverse();
     const open = all.filter((row) => !row.delivered);
     const next = new Set(open.slice(0, compactLimit).map((row) => row.id));
-    return open.filter((row) => next.has(row.id) || row.slip > 0);
+    return [...delivered, ...open.filter((row) => next.has(row.id) || row.slip > 0)];
   }, [milestones, today, sort, compact, compactLimit]);
   const data: DumbbellDatum[] = rows.map((row) => ({
     key: row.id,
@@ -122,7 +138,7 @@ function ProjectSlippage({
       title="Milestone slippage"
       subtitle={
         compact
-          ? `Next ${compactLimit} open milestones and any that have slipped`
+          ? `Last delivered, next ${compactLimit} open and any that have slipped`
           : "Every milestone on this project, baseline against actual or forecast"
       }
       info="The hollow dot is the baselined date and the filled dot is the actual date for delivered milestones, or the current forecast for the rest. Solid connectors are delivered, dashed are not yet delivered; the colour is the slip band. The dashed vertical line is today."
@@ -212,6 +228,32 @@ function ProjectSlippage({
   );
 }
 
+const views: Array<{ value: MilestoneView; label: string }> = [
+  { value: "coming", label: "Coming up" },
+  { value: "recent", label: "Recent" },
+  { value: "slipped", label: "Slipped" },
+];
+const VIEW_SUBTITLE: Record<MilestoneView, string> = {
+  coming: "Next milestones due across the portfolio",
+  recent: `Delivered in the last ${RECENT_DAYS} days, and any past their forecast`,
+  slipped: "Largest reforecasts against baseline",
+};
+const VIEW_EMPTY: Record<MilestoneView, { title: string; detail: string }> = {
+  coming: {
+    title: "Nothing coming up",
+    detail: "No open milestone is forecast in this window.",
+  },
+  recent: {
+    title: "Nothing recent",
+    detail: `No milestone was delivered in the last ${RECENT_DAYS} days, and none is past its forecast.`,
+  },
+  slipped: {
+    title: "Nothing has slipped",
+    detail: "No incomplete milestone in this window is forecast later than its baseline.",
+  },
+};
+const horizonDays = (value: string): MilestoneHorizon => (value === "all" ? null : Number(value));
+
 function PortfolioSlippage({
   milestones: allMilestones,
   className,
@@ -220,41 +262,82 @@ function PortfolioSlippage({
   className?: string | undefined;
 }) {
   const format = useFormat();
+  const today = todayIso();
   const [horizon, setHorizon] = useState("180");
+  // Null until the person picks a view: then it opens on Slipped, or Coming up when nothing has.
+  const [chosen, setChosen] = useState<MilestoneView | null>(null);
   const milestoneMetrics = getMilestoneMetrics(allMilestones);
-  const slipped = useMemo(() => {
-    const limit = horizon === "all" ? Infinity : dayNumber(todayIso()) + Number(horizon);
-    return getSlippedMilestones(
-      allMilestones.filter((item) => dayNumber(item.forecastDate) <= limit),
-      8,
-    );
-  }, [allMilestones, horizon]);
-  const slipRows: DumbbellDatum[] = slipped.map((item) => {
+  const view = chosen ?? defaultMilestoneView(allMilestones, today, horizonDays(horizon));
+  const items = useMemo(
+    () =>
+      view === "coming"
+        ? comingUp(allMilestones, today, horizonDays(horizon))
+        : view === "recent"
+          ? recent(allMilestones, today)
+          : slipped(allMilestones, today, horizonDays(horizon)),
+    [allMilestones, today, horizon, view],
+  );
+  const status = (item: PortfolioMilestone) =>
+    item.actualDate
+      ? `Delivered ${format.date(item.actualDate)}`
+      : isMissed(item, today)
+        ? `Overdue, forecast ${format.date(item.forecastDate)}`
+        : item.slipDays > 0
+          ? `Reforecast to ${format.date(item.forecastDate)}`
+          : `Due ${format.date(item.forecastDate)}`;
+  const rows: DumbbellDatum[] = items.map((item) => {
+    const missed = isMissed(item, today);
     const severity = slipSeverity(item.slipDays);
+    const date = item.actualDate ?? item.forecastDate;
     return {
       key: item.id,
       label: item.title,
       sublabel: `${item.projectName} · ${item.ownerName}`,
       from: dayNumber(item.baselineDate),
-      to: dayNumber(item.forecastDate),
-      colour: slipColour[severity],
-      textColour: slipTextColour[severity],
+      to: dayNumber(date),
+      colour: missed ? "var(--viz-critical)" : slipColour[severity],
+      textColour: missed ? "var(--health-bad-foreground)" : slipTextColour[severity],
       fromLabel: format.date(item.baselineDate),
-      toLabel: format.date(item.forecastDate),
-      valueLabel: `+${item.slipDays}d`,
-      note: `${severity} slip · reforecast from ${format.date(item.baselineDate)}`,
+      toLabel: format.date(date),
+      valueLabel: missed
+        ? `Overdue ${daysOverdue(item, today)}d`
+        : item.slipDays > 0
+          ? `+${item.slipDays}d`
+          : "On time",
+      dashed: !item.actualDate,
+      toKind: item.actualDate ? "Delivered" : "Forecast",
+      note: status(item),
     };
   });
-  const slipTicks = slipRows.length
-    ? [Math.min(...slipRows.map((row) => row.from)), Math.max(...slipRows.map((row) => row.to))]
-    : [];
+  const todayDay = dayNumber(today);
+  const marked = view !== "slipped";
+  const days = [...rows.flatMap((row) => [row.from, row.to]), ...(marked ? [todayDay] : [])];
+  const span = rows.length ? [Math.min(...days), Math.max(...days)] : [];
   return (
     <ChartCard
       className={className}
-      title="Milestone slippage"
-      subtitle="Largest reforecasts against baseline"
-      info="The hollow dot is the baselined date and the filled dot is the current forecast. The length of the connector is the slip; its colour is the severity."
-      timeRange={{ value: horizon, options: horizons, onChange: setHorizon }}
+      title="Milestones"
+      subtitle={VIEW_SUBTITLE[view]}
+      info="The hollow dot is the baselined date and the filled dot is the actual date for delivered milestones, or the current forecast for the rest. Solid connectors are delivered, dashed are not yet delivered; the colour is the slip. Overdue milestones are past their forecast date and not yet delivered. The dashed vertical line is today."
+      timeRange={{
+        value: view,
+        options: views,
+        onChange: (value) => setChosen(value as MilestoneView),
+        label: "Milestones to show",
+      }}
+      controls={
+        view === "recent" ? undefined : (
+          <>
+            <span className="text-[11px] text-muted-foreground">Forecast within</span>
+            <TimeRange
+              value={horizon}
+              options={horizons}
+              onChange={setHorizon}
+              label="Forecast within"
+            />
+          </>
+        )
+      }
       aside={
         <Link
           to="/delivery/milestones"
@@ -266,20 +349,31 @@ function PortfolioSlippage({
       legend={
         <>
           <LegendItem colour="var(--viz-ink-muted)" label="Baseline" shape="dot" />
+          <LegendItem colour="var(--viz-good)" label="On time" shape="dot" />
           <LegendItem colour="var(--viz-warning)" label="Up to 14 days" shape="dot" />
           <LegendItem colour="var(--viz-serious)" label="15–30 days" shape="dot" />
-          <LegendItem colour="var(--viz-critical)" label="Over 30 days" shape="dot" />
+          <LegendItem colour="var(--viz-critical)" label="Over 30 days or overdue" shape="dot" />
+          <LegendItem colour="var(--viz-ink-muted)" label="Not yet delivered" shape="dashed" />
         </>
       }
       csv={{
-        name: "milestone-slippage",
-        columns: ["Milestone", "Project", "Owner", "Baseline", "Forecast", "Slip days"],
-        rows: slipped.map((item) => [
+        name: `milestones-${view}`,
+        columns: [
+          "Milestone",
+          "Project",
+          "Owner",
+          "Status",
+          "Baseline",
+          "Actual or forecast",
+          "Slip days",
+        ],
+        rows: items.map((item) => [
           item.title,
           item.projectName,
           item.ownerName,
+          status(item),
           format.date(item.baselineDate),
-          format.date(item.forecastDate),
+          format.date(item.actualDate ?? item.forecastDate),
           item.slipDays,
         ]),
       }}
@@ -305,20 +399,17 @@ function PortfolioSlippage({
           ]}
         />
       }
-      empty={
-        slipRows.length
-          ? undefined
-          : {
-              title: "Nothing has slipped",
-              detail: "No incomplete milestone in this window is forecast later than its baseline.",
-            }
-      }
+      empty={rows.length ? undefined : VIEW_EMPTY[view]}
     >
-      <Dumbbell rows={slipRows} />
-      {slipTicks.length === 2 ? (
+      <Dumbbell
+        rows={rows}
+        {...(span.length === 2 ? { min: span[0], max: span[1] } : {})}
+        marker={marked ? { value: todayDay, label: `Today, ${format.date(today)}` } : undefined}
+      />
+      {span.length === 2 ? (
         <AxisStrip
           labelWidth={190}
-          ticks={slipTicks.map((day) => format.shortDate(new Date(day * 86400000)))}
+          ticks={span.map((day) => format.shortDate(new Date((day as number) * 86400000)))}
         />
       ) : null}
     </ChartCard>
