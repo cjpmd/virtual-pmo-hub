@@ -1380,6 +1380,21 @@ page's Microsoft button always continues to organisation setup (#164). **Chris:*
 Authentication → Sign In / Providers → "Allow anonymous sign-ins" (until then "View demo" shows an error
 to signed-out visitors); Turnstile recommended before promoting the demo.
 
+### Complimentary plan (09/12/2026, outside the numbered plan) [DB]
+
+**Done (09/12/2026), applied:** migration `20261209103216_complimentary_plan`
+(`docs/sql/complimentary-plan.sql`). Plan value `complimentary`: always writable, no trial end, no seat
+cap (`seat_limit` returns 1,000,000, shown as unlimited), no billing notices, refused by
+`create-checkout-session` (version 21) and `manage-subscription` (repo only; it already refuses
+organisations without a subscription). `private.complimentary_sponsors` (SQL editor only) lists who
+qualifies: email domain `dundee.ac.uk` (and subdomains, confirmed email only) and the University's Entra
+tenant `ae323139-093a-4d2a-81a6-5d334bcd9019`. A new organisation created by a sponsored person starts
+complimentary (`organisation_subscriptions_00_complimentary`); the University of Dundee organisation
+(`12798a38-…`) was switched. To add a sponsor: `insert into private.complimentary_sponsors (kind, value,
+note) values ('email_domain', 'example.ac.uk', '…');`. Tests: `supabase/tests/complimentary_plan.sql`
+(14), `demo_guest`, `read_only_mode`, `billing_notices`, `access_rules`, `cross_tenant`,
+`organisation_purge` (local).
+
 ---
 
 ## Not for Claude Code (me)

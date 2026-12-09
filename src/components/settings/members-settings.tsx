@@ -118,7 +118,7 @@ function SeatsCard() {
         {(usage) =>
           usage ? (
             <div className="space-y-3">
-              <SeatBar usage={usage} />
+              {!usage.unlimited && <SeatBar usage={usage} />}
               <p className="text-sm">
                 {seatSummary(usage)} · {usage.paidMembers} paid member
                 {usage.paidMembers === 1 ? "" : "s"}
@@ -147,7 +147,7 @@ function SeatsCard() {
                     .
                   </p>
                 )}
-              {settings.subscription.canManage && (
+              {settings.subscription.canManage && !usage.unlimited && (
                 <Button asChild variant="outline" size="sm">
                   <Link to="/settings/$section" params={{ section: "subscription" }}>
                     {usage.onTrial ? "Subscribe" : "Change seats"}

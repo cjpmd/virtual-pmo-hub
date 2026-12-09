@@ -80,6 +80,9 @@ async function load(req: Request, body: Record<string, unknown>): Promise<Contex
     .eq("organisation_id", organisationId)
     .maybeSingle();
   if (row?.plan === "demo") return json({ error: "The demo organisation can't be subscribed." }, 400);
+  if (row?.plan === "complimentary") {
+    return json({ error: "This organisation is on a complimentary plan, so there's nothing to pay.", code: "complimentary" }, 400);
+  }
   if (!row?.stripe_subscription_id) {
     return json({ error: "Subscribe first. During the free trial you have 10 seats.", code: "no_subscription" }, 400);
   }

@@ -85,13 +85,20 @@ export interface SeatUsage {
   scheduledSeats: number | null;
   scheduledInterval: "month" | "year" | null;
   scheduledChangeAt: string | null;
+  /** Complimentary plan: no seat cap (the database's seat_limit reports 1,000,000). */
+  unlimited: boolean;
 }
+
+/** private.seat_limit's stand-in for "no cap" on the complimentary plan. */
+export const UNLIMITED_SEATS = 1_000_000;
 
 export const seatsFree = (usage: SeatUsage) => Math.max(0, usage.limit - usage.used);
 
-/** "Using 3 of 10 seats" (or "trial seats"). */
+/** "Using 3 of 10 seats" (or "trial seats"); complimentary organisations have no cap. */
 export const seatSummary = (usage: SeatUsage) =>
-  `Using ${usage.used} of ${usage.limit} ${usage.onTrial ? "trial seats" : "seats"}`;
+  usage.unlimited
+    ? `Using ${usage.used} paid seat${usage.used === 1 ? "" : "s"} (unlimited, complimentary)`
+    : `Using ${usage.used} of ${usage.limit} ${usage.onTrial ? "trial seats" : "seats"}`;
 
 /** How many paid seats a batch of invitations needs. */
 export const paidSeatsNeeded = (roles: AppRole[]) => roles.filter(usesPaidSeat).length;
@@ -110,13 +117,14 @@ export function parseSeatUsage(value: Json | null): SeatUsage | null {
     paidMembers: num("paid_members"),
     pendingPaidInvites: num("pending_paid_invites"),
     viewers: num("viewers"),
-    onTrial: row["on_trial"] === true,
+    onTrial: row["on_trial"] === true && num("limit") < UNLIMITED_SEATS,
     trialSeatAllowance: num("trial_seat_allowance"),
     seatsTotal: num("seats_total"),
     scheduledSeats: row["scheduled_seats"] == null ? null : num("scheduled_seats"),
     scheduledInterval: interval === "month" || interval === "year" ? interval : null,
     scheduledChangeAt:
       typeof row["scheduled_change_at"] === "string" ? row["scheduled_change_at"] : null,
+    unlimited: num("limit") >= UNLIMITED_SEATS,
   };
 }
 

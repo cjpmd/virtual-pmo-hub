@@ -1,4 +1,4 @@
--- Complimentary plan (migration 20261209110000_complimentary_plan): organisations created by people
+-- Complimentary plan (migration 20261209103216_complimentary_plan): organisations created by people
 -- from a sponsor (confirmed email domain, or Microsoft tenant) are complimentary: writable, no trial
 -- end, no seat cap, no billing notices. Everyone else still gets the trial. Rolled back.
 --   psql -v ON_ERROR_STOP=1 -At -d vpmo -f supabase/tests/complimentary_plan.sql

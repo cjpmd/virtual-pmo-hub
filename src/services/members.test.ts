@@ -100,6 +100,13 @@ describe("seat counting", () => {
     expect(seatSummary(usage)).toBe("Using 8 of 10 trial seats");
     expect(seatSummary({ ...usage, onTrial: false })).toBe("Using 8 of 10 seats");
   });
+
+  it("treats the complimentary plan's seat limit as no cap", () => {
+    const free = parseSeatUsage({ used: 3, limit: 1_000_000, on_trial: true });
+    expect(free?.unlimited).toBe(true);
+    expect(free?.onTrial).toBe(false);
+    expect(free && seatSummary(free)).toBe("Using 3 paid seats (unlimited, complimentary)");
+  });
 });
 
 describe("invitations", () => {

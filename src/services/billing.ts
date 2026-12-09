@@ -162,7 +162,8 @@ export function accessBanner({
   if (pendingDeletion)
     return { kind: "pending_deletion", purgeAfter: pendingDeletion.purgeAfter, isAdmin };
   if (!writable) return { kind: "read_only", isAdmin };
-  if (!isAdmin || !sub || sub.plan === "demo") return null;
+  // Demo and complimentary organisations have nothing to pay.
+  if (!isAdmin || !sub || sub.plan === "demo" || sub.plan === "complimentary") return null;
   const failedAt = sub.statusChangedAt || sub.currentPeriodEnd;
   if (sub.status === "past_due" && failedAt) {
     const end = new Date(failedAt).getTime();
