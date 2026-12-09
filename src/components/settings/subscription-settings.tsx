@@ -41,6 +41,7 @@ const days = (count: number) => `${count} day${count === 1 ? "" : "s"}`;
 
 function statusLabel(subscription: Subscription, live: boolean): string {
   if (subscription.plan === "demo") return "Demo organisation";
+  if (subscription.plan === "complimentary") return "Free of charge, no seat limit";
   if (live) {
     if (subscription.cancelAtPeriodEnd) return "Cancelling";
     switch (subscription.status) {
@@ -68,6 +69,7 @@ function planLabel(subscription: Subscription): string {
   if (subscription.billingInterval === "month") return "Monthly";
   if (subscription.plan === "trial") return "Free trial";
   if (subscription.plan === "demo") return "Demo";
+  if (subscription.plan === "complimentary") return "Complimentary";
   return subscription.plan || "None";
 }
 
@@ -124,6 +126,7 @@ export function SubscriptionSettings() {
 
   const live = hasLiveSubscription(subscription.status);
   const isDemo = subscription.plan === "demo";
+  const isComplimentary = subscription.plan === "complimentary";
   const usage = Math.round(
     (subscription.paidSeatsUsed / Math.max(1, subscription.seatsTotal)) * 100,
   );
@@ -233,6 +236,13 @@ export function SubscriptionSettings() {
         <SettingsCard requires="self" title="Demo organisation">
           <p className="text-sm text-muted-foreground">
             This is the demo organisation, so it can't be subscribed.
+          </p>
+        </SettingsCard>
+      ) : isComplimentary ? (
+        <SettingsCard requires="self" title="Complimentary plan">
+          <p className="text-sm text-muted-foreground">
+            This organisation uses ORMO PMO free of charge, with no seat limit, so there's nothing
+            to subscribe to.
           </p>
         </SettingsCard>
       ) : live ? (

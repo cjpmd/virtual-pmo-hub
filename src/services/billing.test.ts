@@ -133,6 +133,10 @@ describe("accessBanner (GL-5)", () => {
     expect(admin(sub({ plan: "demo" }))).toBeNull();
   });
 
+  it("shows nothing for a complimentary organisation", () => {
+    expect(admin(sub({ plan: "complimentary", trialEndsAt: "" }))).toBeNull();
+  });
+
   it("GL-11: a pending deletion shows to everyone, above read-only, with the date", () => {
     const pendingDeletion = { purgeAfter: "2026-12-10T08:00:00Z" };
     expect(

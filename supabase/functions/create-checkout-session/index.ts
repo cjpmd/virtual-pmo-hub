@@ -89,6 +89,9 @@ Deno.serve(async (req) => {
     ]);
     if (!org) return json({ error: "Organisation not found." }, 404);
     if (org.is_demo || sub?.plan === "demo") return json({ error: "The demo organisation can't be subscribed." }, 400);
+    if (sub?.plan === "complimentary") {
+      return json({ error: "This organisation is on a complimentary plan, so there's nothing to pay.", code: "complimentary" }, 400);
+    }
     if (sub?.stripe_subscription_id && LIVE_STATUSES.includes(sub.status ?? "")) {
       return json({ error: "This organisation already has a subscription. Use Manage billing instead.", code: "already_subscribed" }, 409);
     }
