@@ -1,6 +1,8 @@
 // Work package 2.1 emails: invitation and join request. Plain inline-styled HTML (email clients
 // ignore stylesheets) plus a text version. Every value from the database is escaped. GL-6
-// billing notices (billing-notices.ts) reuse layout.
+// billing notices (billing-notices.ts) reuse layout. The button's label sits in a white span as
+// well as the link's own colour: some clients (Outlook, link scanners' previews) repaint links in
+// their link or visited colour, which left purple text on the blue button.
 import { escapeHtml } from "./email.ts";
 
 type Rendered = { subject: string; html: string; text: string };
@@ -36,8 +38,8 @@ export function layout(preheader: string, heading: string, paragraphs: string[],
 <tr><td style="padding:16px 32px 8px;">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:30px;color:#102a43;">${escapeHtml(heading)}</h1>
 ${body}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr>
-<td style="border-radius:6px;background:#1f4e8c;"><a href="${escapeHtml(button.url)}" style="display:inline-block;padding:12px 22px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(button.label)}</a></td>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr>
+<td bgcolor="#1f4e8c" style="border-radius:6px;background:#1f4e8c;"><a href="${escapeHtml(button.url)}" target="_blank" style="display:inline-block;padding:12px 22px;border:1px solid #1f4e8c;border-radius:6px;font-size:16px;font-weight:600;line-height:20px;color:#ffffff !important;text-decoration:none;"><span style="color:#ffffff;">${escapeHtml(button.label)}</span></a></td>
 </tr></table>
 <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:#52606d;">If the button doesn't work, copy this link into your browser:<br><a href="${escapeHtml(button.url)}" style="color:#1f4e8c;word-break:break-all;">${escapeHtml(button.url)}</a></p>
 </td></tr>
