@@ -1380,6 +1380,14 @@ page's Microsoft button always continues to organisation setup (#164). **Chris:*
 Authentication → Sign In / Providers → "Allow anonymous sign-ins" (until then "View demo" shows an error
 to signed-out visitors); Turnstile recommended before promoting the demo.
 
+**Demo privacy follow-up (09/12/2026), applied:** migration `20261209133602_demo_people_privacy`
+(`docs/sql/demo-people-names.sql`). `list_organisation_members` (definer, behind Settings › Members)
+returned every member's name and email to guests; it now returns only the guest's own row, and
+`project_tier_history` leaves out who changed a tier for guests. The demo's five real-person resources
+are fictional (Alex Morgan, Jordan Ellis, Sam Taylor, Robin Hayes, Callum Ross). Settings shows guests
+only the configuration sections (`DEMO_GUEST_SECTIONS`, #167). Checked on production: a guest lists 1
+member, the demo admin 7. Tests: `demo_guest.sql` (25).
+
 ### Complimentary plan (09/12/2026, outside the numbered plan) [DB]
 
 **Done (09/12/2026), applied:** migration `20261209103216_complimentary_plan`
