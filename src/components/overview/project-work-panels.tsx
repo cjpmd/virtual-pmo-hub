@@ -246,7 +246,10 @@ export function HighlightReport({
   nextDue: string | null;
   onOpen: () => void;
   onStart: () => void;
-  /** Compact (portfolio row panel): date, author, tags, summary cut at three lines, decisions. */
+  /**
+   * Compact (portfolio row panel): date, author, tags, then summary, done this period and planned
+   * next period (each cut at three lines, the last two only when filled in), and decisions.
+   */
   size?: "default" | "compact" | undefined;
 }) {
   const format = useFormat();
@@ -298,6 +301,18 @@ export function HighlightReport({
         <div className="mt-2 flex flex-wrap gap-1.5">{tags}</div>
         <h4 className="mb-1 mt-3 text-[13px] font-semibold">Summary</h4>
         <Text value={report.comments} clamp />
+        {report.accomplished?.trim() && (
+          <>
+            <h4 className="mb-1 mt-3 text-[13px] font-semibold">Done this period</h4>
+            <Text value={report.accomplished} clamp />
+          </>
+        )}
+        {report.planned?.trim() && (
+          <>
+            <h4 className="mb-1 mt-3 text-[13px] font-semibold">Planned next period</h4>
+            <Text value={report.planned} clamp />
+          </>
+        )}
         {report.decisions.length ? (
           <>
             <h4 className="mb-1 mt-3 text-[13px] font-semibold">Decisions needed</h4>
