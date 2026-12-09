@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useOrganisation } from "@/components/auth/organisation-provider";
 import { Link } from "@tanstack/react-router";
 import { useSideMenu } from "@/hooks/use-side-menu";
+import { isDemoGuest } from "@/components/demo-banner";
 import {
   Banknote,
   BellRing,
@@ -152,6 +153,29 @@ export const settingsSections: SettingsSectionDefinition[] = [
 ];
 export const isSettingsSection = (id: string) =>
   settingsSections.some((section) => section.id === id);
+
+/**
+ * The demo is public, so a demo guest (a viewer of the demo organisation) sees only the
+ * configuration sections: none that list people, their names or email addresses (members,
+ * workspace members, governance roles, roles, audit and sign-in history), and none about an
+ * account or billing.
+ */
+export const DEMO_GUEST_SECTIONS: ReadonlySet<string> = new Set([
+  "organisation",
+  "regional",
+  "working-time",
+  "terminology",
+  "lifecycle",
+  "risk",
+  "benefits",
+  "lists",
+  "finance",
+  "templates",
+]);
+export const settingsSectionsFor = (demoGuest: boolean) =>
+  demoGuest
+    ? settingsSections.filter((section) => DEMO_GUEST_SECTIONS.has(section.id))
+    : settingsSections;
 export const financeIcon = Banknote;
 
 /**
@@ -161,6 +185,7 @@ export const financeIcon = Banknote;
  */
 export function SettingsShell({ active, children }: { active: string; children: ReactNode }) {
   const { menuRef, contentRef } = useSideMenu(active);
+  const sections = settingsSectionsFor(isDemoGuest(useOrganisation().organisation));
   return (
     <div className="grid gap-6 lg:grid-cols-[264px_1fr]">
       <nav
@@ -169,7 +194,7 @@ export function SettingsShell({ active, children }: { active: string; children: 
         className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-9rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain"
       >
         <div className="overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm">
-          {settingsSections.map((section) => {
+          {sections.map((section) => {
             const Icon = section.icon;
             const current = section.id === active;
             return (

@@ -7,11 +7,14 @@ import { Field, SelectField, SettingsCard, TextField } from "@/components/settin
 import { setPendingLogo } from "@/components/auth/settings-sync";
 import { OrganisationDeletionSettings } from "@/components/settings/organisation-deletion-settings";
 import { patch } from "./settings-helpers";
+import { useOrganisation } from "@/components/auth/organisation-provider";
+import { isDemoGuest } from "@/components/demo-banner";
 
 export function OrganisationSettings() {
   const settings = useSettings();
   const organisation = settings.organisation;
   const display = orgDisplayNames(settings);
+  const demoGuest = isDemoGuest(useOrganisation().organisation);
   return (
     <>
       <SettingsCard
@@ -32,13 +35,16 @@ export function OrganisationSettings() {
             placeholder={display.name}
             hint="Used on the sidebar mark and in compact headers. Leave blank to use the organisation name."
           />
-          <TextField
-            label="Support contact"
-            value={organisation.supportContact}
-            onChange={(value) => patch("organisation", { supportContact: value })}
-            hint="Optional."
-            wide
-          />
+          {/* The demo is public: its guests don't see the contact address. */}
+          {!demoGuest && (
+            <TextField
+              label="Support contact"
+              value={organisation.supportContact}
+              onChange={(value) => patch("organisation", { supportContact: value })}
+              hint="Optional."
+              wide
+            />
+          )}
           <SelectField
             label="Sector"
             value={organisation.sector}
