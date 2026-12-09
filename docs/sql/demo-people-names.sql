@@ -19,3 +19,54 @@ update public.resources r
   ) as v(id, name, email)
  where r.id = v.id
    and r.organisation_id = (select o.id from public.organisations o where o.is_demo order by o.created_at limit 1);
+
+-- ---------------------------------------------------------------------------------------------
+-- Part 2 (added 09/12/2026, from Chris's screenshot): guests see the full member list.
+-- Settings › Members reads public.list_organisation_members, a SECURITY DEFINER function that
+-- returns every member's name and email to any member, so the guest rule on the
+-- organisation_members policy (20261209092555) doesn't reach it. project_tier_history (also
+-- definer) returns the name of whoever changed a project's tier. For a guest session:
+-- list_organisation_members returns only their own row; project_tier_history leaves out who.
+-- Both replaced with that one change each (definitions copied from production).
+
+create or replace function public.list_organisation_members(p_organisation_id uuid)
+returns table(profile_id uuid, display_name text, email text, role public.app_role, tier text,
+              providers text[], joined_at timestamptz, last_sign_in_at timestamptz)
+language sql stable security definer set search_path = '' as $function$
+  select m.profile_id,
+         p.display_name,
+         coalesce(u.email, p.email),
+         m.role,
+         case when m.role = 'admin' then 'admin'
+              when private.is_paid_member(m.organisation_id, m.profile_id) then 'member'
+              else 'viewer' end,
+         array(select jsonb_array_elements_text(coalesce(u.raw_app_meta_data -> 'providers', '[]'::jsonb))),
+         m.created_at,
+         case when private.has_org_role(p_organisation_id, 'admin') then u.last_sign_in_at end
+  from public.organisation_members m
+  join public.profiles p on p.id = m.profile_id
+  left join auth.users u on u.id = m.profile_id
+  where m.organisation_id = p_organisation_id
+    and p_organisation_id = any (private.my_org_ids())
+    and (not private.is_guest_session() or m.profile_id = (select auth.uid()))  -- demo guests: only themselves
+  order by lower(p.display_name);
+$function$;
+
+create or replace function public.project_tier_history(p_project uuid)
+returns table(changed_at timestamptz, from_tier public.project_tier, to_tier public.project_tier,
+              reason text, changed_by text)
+language sql stable security definer set search_path = '' as $function$
+  select a.created_at,
+         (a.detail -> 'tier' ->> 'from')::public.project_tier,
+         (a.detail -> 'tier' ->> 'to')::public.project_tier,
+         nullif(a.detail ->> 'reason', ''),
+         case when private.is_guest_session() then null else pr.display_name end  -- demo guests: no names
+  from public.projects p
+  join public.audit_log a
+    on a.entity_table = 'projects' and a.entity_id = p.id and a.action = 'update'
+   and a.detail ? 'tier'
+  left join public.profiles pr on pr.id = a.actor_id
+  where p.id = p_project
+    and private.is_workspace_member(p.workspace_id)
+  order by a.created_at desc;
+$function$;

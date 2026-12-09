@@ -68,7 +68,12 @@ begin
   assert n = 1, format('guest sees %s profiles', n);
   select count(*) into n from public.organisation_members;
   assert n = 1, format('guest sees %s memberships', n);
-  checks := checks + 2;
+  -- Including through the definer functions Settings › Members and the tier history use.
+  select count(*) into n from public.list_organisation_members(demo);
+  assert n = 1, format('guest lists %s members', n);
+  assert not exists (select 1 from public.project_tier_history(v_project) h where h.changed_by is not null),
+    'guest sees who changed a tier';
+  checks := checks + 4;
 
   -- Can't create, join, accept terms or write.
   assert pg_temp.guest_refused($q$select public.create_organisation(p_name => 'Guest org', p_sector => 'general')$q$),
@@ -105,7 +110,9 @@ begin
   assert n > 1, 'member sees colleagues';
   select count(*) into n from public.organisation_members where organisation_id = demo;
   assert n > 1, 'member sees the member list';
-  checks := checks + 2;
+  select count(*) into n from public.list_organisation_members(demo);
+  assert n > 1, 'member lists the members';
+  checks := checks + 3;
 
   -- Prune: old guests go, recent guests and real accounts stay.
   execute 'reset role';
