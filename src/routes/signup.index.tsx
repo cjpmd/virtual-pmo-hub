@@ -3,6 +3,7 @@ import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { LoaderCircle, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Splash } from "@/components/auth/auth-gate";
+import { EndGuestSession } from "@/components/auth/end-guest-session";
 import { AuthSplit } from "@/components/marketing/auth-split";
 import { siteFontLinks } from "@/components/marketing/site-fonts";
 import { CheckEmail, Field, FormError, PasswordStrength } from "@/components/auth/auth-fields";
@@ -12,7 +13,7 @@ import { useSession } from "@/components/auth/session-provider";
 import { Button } from "@/components/ui/button";
 import { checkPassword } from "@/lib/password";
 import { nextLocation, safeNext } from "@/lib/safe-next";
-import { signUpWithPassword } from "@/services/auth";
+import { isGuestUser, signUpWithPassword } from "@/services/auth";
 
 const title = "Create your account — ORMO PMO";
 const description =
@@ -55,6 +56,8 @@ function SignupPage() {
   });
 
   if (session.status === "loading") return <Splash label="Checking your session…" />;
+  // A demo guest leaves the guest session, so the new account is a fresh one.
+  if (session.status === "signed_in" && isGuestUser(session.user)) return <EndGuestSession />;
   if (session.status === "signed_in")
     return <Navigate {...nextLocation(next ?? "/signup/setup")} replace />;
 

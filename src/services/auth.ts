@@ -323,6 +323,31 @@ export async function createOrganisation(input: NewOrganisation): Promise<string
   return data;
 }
 
+/**
+ * Open demo: signs a signed-out visitor in as an anonymous guest (Supabase anonymous sign-ins), who
+ * then joins the demo as a viewer. The database keeps guests to that (hint guest_account).
+ */
+export async function signInAsGuest(captchaToken?: string): Promise<void> {
+  const { error } = await supabase.auth.signInAnonymously(
+    captchaToken ? { options: { captchaToken } } : undefined,
+  );
+  if (error) throw fromAuth(error);
+}
+
+/** True for an anonymous demo guest. */
+export const isGuestUser = (user: { is_anonymous?: boolean | undefined } | null | undefined) =>
+  Boolean(user?.is_anonymous);
+
+/**
+ * Ends a guest session on this device before a real sign-in or sign-up, so the real account is
+ * always a fresh one (guests aren't linked to accounts). The guest is removed later by the nightly
+ * prune.
+ */
+export async function endGuestSession(): Promise<void> {
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) throw fromAuth(error);
+}
+
 /** Joins and selects the demo through the approved RPC; existing roles are preserved. */
 export async function joinDemoAsViewer(): Promise<string> {
   return unwrap(await supabase.rpc("join_demo_as_viewer"), "Opening the demo");

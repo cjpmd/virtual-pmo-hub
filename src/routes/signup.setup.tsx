@@ -9,7 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
-import { createOrganisation, listMemberships, setLastOrganisation } from "@/services/auth";
+import {
+  createOrganisation,
+  isGuestUser,
+  listMemberships,
+  setLastOrganisation,
+} from "@/services/auth";
 import { qk } from "@/services/query-keys";
 import { seedSampleData } from "@/services/sample-data";
 import { acceptTerms } from "@/services/terms";
@@ -68,6 +73,8 @@ function SetupPage() {
   if (session.status === "loading") return <Splash label="Checking your session…" />;
   if (session.status === "signed_out")
     return <Navigate to="/login" search={{ next: "/signup/setup" }} replace />;
+  // Demo guests create an account first (the database refuses them an organisation).
+  if (isGuestUser(session.user)) return <Navigate to="/signup" replace />;
   return <Setup userId={session.session.user.id} email={session.session.user.email ?? ""} />;
 }
 

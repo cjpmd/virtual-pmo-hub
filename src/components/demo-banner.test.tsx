@@ -4,7 +4,13 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-const state = vi.hoisted(() => ({ isDemo: true, role: "viewer" }));
+const state = vi.hoisted(() => ({ isDemo: true, role: "viewer", anonymous: false }));
+vi.mock("@/components/auth/session-provider", () => ({
+  useSession: () => ({ user: { is_anonymous: state.anonymous } }),
+}));
+vi.mock("@/services/auth", () => ({
+  isGuestUser: (user: { is_anonymous?: boolean } | null) => Boolean(user?.is_anonymous),
+}));
 vi.mock("@/components/auth/organisation-provider", () => ({
   useOrganisation: () => ({ organisation: { isDemo: state.isDemo, role: state.role } }),
 }));
@@ -13,9 +19,10 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 import { DemoBanner, isDemoGuest } from "./demo-banner";
 
-const show = (isDemo: boolean, role: string) => {
+const show = (isDemo: boolean, role: string, anonymous = false) => {
   state.isDemo = isDemo;
   state.role = role;
+  state.anonymous = anonymous;
   return render(<DemoBanner />);
 };
 
@@ -27,6 +34,13 @@ describe("DemoBanner", () => {
     expect(screen.getByText("You're viewing the demo")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Start your free trial" }).getAttribute("href")).toBe(
       "/signup/setup",
+    );
+  });
+
+  it("sends an anonymous guest to create an account first", () => {
+    show(true, "viewer", true);
+    expect(screen.getByRole("link", { name: "Start your free trial" }).getAttribute("href")).toBe(
+      "/signup",
     );
   });
 

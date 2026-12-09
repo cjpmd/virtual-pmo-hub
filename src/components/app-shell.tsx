@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useSession } from "@/components/auth/session-provider";
 import { DemoBanner } from "@/components/demo-banner";
 import { OrgAccessBanner } from "@/components/org-access-banner";
 import { SectionTabs } from "@/components/section-nav";
@@ -52,7 +53,7 @@ import {
   useSettings,
 } from "@/services/settings";
 import { useOrganisation } from "@/components/auth/organisation-provider";
-import { signOut } from "@/services/auth";
+import { isGuestUser, signOut } from "@/services/auth";
 import { errorMessage } from "@/services/service-error";
 import { toast } from "sonner";
 import { allPages, findSection, sections, settingsSection } from "@/lib/navigation";
@@ -124,6 +125,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const activeSection = findSection(path);
   const { profile, organisation, organisations, switchOrganisation, switching } = useOrganisation();
+  // Anonymous demo guest: no account settings, and "Create account" instead of a new organisation.
+  const guest = isGuestUser(useSession().user);
   // Pending requests to join, for admins (empty for everyone else).
   const joinRequests = useJoinRequests().data?.length ?? 0;
   // Header: the effective role in the workspace being viewed (the selected portfolio's), which is
@@ -762,22 +765,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                     <DropdownMenuSeparator />
                     {selfSignup && (
-                      <DropdownMenuItem onSelect={() => navigate({ to: "/signup/setup" })}>
+                      <DropdownMenuItem
+                        onSelect={() => navigate({ to: guest ? "/signup" : "/signup/setup" })}
+                      >
                         <Plus />
-                        Create organisation
+                        {guest ? "Create account" : "Create organisation"}
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        navigate({ to: "/settings/$section", params: { section: "account" } })
-                      }
-                    >
-                      <UserRound />
-                      Account settings
-                    </DropdownMenuItem>
+                    {!guest && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          navigate({ to: "/settings/$section", params: { section: "account" } })
+                        }
+                      >
+                        <UserRound />
+                        Account settings
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem onSelect={logOut}>
                       <LogOut />
-                      Log out
+                      {guest ? "Leave the demo" : "Log out"}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
