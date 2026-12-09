@@ -1,7 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { LoaderCircle, UserPlus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Splash } from "@/components/auth/auth-gate";
 import { EndGuestSession } from "@/components/auth/end-guest-session";
 import { AuthSplit } from "@/components/marketing/auth-split";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { checkPassword } from "@/lib/password";
 import { nextLocation, safeNext } from "@/lib/safe-next";
 import { isGuestUser, signUpWithPassword } from "@/services/auth";
+import { getInvitePreview, inviteTokenFromNext } from "@/services/members";
 
 const title = "Create your account — ORMO PMO";
 const description =
@@ -48,6 +49,23 @@ function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [touched, setTouched] = useState(false);
+  // Opened from an invitation: fill in the invited address, and warn if it's changed, because
+  // an invitation can only be accepted by an account with exactly that address.
+  const inviteToken = inviteTokenFromNext(next);
+  const invite = useQuery({
+    queryKey: ["invite", inviteToken, null],
+    queryFn: () => getInvitePreview(inviteToken as string),
+    enabled: !!inviteToken,
+    staleTime: 60_000,
+  });
+  const invitedEmail = invite.data?.status === "valid" ? invite.data.email : null;
+  useEffect(() => {
+    if (invitedEmail) setEmail((current) => current || invitedEmail);
+  }, [invitedEmail]);
+  const otherAddress =
+    !!invitedEmail &&
+    email.trim() !== "" &&
+    email.trim().toLowerCase() !== invitedEmail.toLowerCase();
   const create = useMutation({
     meta: { silent: true },
     mutationFn: () =>
@@ -108,6 +126,17 @@ function SignupPage() {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="name@yourcompany.com"
         />
+        {invitedEmail && !otherAddress && (
+          <p className="text-xs text-muted-foreground">
+            Your invitation is for this address. Keep it so you can accept the invitation.
+          </p>
+        )}
+        {otherAddress && (
+          <p role="alert" className="text-xs text-health-warn-foreground">
+            Your invitation was sent to {invitedEmail}. An account with a different address can't
+            accept it, even if both reach the same mailbox.
+          </p>
+        )}
         <div className="space-y-1.5">
           <Field
             label="Password"

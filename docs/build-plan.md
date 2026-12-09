@@ -424,7 +424,7 @@ SQL to docs/sql/2-1-invites.sql and stop. Plan the edge function separately befo
 **Notes from 2.1:** migrations `20261029171524_2_1_invites_seats`, `20261029192122_2_1_audit_actions`
 and `20261029192147_2_1_resend_bounces`. Edge functions `send-invite`, `notify-join-request`,
 `manage-subscription` and `resend-webhook`; `stripe-webhook` and `create-checkout-session` updated.
-Five database roles, shown as Admin / Member (manager and PMO under "More roles") / Viewer;
+Five database roles, shown as Admin / Member (manager and PMO under "More roles") / Viewer (renamed 09/12/2026 to Admin / PMO / Manager / Contributor / Viewer, as on Settings › Roles);
 viewers are free and read-only in RLS. Seats: paid members plus pending paid invitations, a
 10-seat trial allowance, seat checks locked per organisation. Email goes through the Resend HTTP
 API (D2 updated), and bounces void the link. Seat increases are charged at once (3D Secure

@@ -81,7 +81,7 @@ function TierBadge({ tier }: { tier: MemberTier }) {
     <span
       className={cn("rounded-full border px-2 py-0.5 text-[11px] font-medium", TIER_STYLES[tier])}
     >
-      {tier === "admin" ? "Admin" : tier === "member" ? "Member · paid seat" : "Viewer · free"}
+      {tier === "viewer" ? "Free" : "Paid seat"}
     </span>
   );
 }
@@ -112,7 +112,7 @@ function SeatsCard() {
     <SettingsCard
       requires="self"
       title="Seats"
-      description="Admins and members use a paid seat. Viewers are free and read-only."
+      description="Every role except Viewer uses a paid seat. Viewers are free and read-only."
     >
       <QueryState query={seats} loading={<p className="text-sm text-muted-foreground">Loading…</p>}>
         {(usage) =>
@@ -503,7 +503,7 @@ function InviteList({ invites, workspaces }: { invites: Invite[]; workspaces: Wo
   );
 }
 
-/** Role picker: admin, member and viewer, with the manager and PMO variants under "More roles". */
+/** Role picker: the five organisation roles, most rights first (as on Settings › Roles). */
 function RolePicker({
   value,
   onChange,
@@ -513,13 +513,11 @@ function RolePicker({
   onChange: (role: AppRole) => void;
   idPrefix: string;
 }) {
-  const [advanced, setAdvanced] = useState(value === "manager" || value === "pmo");
-  const choices = ROLE_CHOICES.filter((choice) => advanced || !choice.advanced);
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">Role</legend>
       <div className="grid gap-2 sm:grid-cols-2">
-        {choices.map((choice) => (
+        {ROLE_CHOICES.map((choice) => (
           <label
             key={choice.role}
             htmlFor={`${idPrefix}-${choice.role}`}
@@ -545,15 +543,6 @@ function RolePicker({
           </label>
         ))}
       </div>
-      {!advanced && (
-        <button
-          type="button"
-          className="text-xs text-primary hover:underline"
-          onClick={() => setAdvanced(true)}
-        >
-          More roles (manager, PMO)
-        </button>
-      )}
     </fieldset>
   );
 }

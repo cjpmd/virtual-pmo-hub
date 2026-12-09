@@ -166,7 +166,7 @@ export function SubscriptionSettings() {
       <SettingsCard
         requires="self"
         title="Subscription"
-        description="Plan, seat usage and renewal. Admins and members use a paid seat; viewers are free."
+        description="Plan, seat usage and renewal. Every role except Viewer uses a paid seat; viewers are free."
         actions={
           subscription.hasBillingAccount ? (
             <Button variant="outline" disabled={opening} onClick={() => void openPortal()}>
@@ -186,7 +186,7 @@ export function SubscriptionSettings() {
             {overSeats && (
               <p className="rounded-md border border-health-warn/40 bg-health-warn/10 px-3 py-2 text-sm">
                 There are {subscription.paidSeatsUsed} paid members but {subscription.seatsTotal}{" "}
-                paid seats: add seats in Manage billing or change members to viewers.
+                paid seats: add seats in Manage billing or change people to viewers.
               </p>
             )}
           </div>

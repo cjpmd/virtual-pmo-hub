@@ -31,7 +31,7 @@ const included = [
 const faqs: { q: string; a: string }[] = [
   {
     q: "Who needs a paid seat?",
-    a: "Admins and members (including the project manager and PMO roles) use a paid seat. Viewers are free: they can read everything they have access to but can't change anything.",
+    a: "Every role except Viewer uses a paid seat: Admin, PMO, Manager and Contributor. Viewers are free: they can read everything they have access to but can't change anything.",
   },
   {
     q: "How does the free trial work?",
@@ -162,8 +162,8 @@ function PricingPage() {
 
         <section className="grid gap-5 md:grid-cols-3">
           <InfoCard title="Who pays">
-            Admins and members use a paid seat. Viewers are free and read-only. Admins buy seats and
-            invite people by email.
+            Every role except Viewer uses a paid seat. Viewers are free and read-only. Admins buy
+            seats and invite people by email.
           </InfoCard>
           <InfoCard title="Free trial">
             {trialDays} days, up to {trialSeats} paid seats and unlimited viewers. No card needed to

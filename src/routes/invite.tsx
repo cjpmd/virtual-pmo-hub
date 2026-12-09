@@ -121,7 +121,7 @@ function InvitePage() {
         <span className="font-semibold">{invite.role ? roleLabel(invite.role) : "a member"}</span>.
       </p>
       <p className="mt-1 text-xs text-muted-foreground">
-        Sent to {invite.emailHint}
+        Sent to {invite.email ?? invite.emailHint}
         {invite.expiresAt && ` · valid until ${longDate(invite.expiresAt)}`}
         {invite.role && !usesPaidSeat(invite.role) && " · viewers have read-only access"}
       </p>
@@ -133,7 +133,13 @@ function InvitePage() {
       <AuthSplit title={`Join ${invite.organisationName ?? "your organisation"}`}>
         {summary}
         <p className="mt-4 text-sm text-muted-foreground">
-          Sign in or create an account with the address the invitation was sent to.
+          Sign in or create an account with{" "}
+          {invite.email ? (
+            <span className="font-medium text-foreground">{invite.email}</span>
+          ) : (
+            "the address the invitation was sent to"
+          )}
+          . Some organisations give you more than one address: use this one exactly.
         </p>
         <div className="mt-4 grid gap-2">
           <Button asChild size="lg">
@@ -158,7 +164,7 @@ function InvitePage() {
       email={session.session.user.email ?? ""}
       emailMatches={invite.emailMatches !== false}
       emailConfirmed={invite.emailConfirmed !== false}
-      emailHint={invite.emailHint ?? ""}
+      emailHint={invite.email ?? invite.emailHint ?? ""}
       organisationName={invite.organisationName ?? "the organisation"}
     >
       {summary}

@@ -9,9 +9,9 @@ type Rendered = { subject: string; html: string; text: string };
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Admin",
-  pmo: "Member (PMO)",
-  manager: "Member (manager)",
-  contributor: "Member",
+  pmo: "PMO",
+  manager: "Manager",
+  contributor: "Contributor",
   viewer: "Viewer (free, read-only)",
 };
 export const roleLabel = (role: string) => ROLE_LABELS[role] ?? role;
