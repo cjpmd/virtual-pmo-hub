@@ -1452,7 +1452,8 @@ After GL-30 (stacked branch).
 Work package GL-31. A project manager wants to share a project with someone in another workspace of
 the same organisation (e.g. a departmental workspace and the corporate PMO), so they can follow it
 or work on it. Build: share with a person or a whole workspace, View or Contribute; Contribute only
-for paid roles and never the project record, deletes or re-sharing; who may share (home workspace
+for paid roles, as a home contributor may (never the project record, deleting the project or its
+main records, or re-sharing); who may share (home workspace
 managers+, the project's manager); revoke and leave; a "Shared with you" chip on the project; and
 "Shared with me" on the Projects page, kept out of the board and its totals.
 ```

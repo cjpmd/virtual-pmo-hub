@@ -10,7 +10,8 @@
 --      people who join it later). Cross-organisation sharing stays with entity_shares (paused, GL-10).
 --   D2 Access View or Contribute. Contribute = the project's tasks, milestones, RAID, status reports,
 --      financials, decisions, team and bookings (every table whose write policy uses
---      my_editable_project_ids); never the project record, deletes, or re-sharing.
+--      my_editable_project_ids), as a contributor in the home workspace may; never the project
+--      record, deleting the project or its main records (managers only), or re-sharing.
 --   D3 Contribute needs a paid role (contributor and above) in the organisation, and for a workspace
 --      share contributor and above in that workspace; viewers get view only. No seat change.
 --   D4 Who shares: managers, PMO and admins of the home workspace, and the project's own manager.
@@ -46,7 +47,9 @@
 --     and private.can_edit_project() (RPCs, project_permissions) also return projects shared with the
 --     caller for contribution, when the caller holds a paid role (contributor and above) in the
 --     organisation, the project isn't archived and its home workspace isn't archived. Contributing
---     never includes editing the project record itself, deleting, or re-sharing.
+--     is what a contributor in the home workspace may do: never editing the project record itself,
+--     deleting the project or its main records (tasks, RAID, milestones, reports need a manager), or
+--     re-sharing. Small child rows a contributor may remove (checklist items, links, assignees) stay so.
 --   * Sharing, changing and revoking go only through definer RPCs: the home workspace's managers,
 --     PMO and admins, and the project's own manager (if they can edit it). The grantee can remove a
 --     share made to them personally.
