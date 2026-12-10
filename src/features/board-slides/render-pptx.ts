@@ -1,0 +1,659 @@
+// Draws a SlideDeck (model.ts) as a PowerPoint file with pptxgenjs, in native text and shapes
+// so people can edit the slides afterwards. Load it on demand (it pulls in pptxgenjs).
+//
+// Coordinates are written in pixels of a 1920 × 1080 canvas (the slide designs) and converted
+// to inches for the 13.333 × 7.5 in widescreen layout; font sizes in pixels become points at
+// half their value (24 px → 12 pt). Headlines use Georgia and body text Arial, which every
+// PowerPoint installation has.
+import PptxGenJS from "pptxgenjs";
+import {
+  type AgendaSlide,
+  type BoardSlide,
+  type CoverSlide,
+  type Fact,
+  type Header,
+  type PortfolioSlide,
+  type ProgrammeSlide,
+  type ProjectSlide,
+  type Rag,
+  type RoadmapRow,
+  type SlideDeck,
+  type SlipBand,
+  dayMonth,
+  fraction,
+  roadmapWindow,
+  timelinePoints,
+} from "./model";
+
+const SCALE = 13.333 / 1920;
+const px = (n: number) => Math.round(n * SCALE * 1000) / 1000;
+const pt = (n: number) => Math.round(n * 5) / 10;
+
+const NAVY = "0B1F33";
+const BLUE = "2251FF";
+const GREY = "51606F";
+const LIGHT = "EEF1F5";
+const BORDER = "DDE2E8";
+const PAPER = "FBFBF9";
+const BAR = "B3C5FF";
+const SERIF = "Georgia";
+const SANS = "Arial";
+const RAG: Record<Rag, string> = {
+  green: "1E8E3E",
+  amber: "E8A317",
+  red: "C62828",
+  none: "9AA7B6",
+};
+const SLIP: Record<SlipBand, string> = {
+  on_time: "1E8E3E",
+  minor: "E8A317",
+  material: "E07B39",
+  severe: "C62828",
+};
+
+const L = 128;
+const R = 1792;
+const W = R - L;
+
+type Slide = PptxGenJS.Slide;
+type TextOpts = PptxGenJS.TextPropsOptions;
+
+interface Ctx {
+  pptx: PptxGenJS;
+  deck: SlideDeck;
+  today: string;
+}
+
+function text(
+  slide: Slide,
+  value: string | PptxGenJS.TextProps[],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  o: TextOpts = {},
+) {
+  slide.addText(value, {
+    x: px(x),
+    y: px(y),
+    w: px(w),
+    h: px(h),
+    fontFace: SANS,
+    fontSize: 12,
+    color: NAVY,
+    margin: 0,
+    valign: "top",
+    fit: "none",
+    ...o,
+  });
+}
+
+function rect(
+  slide: Slide,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fill: string,
+  line?: string,
+) {
+  slide.addShape("rect", {
+    x: px(x),
+    y: px(y),
+    w: px(w),
+    h: px(h),
+    fill: { color: fill },
+    line: line ? { color: line, width: 0.75 } : { type: "none" },
+  });
+}
+
+function hline(
+  slide: Slide,
+  x: number,
+  y: number,
+  w: number,
+  color: string,
+  weight = 1,
+  dash = false,
+) {
+  slide.addShape("line", {
+    x: px(x),
+    y: px(y),
+    w: px(w),
+    h: 0,
+    line: { color, width: weight, ...(dash ? { dashType: "dash" as const } : {}) },
+  });
+}
+
+function vline(
+  slide: Slide,
+  x: number,
+  y: number,
+  h: number,
+  color: string,
+  weight = 1,
+  dash = false,
+) {
+  slide.addShape("line", {
+    x: px(x),
+    y: px(y),
+    w: 0,
+    h: px(h),
+    line: { color, width: weight, ...(dash ? { dashType: "dash" as const } : {}) },
+  });
+}
+
+function dot(slide: Slide, rag: Rag, x: number, y: number, size = 20) {
+  slide.addShape("ellipse", {
+    x: px(x),
+    y: px(y),
+    w: px(size),
+    h: px(size),
+    fill: { color: RAG[rag] },
+    line: { type: "none" },
+  });
+}
+
+function diamond(slide: Slide, x: number, y: number, size: number, color: string) {
+  slide.addShape("diamond", {
+    x: px(x - size / 2),
+    y: px(y - size / 2),
+    w: px(size),
+    h: px(size),
+    fill: { color },
+    line: { type: "none" },
+  });
+}
+
+const sectionLabel = (slide: Slide, label: string, x: number, y: number, w: number) => {
+  text(slide, label.toUpperCase(), x, y, w, 32, {
+    fontSize: 12,
+    bold: true,
+    color: GREY,
+    charSpacing: 1,
+  });
+  hline(slide, x, y + 40, w, NAVY, 1.5);
+  return y + 54;
+};
+
+/** Rough lines a string takes in a box (Arial ≈ 0.52 em a character, Georgia ≈ 0.5). */
+export const linesFor = (value: string, widthPx: number, fontPx: number, em = 0.52) =>
+  Math.max(1, Math.ceil((value.length * fontPx * em) / widthPx));
+
+// ---- Shared header ------------------------------------------------------------------------
+
+function header(ctx: Ctx, slide: Slide, h: Header): number {
+  slide.background = { color: PAPER };
+  if (ctx.deck.logo)
+    slide.addImage({
+      data: ctx.deck.logo,
+      x: px(L),
+      y: px(32),
+      w: px(72),
+      h: px(80),
+      sizing: { type: "contain", w: px(72), h: px(80) },
+    });
+  text(slide, h.tracker.toUpperCase(), L, 128, 1300, 32, {
+    fontSize: 12,
+    bold: true,
+    color: BLUE,
+    charSpacing: 1,
+  });
+  if (h.status) {
+    dot(slide, h.status.rag, 1512, 130, 26);
+    text(slide, `STATUS: ${h.status.label.toUpperCase()}`, 1548, 128, 244, 32, {
+      fontSize: 12,
+      bold: true,
+      charSpacing: 1,
+    });
+  }
+  const lines = Math.min(3, linesFor(h.headline, 1560, 48, 0.48));
+  const height = lines * 56;
+  text(slide, h.headline, L, 176, 1560, height + 8, {
+    fontFace: SERIF,
+    fontSize: 24,
+    color: NAVY,
+    lineSpacingMultiple: 0.95,
+  });
+  const ruleY = 176 + height + 22;
+  hline(slide, L, ruleY, W, NAVY, 1);
+  return ruleY + 26;
+}
+
+function factsRow(slide: Slide, facts: Fact[], y: number): number {
+  const widths = [520, 280, 300, 501];
+  let x = L;
+  facts.slice(0, 4).forEach((f, i) => {
+    const w = widths[i] ?? 360;
+    rect(slide, x, y, 4, 64, BLUE);
+    text(slide, f.label.toUpperCase(), x + 18, y, w - 24, 28, {
+      fontSize: 12,
+      bold: true,
+      color: GREY,
+      charSpacing: 1,
+    });
+    text(slide, f.value, x + 18, y + 30, w - 24, 36, { fontSize: 13, bold: true });
+    x += w + 21;
+  });
+  return y + 84;
+}
+
+function decisionsBand(slide: Slide, decisions: string[], y = 900) {
+  const has = decisions.length > 0;
+  rect(slide, L, y, W, 64, LIGHT);
+  rect(slide, L, y, 6, 64, has ? RAG.amber : RAG.none);
+  text(slide, "DECISIONS NEEDED", L + 28, y + 18, 280, 32, {
+    fontSize: 12,
+    bold: true,
+    color: GREY,
+    charSpacing: 1,
+  });
+  const shown = decisions.slice(0, 2).join("  ·  ");
+  const more = decisions.length > 2 ? `  (+${decisions.length - 2} more)` : "";
+  text(slide, has ? `${shown}${more}` : "None this period", L + 320, y + 10, W - 340, 48, {
+    fontSize: 12,
+    valign: "middle",
+    color: has ? NAVY : GREY,
+  });
+}
+
+function healthRows(slide: Slide, items: ProjectSlide["health"], x: number, y: number, w: number) {
+  items.forEach((item, i) => {
+    const ry = y + i * 34;
+    text(slide, item.label, x, ry, w - 200, 30, { fontSize: 12, bold: !!item.strong });
+    dot(slide, item.status.rag, x + w - 150, ry + 6, 18);
+    text(slide, item.status.label, x + w - 124, ry, 124, 30, {
+      fontSize: 12,
+      color: item.status.rag === "none" ? GREY : NAVY,
+    });
+    hline(slide, x, ry + 32, w, BORDER, 0.5);
+  });
+  return y + items.length * 34;
+}
+
+// ---- Roadmap (portfolio and programme) --------------------------------------------------------
+
+function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 68) {
+  const labelW = 520;
+  const trackX = L + labelW + 24;
+  const trackW = R - trackX;
+  const win = roadmapWindow(rows, ctx.today);
+  const step = win.months.length > 12 ? 3 : win.months.length > 8 ? 2 : 1;
+  win.months.forEach((m, i) => {
+    const x = trackX + fraction(m.start, win) * trackW;
+    if (i % step === 0)
+      text(slide, m.label, x + 6, y, 80, 28, { fontSize: 12, bold: true, color: GREY });
+  });
+  const todayX = trackX + fraction(ctx.today, win) * trackW;
+  text(slide, "Today", todayX + 6, y + 30, 100, 28, { fontSize: 12, bold: true, color: BLUE });
+  const top = y + 62;
+  hline(slide, L, top, W, NAVY, 1.5);
+  rows.forEach((row, i) => {
+    const ry = top + i * rowH;
+    dot(slide, row.status.rag, L, ry + rowH / 2 - 10, 20);
+    text(slide, row.label, L + 34, ry + 8, labelW - 40, 28, { fontSize: 12, bold: true });
+    text(slide, row.sub, L + 34, ry + 34, labelW - 40, 28, { fontSize: 12, color: GREY });
+    win.months.forEach((m, k) => {
+      if (k === 0) return;
+      const x = trackX + fraction(m.start, win) * trackW;
+      vline(slide, x, ry, rowH, "E3E7EC", 0.5);
+    });
+    if (row.start && row.finish) {
+      const x1 = trackX + fraction(row.start, win) * trackW;
+      const x2 = trackX + fraction(row.finish, win) * trackW;
+      slide.addShape("roundRect", {
+        x: px(x1),
+        y: px(ry + rowH - 26),
+        w: px(Math.max(6, x2 - x1)),
+        h: px(12),
+        fill: { color: BAR },
+        line: { type: "none" },
+        rectRadius: 0.04,
+      });
+      if (x2 + 120 < R + 40)
+        text(slide, dayMonth(row.finish), x2 + 10, ry + rowH - 36, 110, 28, {
+          fontSize: 12,
+          color: GREY,
+        });
+    }
+    if (row.next) {
+      const mx = trackX + fraction(row.next.date, win) * trackW;
+      diamond(slide, mx, ry + rowH - 20, 22, NAVY);
+      const label = `Next: ${row.next.label}, ${dayMonth(row.next.date)}`;
+      const lw = Math.min(520, label.length * 13);
+      const lx = Math.min(mx - 11, R - lw);
+      text(slide, label, lx, ry + 4, lw, 28, { fontSize: 12 });
+    }
+    hline(slide, L, ry + rowH, W, BORDER, 0.5);
+  });
+  vline(slide, todayX, top, rows.length * rowH, BLUE, 1, true);
+  return top + rows.length * rowH;
+}
+
+// ---- Slides ----------------------------------------------------------------------------------
+
+function cover(ctx: Ctx, s: CoverSlide) {
+  const slide = ctx.pptx.addSlide();
+  slide.background = { color: NAVY };
+  if (ctx.deck.logo)
+    slide.addImage({
+      data: ctx.deck.logo,
+      x: px(L),
+      y: px(128),
+      w: px(140),
+      h: px(170),
+      sizing: { type: "contain", w: px(140), h: px(170) },
+    });
+  const lines = Math.min(3, linesFor(s.title, 1600, 96, 0.48));
+  const titleTop = 740 - lines * 112;
+  rect(slide, L, titleTop - 40, 120, 6, BLUE);
+  text(slide, s.title, L, titleTop, 1600, lines * 112, {
+    fontFace: SERIF,
+    fontSize: 48,
+    color: "FFFFFF",
+    valign: "bottom",
+  });
+  if (s.forumName) text(slide, s.forumName, L, 760, 1600, 56, { fontSize: 20, color: "FFFFFF" });
+  text(slide, [s.orgName, s.dateLabel].filter(Boolean).join("  |  "), L, 850, 1600, 44, {
+    fontSize: 14,
+    color: "C9D1DA",
+  });
+}
+
+function agenda(ctx: Ctx, s: AgendaSlide) {
+  const slide = ctx.pptx.addSlide();
+  slide.background = { color: PAPER };
+  if (ctx.deck.logo)
+    slide.addImage({
+      data: ctx.deck.logo,
+      x: px(L),
+      y: px(32),
+      w: px(72),
+      h: px(80),
+      sizing: { type: "contain", w: px(72), h: px(80) },
+    });
+  text(slide, s.tracker.toUpperCase(), L, 128, 1300, 32, {
+    fontSize: 12,
+    bold: true,
+    color: BLUE,
+    charSpacing: 1,
+  });
+  text(slide, "Agenda", L, 176, 1200, 90, { fontFace: SERIF, fontSize: 36 });
+  const items = s.items.slice(0, 8);
+  const rowH = items.length > 5 ? 76 : 100;
+  items.forEach((item, i) => {
+    const y = 300 + i * rowH;
+    hline(slide, L, y, W, NAVY, 1.5);
+    text(slide, String(i + 1).padStart(2, "0"), L, y + 14, 140, rowH - 20, {
+      fontFace: SERIF,
+      fontSize: rowH > 80 ? 36 : 28,
+      color: BLUE,
+    });
+    text(slide, item, L + 188, y + 22, W - 188, rowH - 30, { fontSize: 22, bold: true });
+  });
+}
+
+function portfolio(ctx: Ctx, s: PortfolioSlide) {
+  const slide = ctx.pptx.addSlide();
+  let y = header(ctx, slide, s.header);
+  s.kpis.forEach((k, i) => {
+    const x = L + i * 421;
+    rect(slide, x, y, 4, 124, BLUE);
+    text(slide, k.value, x + 20, y, 380, 80, { fontFace: SERIF, fontSize: 36, valign: "middle" });
+    text(slide, k.label, x + 20, y + 86, 380, 36, { fontSize: 12, color: GREY });
+  });
+  y += 150;
+  const space = 900 - 20 - (s.exceptions.length ? 56 : 0) - (s.moreRows ? 34 : 0) - y - 62;
+  const rowH = Math.max(52, Math.min(68, Math.floor(space / Math.max(1, s.rows.length))));
+  if (s.rows.length) y = roadmap(ctx, slide, s.rows, y, rowH);
+  else text(slide, "No active projects in this portfolio.", L, y, W, 40, { color: GREY });
+  if (s.moreRows) {
+    text(slide, `+${s.moreRows} more not shown`, L, y + 6, W, 28, { fontSize: 12, color: GREY });
+    y += 34;
+  }
+  if (s.exceptions.length) {
+    const shown = s.exceptions.slice(0, 6).join(", ");
+    const more = s.exceptions.length > 6 ? ` and ${s.exceptions.length - 6} more` : "";
+    text(slide, `Amber and red: ${shown}${more}`, L, y + 14, W, 36, { fontSize: 12, bold: true });
+  }
+  decisionsBand(slide, s.decisions);
+}
+
+function programme(ctx: Ctx, s: ProgrammeSlide) {
+  const slide = ctx.pptx.addSlide();
+  let y = header(ctx, slide, s.header);
+  y = factsRow(slide, s.facts, y);
+  if (s.layout === "cards") {
+    const n = Math.max(1, s.cards.length);
+    const gap = 24;
+    const cw = (W - gap * (n - 1)) / n;
+    const ch = 196;
+    s.cards.forEach((c, i) => {
+      const x = L + i * (cw + gap);
+      rect(slide, x, y, cw, ch, "FFFFFF", BORDER);
+      rect(slide, x, y, cw, 4, NAVY);
+      dot(slide, c.status.rag, x + 22, y + 26, 20);
+      text(slide, c.name, x + 54, y + 20, cw - 76, 34, { fontSize: 14, bold: true });
+      text(slide, c.meta, x + 22, y + 60, cw - 44, 30, { fontSize: 12, color: GREY });
+      text(
+        slide,
+        [{ text: "Next: ", options: { bold: true } }, { text: c.next }],
+        x + 22,
+        y + 92,
+        cw - 44,
+        30,
+        { fontSize: 12 },
+      );
+      text(slide, c.summary, x + 22, y + 124, cw - 44, 66, { fontSize: 12 });
+    });
+    y += ch + 24;
+    if (s.roadmap.length) roadmap(ctx, slide, s.roadmap, y, 60);
+  } else {
+    const cols = [
+      { label: "Project", w: 560 },
+      { label: "Status", w: 200 },
+      { label: "Phase", w: 300 },
+      { label: "Forecast finish", w: 220 },
+      { label: "Next milestone", w: 384 },
+    ];
+    let x = L;
+    cols.forEach((c) => {
+      text(slide, c.label.toUpperCase(), x, y, c.w - 16, 30, {
+        fontSize: 12,
+        bold: true,
+        color: GREY,
+        charSpacing: 1,
+      });
+      x += c.w;
+    });
+    hline(slide, L, y + 38, W, NAVY, 1.5);
+    let ry = y + 46;
+    s.table.forEach((row) => {
+      let cx = L;
+      const cells = [row.name, row.status.label, row.phase, row.finish, row.next];
+      cells.forEach((cell, k) => {
+        const c = cols[k] as { w: number };
+        if (k === 1) {
+          dot(slide, row.status.rag, cx, ry + 10, 18);
+          text(slide, cell, cx + 28, ry + 4, c.w - 40, 30, { fontSize: 12 });
+        } else text(slide, cell, cx, ry + 4, c.w - 16, 30, { fontSize: 12, bold: k === 0 });
+        cx += c.w;
+      });
+      hline(slide, L, ry + 42, W, BORDER, 0.5);
+      ry += 46;
+    });
+  }
+  decisionsBand(slide, s.decisions);
+}
+
+function project(ctx: Ctx, s: ProjectSlide) {
+  const slide = ctx.pptx.addSlide();
+  let y = header(ctx, slide, s.header);
+  y = factsRow(slide, s.facts, y);
+  const mainW = 1080;
+  const railX = L + mainW + 64;
+  const railW = R - railX;
+  const top = y;
+
+  // Milestones
+  let my = sectionLabel(slide, s.milestoneTitle, L, y, mainW);
+  if (s.milestoneMode === "none") {
+    text(slide, "No milestones recorded", L, my, mainW, 30, { color: GREY });
+    my += 40;
+  } else if (s.milestoneMode === "table") {
+    const cols = [
+      { label: "Milestone", w: 470 },
+      { label: "Baseline", w: 170 },
+      { label: "Forecast", w: 170 },
+      { label: "Slip", w: 270 },
+    ];
+    let x = L;
+    cols.forEach((c) => {
+      text(slide, c.label, x, my, c.w - 12, 28, { fontSize: 12, bold: true, color: GREY });
+      x += c.w;
+    });
+    my += 34;
+    s.milestones.forEach((m) => {
+      text(slide, m.title, L, my + 4, 458, 30, { fontSize: 12 });
+      text(slide, m.baseline, L + 470, my + 4, 158, 30, { fontSize: 12 });
+      text(slide, m.delivered ? `${m.forecast} ✓` : m.forecast, L + 640, my + 4, 158, 30, {
+        fontSize: 12,
+      });
+      dot(
+        slide,
+        m.delivered
+          ? "green"
+          : m.slip.band === "on_time"
+            ? "green"
+            : m.slip.band === "severe"
+              ? "red"
+              : "amber",
+        L + 810,
+        my + 10,
+        18,
+      );
+      text(slide, m.delivered ? "Delivered" : m.slip.label, L + 838, my + 4, 240, 30, {
+        fontSize: 12,
+        bold: true,
+      });
+      hline(slide, L, my + 40, mainW, BORDER, 0.5);
+      my += 44;
+    });
+  } else {
+    const pts = timelinePoints(s.milestones);
+    const first = pts[0]?.date ?? ctx.today;
+    const last = pts[pts.length - 1]?.date ?? ctx.today;
+    const from = [first, ctx.today].sort()[0] as string;
+    const to = [last, ctx.today].sort()[1] as string;
+    const pad = Math.max(7, Math.round(((Date.parse(to) - Date.parse(from)) / 86_400_000) * 0.04));
+    const win = {
+      from: new Date(Date.parse(from) - pad * 86_400_000).toISOString().slice(0, 10),
+      to: new Date(Date.parse(to) + pad * 86_400_000).toISOString().slice(0, 10),
+    };
+    const axisY = my + 86;
+    hline(slide, L, axisY, mainW, "C9D1DA", 1.5);
+    const tx = L + fraction(ctx.today, win) * mainW;
+    vline(slide, tx, axisY - 26, 52, BLUE, 1, true);
+    text(slide, "Today", Math.max(L, tx - 40), axisY + 30, 100, 28, {
+      fontSize: 12,
+      bold: true,
+      color: BLUE,
+    });
+    pts.forEach((p, i) => {
+      const x = L + fraction(p.date, win) * mainW;
+      slide.addShape("ellipse", {
+        x: px(x - 11),
+        y: px(axisY - 11),
+        w: px(22),
+        h: px(22),
+        fill: { color: p.delivered ? "FFFFFF" : SLIP[p.band] },
+        line: { color: p.delivered ? RAG.green : SLIP[p.band], width: 1.5 },
+      });
+      const above = i % 2 === 0;
+      const lw = 300;
+      const right = x + lw > L + mainW;
+      const lx = right ? x - lw + 10 : x - 10;
+      text(
+        slide,
+        [
+          {
+            text: `${dayMonth(p.date)}${p.delivered ? " ✓" : ""}`,
+            options: { bold: true, breakLine: true },
+          },
+          { text: p.label },
+        ],
+        lx,
+        above ? my : axisY + 26,
+        lw,
+        64,
+        { fontSize: 12, align: right ? "right" : "left", valign: above ? "bottom" : "top" },
+      );
+    });
+    my = axisY + 100;
+  }
+
+  // Summary / Done / Next
+  const cy = Math.max(my + 20, top + 300);
+  const colW = (mainW - 48) / 3;
+  (
+    [
+      ["Summary", s.summary],
+      ["Done", s.done],
+      ["Next", s.next],
+    ] as const
+  ).forEach(([label, body], i) => {
+    const x = L + i * (colW + 24);
+    const by = sectionLabel(slide, label, x, cy, colW);
+    text(slide, body, x, by, colW, 880 - by, { fontSize: 12 });
+  });
+
+  // Rail
+  rect(slide, railX, top, railW, 880 - top, LIGHT);
+  let ry = sectionLabel(slide, "Health", railX + 28, top + 20, railW - 56);
+  ry = healthRows(slide, s.health, railX + 28, ry, railW - 56) + 24;
+  ry = sectionLabel(slide, "Risks & issues", railX + 28, ry, railW - 56);
+  if (s.risks.length === 0)
+    text(slide, "No open risks or issues", railX + 28, ry, railW - 56, 30, { color: GREY });
+  s.risks.forEach((r, i) =>
+    text(slide, r, railX + 28, ry + i * 44, railW - 56, 42, { fontSize: 12 }),
+  );
+  if (s.moreRisks)
+    text(slide, `+${s.moreRisks} more`, railX + 28, ry + s.risks.length * 44, railW - 56, 28, {
+      fontSize: 12,
+      color: GREY,
+    });
+
+  decisionsBand(slide, s.decisions);
+}
+
+function draw(ctx: Ctx, s: BoardSlide) {
+  switch (s.kind) {
+    case "cover":
+      return cover(ctx, s);
+    case "agenda":
+      return agenda(ctx, s);
+    case "portfolio":
+      return portfolio(ctx, s);
+    case "programme":
+      return programme(ctx, s);
+    case "project":
+      return project(ctx, s);
+  }
+}
+
+/** Builds the presentation object (exported for tests). */
+export function buildPresentation(deck: SlideDeck, today: string) {
+  const pptx = new PptxGenJS();
+  pptx.layout = "LAYOUT_WIDE";
+  pptx.title = deck.title;
+  pptx.company = "ORMO PMO";
+  const ctx: Ctx = { pptx, deck, today };
+  deck.slides.forEach((s) => draw(ctx, s));
+  return pptx;
+}
+
+/** Renders the deck and returns the file as a Blob. */
+export async function renderDeck(deck: SlideDeck, today: string): Promise<Blob> {
+  const pptx = buildPresentation(deck, today);
+  return (await pptx.write({ outputType: "blob" })) as Blob;
+}

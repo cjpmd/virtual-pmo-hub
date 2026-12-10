@@ -30,6 +30,7 @@ import {
   UsersRound,
   Waypoints,
   FileBarChart,
+  Presentation,
   PiggyBank,
 } from "lucide-react";
 import type { TermKey } from "@/data/settings-types";
@@ -153,6 +154,7 @@ export const sections: Section[] = [
       // NHS-6: shown only while the clinical_safety module is on.
       { to: "/governance/clinical-safety", label: "Clinical safety", icon: Stethoscope },
       { to: "/governance/reports", label: "Reports", icon: FileBarChart },
+      { to: "/governance/slides", label: "Board slides", icon: Presentation },
       { to: "/governance/changes", label: "Changes", icon: GitFork },
       { to: "/governance/lessons", label: "Lessons", icon: BookOpenCheck, termKey: "lesson" },
       { to: "/governance/improvement-actions", label: "Improvement actions", icon: ListChecks },

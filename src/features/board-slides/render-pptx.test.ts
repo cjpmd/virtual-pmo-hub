@@ -1,0 +1,81 @@
+import JSZip from "jszip";
+import { describe, expect, it } from "vitest";
+import { buildDeck, type PackOptions, type ProjectInput } from "./model";
+import { buildPresentation, linesFor } from "./render-pptx";
+
+const options: PackOptions = {
+  title: "Programme Report – December 2026",
+  forumName: "Programme Board",
+  orgName: "Example",
+  meetingDate: "2026-12-10",
+  today: "2026-12-09",
+  logo: null,
+};
+
+const project = (id: string, milestones = 2): ProjectInput => ({
+  id,
+  code: id.toUpperCase(),
+  name: `Project ${id}`,
+  programmeId: "g1",
+  programmeName: "Programme one",
+  phaseName: "Build & Test",
+  phaseIndex: 4,
+  phaseCount: 6,
+  managerName: "Alex Morgan",
+  state: "Active",
+  startDate: "2026-11-01",
+  finishDate: "2027-03-31",
+  forecastFinishDate: "2027-03-31",
+  baselineFinishDate: "2027-03-31",
+  overall: "At Risk",
+  dimensions: {
+    schedule: "At Risk",
+    financial: "Not Set",
+    effort: "On Track",
+    issue: "On Track",
+    benefit: "Not Set",
+  },
+  milestones: Array.from({ length: milestones }, (_, i) => ({
+    title: `Milestone ${i + 1}`,
+    baselineDate: `2027-0${(i % 6) + 1}-15`,
+    forecastDate: `2027-0${(i % 6) + 1}-20`,
+    actualDate: null,
+    slipBand: i % 2 ? "minor" : "on_time",
+  })),
+  report: { reportingDate: "2026-12-09", summary: "Summary", done: "Done", next: "Next" },
+  decisions: [{ text: "Approve spend", neededBy: null }],
+  risks: [{ title: "Supplier delay", score: 12, kind: "risk" }],
+});
+
+describe("renderer", () => {
+  it("writes one PowerPoint slide per model slide", async () => {
+    const projects = [project("a"), project("b", 7), ...["c", "d", "e"].map((id) => project(id))];
+    const deck = buildDeck(
+      options,
+      {
+        cover: true,
+        agenda: ["Actions from last meeting", "", ""],
+        portfolio: { name: "Portfolio", overall: "At Risk" },
+        programmeIds: ["g1"],
+        projectIds: ["a", "b"],
+      },
+      projects,
+      [{ id: "g1", name: "Programme one", overall: "At Risk", managerName: "" }],
+    );
+    const pptx = buildPresentation(deck, options.today);
+    const data = (await pptx.write({ outputType: "nodebuffer" })) as Uint8Array;
+    const zip = await JSZip.loadAsync(data);
+    const slides = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
+    expect(slides).toHaveLength(deck.slides.length);
+    const cover = await zip.file("ppt/slides/slide1.xml")?.async("string");
+    expect(cover).toContain("Programme Report");
+    const last = await zip.file(`ppt/slides/slide${deck.slides.length}.xml`)?.async("string");
+    expect(last).toContain("DECISIONS NEEDED");
+    expect(last).toContain("Approve spend");
+  });
+
+  it("estimates line counts", () => {
+    expect(linesFor("short", 1000, 24)).toBe(1);
+    expect(linesFor("x".repeat(200), 1000, 24)).toBe(3);
+  });
+});
