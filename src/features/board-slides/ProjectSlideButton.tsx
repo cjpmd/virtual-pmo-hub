@@ -21,7 +21,7 @@ import { todayIso } from "@/lib/today";
 import type { Phase, ProjectSummary } from "@/services/hierarchy";
 import { errorMessage } from "@/services/service-error";
 import { orgDisplayNames, useSettings } from "@/services/settings";
-import { logoAsDataUrl, toProjectInput } from "./load";
+import { loadLogo, toProjectInput } from "./load";
 import { buildProjectSlide, fileNameFor } from "./model";
 
 export function ProjectSlideButton({
@@ -91,7 +91,7 @@ function ProjectSlideDialog({
     try {
       const [{ renderDeck }, logo] = await Promise.all([
         import("./render-pptx"),
-        logoAsDataUrl(settings.organisation.logoDataUrl),
+        loadLogo(settings.organisation.logoDataUrl),
       ]);
       const blob = await renderDeck(
         {

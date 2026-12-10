@@ -180,19 +180,25 @@ const sectionLabel = (slide: Slide, label: string, x: number, y: number, w: numb
 export const linesFor = (value: string, widthPx: number, fontPx: number, em = 0.52) =>
   Math.max(1, Math.ceil((value.length * fontPx * em) / widthPx));
 
+/** Places the logo inside a box, keeping its proportions (left and top aligned). */
+function addLogo(ctx: Ctx, slide: Slide, x: number, y: number, boxW: number, boxH: number) {
+  const logo = ctx.deck.logo;
+  if (!logo || !logo.width || !logo.height) return;
+  const scale = Math.min(boxW / logo.width, boxH / logo.height);
+  slide.addImage({
+    data: logo.data,
+    x: px(x),
+    y: px(y),
+    w: px(logo.width * scale),
+    h: px(logo.height * scale),
+  });
+}
+
 // ---- Shared header ------------------------------------------------------------------------
 
 function header(ctx: Ctx, slide: Slide, h: Header): number {
   slide.background = { color: PAPER };
-  if (ctx.deck.logo)
-    slide.addImage({
-      data: ctx.deck.logo,
-      x: px(L),
-      y: px(32),
-      w: px(72),
-      h: px(80),
-      sizing: { type: "contain", w: px(72), h: px(80) },
-    });
+  addLogo(ctx, slide, L, 32, 72, 80);
   text(slide, h.tracker.toUpperCase(), L, 128, 1300, 32, {
     fontSize: 12,
     bold: true,
@@ -221,16 +227,16 @@ function header(ctx: Ctx, slide: Slide, h: Header): number {
 }
 
 function factsRow(slide: Slide, facts: Fact[], y: number): number {
-  const widths = [520, 280, 300, 501];
+  const widths = [470, 360, 330, 441];
   let x = L;
   facts.slice(0, 4).forEach((f, i) => {
     const w = widths[i] ?? 360;
     rect(slide, x, y, 4, 64, BLUE);
     text(slide, f.label.toUpperCase(), x + 18, y, w - 24, 28, {
-      fontSize: 12,
+      fontSize: 11,
       bold: true,
       color: GREY,
-      charSpacing: 1,
+      charSpacing: 0.5,
     });
     text(slide, f.value, x + 18, y + 30, w - 24, 36, { fontSize: 13, bold: true });
     x += w + 21;
@@ -335,15 +341,7 @@ function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 6
 function cover(ctx: Ctx, s: CoverSlide) {
   const slide = ctx.pptx.addSlide();
   slide.background = { color: NAVY };
-  if (ctx.deck.logo)
-    slide.addImage({
-      data: ctx.deck.logo,
-      x: px(L),
-      y: px(128),
-      w: px(140),
-      h: px(170),
-      sizing: { type: "contain", w: px(140), h: px(170) },
-    });
+  addLogo(ctx, slide, L, 128, 140, 170);
   const lines = Math.min(3, linesFor(s.title, 1600, 96, 0.48));
   const titleTop = 740 - lines * 112;
   rect(slide, L, titleTop - 40, 120, 6, BLUE);
@@ -363,15 +361,7 @@ function cover(ctx: Ctx, s: CoverSlide) {
 function agenda(ctx: Ctx, s: AgendaSlide) {
   const slide = ctx.pptx.addSlide();
   slide.background = { color: PAPER };
-  if (ctx.deck.logo)
-    slide.addImage({
-      data: ctx.deck.logo,
-      x: px(L),
-      y: px(32),
-      w: px(72),
-      h: px(80),
-      sizing: { type: "contain", w: px(72), h: px(80) },
-    });
+  addLogo(ctx, slide, L, 32, 72, 80);
   text(slide, s.tracker.toUpperCase(), L, 128, 1300, 32, {
     fontSize: 12,
     bold: true,
@@ -593,7 +583,7 @@ function project(ctx: Ctx, s: ProjectSlide) {
   }
 
   // Summary / Done / Next
-  const cy = Math.max(my + 20, top + 300);
+  const cy = Math.min(Math.max(my + 32, top + 180), 700);
   const colW = (mainW - 48) / 3;
   (
     [

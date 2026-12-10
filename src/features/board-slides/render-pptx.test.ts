@@ -74,6 +74,25 @@ describe("renderer", () => {
     expect(last).toContain("Approve spend");
   });
 
+  it("keeps the logo's proportions", async () => {
+    const png =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    const deck = buildDeck(
+      { ...options, logo: { data: png, width: 100, height: 200 } },
+      { cover: false, agenda: [""], portfolio: null, programmeIds: [], projectIds: [] },
+      [],
+      [],
+    );
+    const pptx = buildPresentation(deck, options.today);
+    const zip = await JSZip.loadAsync(
+      (await pptx.write({ outputType: "nodebuffer" })) as Uint8Array,
+    );
+    const xml = (await zip.file("ppt/slides/slide1.xml")?.async("string")) ?? "";
+    const pic = xml.slice(xml.indexOf("<p:pic>"));
+    const [, cx, cy] = /<a:ext cx="(\d+)" cy="(\d+)"/.exec(pic) ?? [];
+    expect(Number(cx) / Number(cy)).toBeCloseTo(0.5, 2);
+  });
+
   it("estimates line counts", () => {
     expect(linesFor("short", 1000, 24)).toBe(1);
     expect(linesFor("x".repeat(200), 1000, 24)).toBe(3);
