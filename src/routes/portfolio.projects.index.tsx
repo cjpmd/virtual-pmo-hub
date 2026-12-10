@@ -12,6 +12,8 @@ import { QueryState } from "@/components/query-state";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { Button } from "@/components/ui/button";
 import { useProjects } from "@/hooks/use-hierarchy";
+import { useSharedWithMe } from "@/hooks/use-project-sharing";
+import { SharedWithMe } from "@/components/shared-with-me";
 import { projectColumns } from "@/lib/board-data";
 import { useFormat } from "@/lib/format";
 import { isStatusReportOverdue, projectSummariesToRows } from "@/lib/project-rows";
@@ -106,10 +108,18 @@ const seededViews: SavedView[] = [
 
 function ProjectsPage() {
   const projects = useProjects();
+  const shared = useSharedWithMe().data ?? [];
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
-      <QueryState query={projects}>{(items) => <ProjectsBody items={items} />}</QueryState>
+      <QueryState query={projects}>
+        {(items) => {
+          // GL-31: projects seen only through a share are listed on their own, below.
+          const sharedIds = new Set(shared.map((project) => project.projectId));
+          return <ProjectsBody items={items.filter((item) => !sharedIds.has(item.id))} />;
+        }}
+      </QueryState>
+      <SharedWithMe projects={shared} />
     </div>
   );
 }

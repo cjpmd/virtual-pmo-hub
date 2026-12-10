@@ -16,6 +16,7 @@ import { SampleBadge } from "@/components/sample-badge";
 import { ProjectCollections } from "@/components/collections/project-collections";
 import { openIssueTask } from "@/components/issue-task-sheet";
 import { ProjectSlideButton } from "@/features/board-slides/ProjectSlideButton";
+import { ProjectShareButton, SharedWithYouBadge } from "@/components/project-sharing";
 import { HealthMark } from "@/components/overview/project-watchlist";
 import { Button } from "@/components/ui/button";
 import type { Health } from "@/data/types";
@@ -125,6 +126,7 @@ export function ProjectHeader({
             <StateBadge state={project.state} />
             <ArchivedWorkspaceBadge workspaceId={project.workspaceId} />
             <SampleBadge kind="project" id={project.id} />
+            <SharedWithYouBadge project={project} />
           </div>
           {project.businessCase && (
             <p
@@ -164,6 +166,7 @@ export function ProjectHeader({
               Business case
             </Link>
           </Button>
+          <ProjectShareButton project={project} className={bandButton} />
           <ProjectSlideButton project={project} phases={phases} className={bandButton} />
           {showIssueTask && (
             <Button

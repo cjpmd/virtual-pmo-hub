@@ -12330,6 +12330,123 @@ export type Database = {
           },
         ]
       }
+      project_shares: {
+        Row: {
+          access: string
+          created_at: string
+          created_by: string | null
+          id: string
+          organisation_id: string
+          profile_id: string | null
+          project_id: string
+          target_workspace_id: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          access?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organisation_id: string
+          profile_id?: string | null
+          project_id: string
+          target_workspace_id?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          access?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          organisation_id?: string
+          profile_id?: string | null
+          project_id?: string
+          target_workspace_id?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_shares_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_shares_organisation_id_profile_id_fkey"
+            columns: ["organisation_id", "profile_id"]
+            isOneToOne: false
+            referencedRelation: "organisation_members"
+            referencedColumns: ["organisation_id", "profile_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "project_shares_target_workspace_id_organisation_id_fkey"
+            columns: ["target_workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+          {
+            foreignKeyName: "project_shares_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       project_team_members: {
         Row: {
           allocated_effort_hours: number
@@ -21170,6 +21287,8 @@ export type Database = {
           can_manage_project: boolean
         }[]
       }
+      project_share_targets: { Args: { p_project: string }; Returns: Json }
+      project_sharing: { Args: { p_project: string }; Returns: Json }
       project_tier_history: {
         Args: { p_project: string }
         Returns: {
@@ -21178,6 +21297,21 @@ export type Database = {
           from_tier: Database["public"]["Enums"]["project_tier"]
           reason: string
           to_tier: Database["public"]["Enums"]["project_tier"]
+        }[]
+      }
+      projects_shared_with_me: {
+        Args: { p_org: string }
+        Returns: {
+          access: string
+          code: string
+          home_workspace_id: string
+          home_workspace_name: string
+          name: string
+          overall: string
+          project_id: string
+          shared_at: string
+          shared_by: string
+          state: string
         }[]
       }
       publish_report: { Args: { p_report_id: string }; Returns: Json }
@@ -21507,6 +21641,7 @@ export type Database = {
       revoke_invite: { Args: { p_invite_id: string }; Returns: undefined }
       revoke_partner_invite: { Args: { p_invite: string }; Returns: undefined }
       revoke_programme_share: { Args: { p_share: string }; Returns: undefined }
+      revoke_project_share: { Args: { p_share: string }; Returns: undefined }
       risk_band: { Args: { p_risk_id: string }; Returns: Json }
       risk_rescore_candidates: {
         Args: { p_org: string }
@@ -21632,6 +21767,10 @@ export type Database = {
         Args: { p_access: string; p_share: string }
         Returns: undefined
       }
+      set_project_share_access: {
+        Args: { p_access: string; p_share: string }
+        Returns: undefined
+      }
       set_register_risk_matrix: {
         Args: { p_matrix_key: string; p_org: string }
         Returns: Json
@@ -21651,6 +21790,15 @@ export type Database = {
       set_two_step_required: {
         Args: { p_organisation_id: string; p_required: boolean }
         Returns: undefined
+      }
+      share_project: {
+        Args: {
+          p_access?: string
+          p_profile?: string
+          p_project: string
+          p_workspace?: string
+        }
+        Returns: string
       }
       shared_programme_overview: {
         Args: { p_programme: string }

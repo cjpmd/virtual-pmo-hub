@@ -27,6 +27,7 @@ import { useMembers } from "@/hooks/use-members";
 import { useGovernanceRoleInfo } from "@/hooks/use-impact-assessments";
 import { useOrgWritable } from "@/hooks/use-org-access";
 import { useCan } from "@/hooks/use-permissions";
+import { useProjectEditPermissions } from "@/hooks/use-org-access";
 import { formatDate } from "@/lib/format";
 import { moduleName, useModule } from "@/lib/modules";
 import type { ClinicalSafetyProject, Readiness } from "@/services/clinical-safety";
@@ -45,7 +46,9 @@ export function ClinicalSafetyTab({
 }) {
   const enabled = useModule("clinical_safety");
   const data = useProjectClinicalSafety(projectId);
-  const canEdit = useCan("contributor", workspaceId);
+  // GL-31: a project shared for contribution is editable without a role in its workspace.
+  const projectCanEdit = useProjectEditPermissions(projectId).canEdit;
+  const canEdit = useCan("contributor", workspaceId) || projectCanEdit;
   if (!enabled) {
     return (
       <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">

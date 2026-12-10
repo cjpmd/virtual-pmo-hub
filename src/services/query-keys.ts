@@ -43,6 +43,12 @@ export const qk = {
     /** Every visible project's reference columns (v_projects). Shared reference read. */
     refs: (orgId: string) => ["org", orgId, "projects", "refs"] as const,
     detail: (orgId: string, code: string) => ["org", orgId, "projects", "detail", code] as const,
+    /** GL-31: how I see a project (member / shared) and who it's shared with. */
+    sharing: (orgId: string, projectId: string) =>
+      ["org", orgId, "projects", "sharing", projectId] as const,
+    shareTargets: (orgId: string, projectId: string) =>
+      ["org", orgId, "projects", "share-targets", projectId] as const,
+    sharedWithMe: (orgId: string) => ["org", orgId, "projects", "shared-with-me"] as const,
     milestones: (orgId: string, projectId: string) =>
       ["org", orgId, "projects", projectId, "milestones"] as const,
     raid: (orgId: string, projectId: string) =>

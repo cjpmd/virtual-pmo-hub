@@ -1444,6 +1444,50 @@ claims the record). Added people are bookable by default. Tests: `supabase/tests
 spliced from the local generator. Not done: merging two records that are both named on work (would
 need every reference re-pointed); people without a login get no notifications.
 
+### GL-31 Project sharing in the organisation [DB]
+
+After GL-30 (stacked branch).
+
+```
+Work package GL-31. A project manager wants to share a project with someone in another workspace of
+the same organisation (e.g. a departmental workspace and the corporate PMO), so they can follow it
+or work on it. Build: share with a person or a whole workspace, View or Contribute; Contribute only
+for paid roles and never the project record, deletes or re-sharing; who may share (home workspace
+managers+, the project's manager); revoke and leave; a "Shared with you" chip on the project; and
+"Shared with me" on the Projects page, kept out of the board and its totals.
+```
+
+**Built (10/12/2026), not applied, draft PR:** migration `20261210110000_gl_31_project_sharing`
+(`docs/sql/gl-31-project-sharing.sql`, decisions D1–D6 and cost at the top). `public.project_shares`
+(project, then exactly one of `profile_id` / `target_workspace_id`, access `view` | `contribute`;
+composite foreign keys to `organisation_members` and `workspaces` of the same organisation, both
+cascading, so removing a member or deleting a workspace ends their shares; tenant guard, audit,
+read-only trigger; select for home members, the person, and the target workspace's members; no
+direct writes). `private.my_shared_project_ids(min_access)` (plpgsql, fast path when no share names
+the caller or one of their workspaces; contribute needs a paid organisation role, contributor and
+above in a target workspace, and an unarchived project and home workspace; obeys GL-23 / GL-24 access
+rules). `my_editable_project_ids` and `can_edit_project` add the contribute shares, so the 42 project
+tables that write through them, and RPCs such as `start_sprint`, accept contributors by share.
+54 `<table>_select_shared` policies, plus `projects_select_shared` and `approval_steps_select_shared`;
+`vpmo_objects_select_shared` on Storage opens a shared project's documents and task attachments.
+RPCs: `share_project` (hints `share_self`, `share_has_access`, `share_needs_paid_role`,
+`share_home_workspace`, `share_workspace_archived`, `not_a_member`, `not_a_workspace`),
+`set_project_share_access`, `revoke_project_share` (sharer, or the person leaving their own share),
+`project_sharing(project)` (access member / contribute / view, can_share, home workspace name, my
+share, and the share list for home members), `project_share_targets(project)` (sharers only) and
+`projects_shared_with_me(org)`. Front end: `components/project-sharing.tsx` (`ProjectShareButton`
+in the project header with a count, `SharedWithYouBadge` in the title row with "Stop seeing this
+project"), `components/shared-with-me.tsx` on Projects (shared-only projects removed from the board
+and KPIs), `services/project-sharing.ts`, `hooks/use-project-sharing.ts`; the clinical safety tab and
+the project impact assessment panel now also allow editing from the project's permissions. AGENTS.md
+gains the rule for new project tables. Tests: `supabase/tests/project_sharing.sql` (54 checks; the
+first run found and fixed a NULL comparison that let a grantee revoke a workspace share),
+`cross_tenant.sql` (six cases, a hand fixture row in `lib/ct_fixture.sql`), `services/project-sharing.test.ts`.
+Types: the table and six functions spliced from the local generator. Not shared in v1: business
+cases, benefits and capability links, collections, roadmaps, efficiency schemes; a grantee sees "No
+programme" (they can't read the home programme). Cross-project lists (My work, registers, milestones
+board) include a shared project's items for its grantees.
+
 ---
 
 ## Not for Claude Code (me)
@@ -1468,7 +1512,7 @@ need every reference re-pointed); people without a login get no notifications.
 - [x] GL-15 Reminders  - [x] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [x] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
 - [x] GL-22 Collections
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
-- [ ] GL-30 People without a login (built, not applied)  - [ ] GL-31 Project sharing in the organisation
+- [ ] GL-30 People without a login (built, not applied)  - [ ] GL-31 Project sharing in the organisation (built, not applied)
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
