@@ -21004,6 +21004,10 @@ export type Database = {
       }
       join_demo_as_viewer: { Args: never; Returns: string }
       join_demo_organisation: { Args: never; Returns: string }
+      link_person_to_member: {
+        Args: { p_profile: string; p_resource: string }
+        Returns: undefined
+      }
       list_organisation_members: {
         Args: { p_organisation_id: string }
         Returns: {
@@ -21328,6 +21332,7 @@ export type Database = {
         Args: { p_organisation_id: string; p_profile_id: string }
         Returns: undefined
       }
+      remove_person: { Args: { p_resource: string }; Returns: string }
       remove_sample_data: { Args: { p_org: string }; Returns: Json }
       reopen_financial_period: {
         Args: { p_month: string; p_organisation_id: string; p_reason: string }

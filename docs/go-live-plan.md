@@ -1405,6 +1405,47 @@ note) values ('email_domain', 'example.ac.uk', '…');`. Tests: `supabase/tests/
 
 ---
 
+## People and sharing (GL-30 and GL-31)
+
+Added 10/12/2026 at Chris's request: name people who don't sign in to ORMO, and share a project with
+people or another workspace in the same organisation. Cross-organisation sharing stays with
+`entity_shares` (paused, GL-10) and isn't part of this.
+
+### GL-30 People without an ORMO login [DB]
+
+```
+Work package GL-30. Project managers want to name who is doing what, including people who don't
+have (or need) an ORMO login; they may become ORMO users later. resources.profile_id is already
+optional, and joining already claims a login-less record with the same email. Build: managers and
+above add and edit people without a login; one login-less person per email; joining never claims a
+placeholder; PMO / admins link a person to a member who joined with another address; removing a
+person deletes them or clears their personal details when records name them. Front end:
+Resources › People (search, filters, Add person, Edit, Invite to ORMO, Link to a member,
+Deactivate / Restore, Remove) and a "No ORMO login" chip on project teams.
+```
+
+**Built (10/12/2026), not applied, draft PR:** migration
+`20261210100000_gl_30_people_without_login` (`docs/sql/gl-30-people-without-login.sql`, decisions
+D1–D6 at the top). Policies `resources_insert_unlinked` / `resources_update_unlinked` (organisation
+manager and above, `profile_id` must stay null, not placeholders); trigger
+`resources_10_unlinked_email` (normalises the address, hint `resource_email_invalid`, and refuses a
+login-less person whose address another person in the organisation already uses, hint
+`resource_email_taken`); `private.link_profile_to_resource` skips placeholders and prefers active
+records; `private.resource_reference_count` (every non-cascading foreign key to `resources`, from the
+catalog); `public.link_person_to_member(resource, profile)` (PMO / admin; removes the member's own
+auto-created entry when nothing names it, else hint `member_resource_in_use`);
+`public.remove_person(resource)` returns `deleted` or `anonymised` (manager and above, login-less
+people only, hint `resource_linked` for members). Front end: `/resources/people`
+(`components/people-directory.tsx`, `services/people.ts`, `hooks/use-people.ts`), "People" in the
+Resources menu, `NoLoginBadge` (`components/no-login-badge.tsx`) on the project Resources tab;
+"Invite to ORMO" opens the Settings invite dialog with the address filled in (admins; accepting
+claims the record). Added people are bookable by default. Tests: `supabase/tests/people_without_login.sql`
+(26 checks), `cross_tenant.sql` (two cases), `services/people.test.ts`. Types: the two functions
+spliced from the local generator. Not done: merging two records that are both named on work (would
+need every reference re-pointed); people without a login get no notifications.
+
+---
+
 ## Not for Claude Code (me)
 
 - Stripe: confirm the webhook endpoint points at production `stripe-webhook`; run a full test-mode cycle; then live keys and prices.
@@ -1427,6 +1468,7 @@ note) values ('email_domain', 'example.ac.uk', '…');`. Tests: `supabase/tests/
 - [x] GL-15 Reminders  - [x] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [x] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
 - [x] GL-22 Collections
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
+- [ ] GL-30 People without a login (built, not applied)  - [ ] GL-31 Project sharing in the organisation
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist

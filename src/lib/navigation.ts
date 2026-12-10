@@ -133,6 +133,7 @@ export const sections: Section[] = [
     description: "Capacity, allocation and scenario planning.",
     pages: [
       { to: "/resources", label: "Dashboard", icon: Gauge },
+      { to: "/resources/people", label: "People", icon: UsersRound },
       { to: "/resources/assignments", label: "Assignments", icon: Rows3 },
       { to: "/resources/allocation", label: "Allocation", icon: CalendarRange },
       { to: "/resources/scenarios", label: "Scenarios", icon: FlaskConical },

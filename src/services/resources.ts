@@ -59,6 +59,8 @@ export interface PersonView {
   skills: ResourceSkill[];
   leave: LeaveEntry[];
   email: string | null;
+  /** GL-30: false for people named on work who don't sign in to ORMO. */
+  hasLogin: boolean;
 }
 /** A placeholder (generic) resource: a role to staff. */
 export interface GenericView {
@@ -129,7 +131,7 @@ export async function loadResources(orgId: string): Promise<ResourceData> {
     supabase
       .from("resources")
       .select(
-        `id, name, email, job_title, team_id, line_manager_id, contracted_hours_per_week, fte,
+        `id, name, email, profile_id, job_title, team_id, line_manager_id, contracted_hours_per_week, fte,
          bau_percentage, is_placeholder, placeholder_role, needs_staffing, is_active, is_bookable,
          resource_skills(skill_id, level),
          resource_leave(id, start_date, finish_date, leave_type)`,
@@ -180,6 +182,7 @@ export async function loadResources(orgId: string): Promise<ResourceData> {
       id: row.id,
       name: row.name,
       email: row.email,
+      hasLogin: row.profile_id !== null,
       jobTitle: row.job_title ?? "",
       initials: initials(row.name),
       team: (row.team_id && label.get(row.team_id)) || "Unassigned",

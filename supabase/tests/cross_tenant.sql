@@ -398,6 +398,7 @@ union all select 'a_contribution', (select id::text from public.programme_contri
 union all select 'a_notification', (select id::text from public.notifications where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_impact_assessment', (select id::text from public.impact_assessments where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_efficiency_scheme', (select id::text from public.efficiency_schemes where organisation_id = pg_temp.ct_org('A') limit 1)
+union all select 'a_resource', (select id::text from public.resources where organisation_id = pg_temp.ct_org('A') and not is_placeholder order by profile_id nulls first limit 1)
 union all select 'a_sprint', (select id::text from public.sprints where organisation_id = pg_temp.ct_org('A') limit 1)
 union all select 'a_sprint_planned', (select id::text from public.sprints where organisation_id = pg_temp.ct_org('A') and state = 'planned' limit 1)
 union all select 'a_cs_document', (select id::text from public.clinical_safety_documents where organisation_id = pg_temp.ct_org('A') limit 1)
@@ -425,6 +426,9 @@ insert into ct_ctx values ('a_input', quote_literal(json_build_object(
 create temp table ct_cases (fn text not null, call text not null, expect text not null default 'empty' check (expect in ('empty', 'own', 'like_unknown')), note text);
 insert into ct_cases (fn, call, expect, note) values
   ('accept_invite(text)', $c$select public.accept_invite('gl10-not-a-token')$c$, 'empty', null),
+  -- GL-30: B's admin can't link or remove A's people.
+  ('link_person_to_member(uuid,uuid)', $c$select public.link_person_to_member('{a_resource}', (select auth.uid()))$c$, 'empty', null),
+  ('remove_person(uuid)', $c$select public.remove_person('{a_resource}')$c$, 'empty', null),
   -- GL-16: a staged payload of A's (none is staged in the fixture; the visibility check runs first).
   ('report_snapshot_staged_payload(uuid)', $c$select public.report_snapshot_staged_payload((select id from public.report_snapshots where organisation_id = '{a_org}' limit 1))$c$, 'empty', null),
   -- GL-11. The name is A's real one (read as the owner) so only the admin check can refuse it.

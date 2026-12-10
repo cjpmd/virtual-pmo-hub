@@ -1,4 +1,5 @@
 import { formatDate } from "@/lib/format";
+import { NoLoginBadge } from "@/components/no-login-badge";
 import { useState } from "react";
 import { Search, UserPlus, UsersRound, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -133,7 +134,10 @@ function Resources({ data, projectId }: { data: ResourceData; projectId: string 
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <p className="text-sm font-semibold">{member.person.name}</p>
+                            <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                              {member.person.name}
+                              {!member.person.hasLogin && <NoLoginBadge />}
+                            </p>
                             <p className="text-xs text-muted-foreground">
                               {member.person.jobTitle}
                             </p>
@@ -252,7 +256,10 @@ function Resources({ data, projectId }: { data: ResourceData; projectId: string 
                   <AvatarFallback>{person.initials}</AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{person.name}</p>
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
+                    {person.name}
+                    {!person.hasLogin && <NoLoginBadge />}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {person.jobTitle} · {person.team}
                   </p>
