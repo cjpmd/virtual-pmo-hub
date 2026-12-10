@@ -24,6 +24,7 @@ const person = (extra: Partial<PersonView> = {}): PersonView => ({
   skills: [],
   leave: [],
   email: null,
+  hasLogin: true,
   ...extra,
 });
 const booking = (extra: Partial<AssignmentView> = {}): AssignmentView => ({

@@ -113,6 +113,7 @@ import { Route as ReportPrintReportIdRouteImport } from './routes/report-print.$
 import { Route as ResourcesIndexRouteImport } from './routes/resources.index'
 import { Route as ResourcesAllocationRouteImport } from './routes/resources.allocation'
 import { Route as ResourcesAssignmentsRouteImport } from './routes/resources.assignments'
+import { Route as ResourcesPeopleRouteImport } from './routes/resources.people'
 import { Route as ResourcesScenariosRouteImport } from './routes/resources.scenarios'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsSectionRouteImport } from './routes/settings.$section'
@@ -666,6 +667,11 @@ const ResourcesAssignmentsRoute = ResourcesAssignmentsRouteImport.update({
   path: '/assignments',
   getParentRoute: () => ResourcesRoute,
 } as any)
+const ResourcesPeopleRoute = ResourcesPeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => ResourcesRoute,
+} as any)
 const ResourcesScenariosRoute = ResourcesScenariosRouteImport.update({
   id: '/scenarios',
   path: '/scenarios',
@@ -907,6 +913,7 @@ export interface FileRoutesByFullPath {
   '/report-print/$reportId': typeof ReportPrintReportIdRoute
   '/resources/allocation': typeof ResourcesAllocationRoute
   '/resources/assignments': typeof ResourcesAssignmentsRoute
+  '/resources/people': typeof ResourcesPeopleRoute
   '/resources/scenarios': typeof ResourcesScenariosRoute
   '/settings/$section': typeof SettingsSectionRoute
   '/signup/setup': typeof SignupSetupRoute
@@ -1018,6 +1025,7 @@ export interface FileRoutesByTo {
   '/report-print/$reportId': typeof ReportPrintReportIdRoute
   '/resources/allocation': typeof ResourcesAllocationRoute
   '/resources/assignments': typeof ResourcesAssignmentsRoute
+  '/resources/people': typeof ResourcesPeopleRoute
   '/resources/scenarios': typeof ResourcesScenariosRoute
   '/settings/$section': typeof SettingsSectionRoute
   '/signup/setup': typeof SignupSetupRoute
@@ -1151,6 +1159,7 @@ export interface FileRoutesById {
   '/report-print/$reportId': typeof ReportPrintReportIdRoute
   '/resources/allocation': typeof ResourcesAllocationRoute
   '/resources/assignments': typeof ResourcesAssignmentsRoute
+  '/resources/people': typeof ResourcesPeopleRoute
   '/resources/scenarios': typeof ResourcesScenariosRoute
   '/settings/$section': typeof SettingsSectionRoute
   '/signup/setup': typeof SignupSetupRoute
@@ -1285,6 +1294,7 @@ export interface FileRouteTypes {
     | '/report-print/$reportId'
     | '/resources/allocation'
     | '/resources/assignments'
+    | '/resources/people'
     | '/resources/scenarios'
     | '/settings/$section'
     | '/signup/setup'
@@ -1396,6 +1406,7 @@ export interface FileRouteTypes {
     | '/report-print/$reportId'
     | '/resources/allocation'
     | '/resources/assignments'
+    | '/resources/people'
     | '/resources/scenarios'
     | '/settings/$section'
     | '/signup/setup'
@@ -1528,6 +1539,7 @@ export interface FileRouteTypes {
     | '/report-print/$reportId'
     | '/resources/allocation'
     | '/resources/assignments'
+    | '/resources/people'
     | '/resources/scenarios'
     | '/settings/$section'
     | '/signup/setup'
@@ -2351,6 +2363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResourcesAssignmentsRouteImport
       parentRoute: typeof ResourcesRoute
     }
+    '/resources/people': {
+      id: '/resources/people'
+      path: '/people'
+      fullPath: '/resources/people'
+      preLoaderRoute: typeof ResourcesPeopleRouteImport
+      parentRoute: typeof ResourcesRoute
+    }
     '/resources/scenarios': {
       id: '/resources/scenarios'
       path: '/scenarios'
@@ -2876,6 +2895,7 @@ const ProjectsRouteWithChildren = ProjectsRoute._addFileChildren(
 interface ResourcesRouteChildren {
   ResourcesAllocationRoute: typeof ResourcesAllocationRoute
   ResourcesAssignmentsRoute: typeof ResourcesAssignmentsRoute
+  ResourcesPeopleRoute: typeof ResourcesPeopleRoute
   ResourcesScenariosRoute: typeof ResourcesScenariosRoute
   ResourcesIndexRoute: typeof ResourcesIndexRoute
 }
@@ -2883,6 +2903,7 @@ interface ResourcesRouteChildren {
 const ResourcesRouteChildren: ResourcesRouteChildren = {
   ResourcesAllocationRoute: ResourcesAllocationRoute,
   ResourcesAssignmentsRoute: ResourcesAssignmentsRoute,
+  ResourcesPeopleRoute: ResourcesPeopleRoute,
   ResourcesScenariosRoute: ResourcesScenariosRoute,
   ResourcesIndexRoute: ResourcesIndexRoute,
 }

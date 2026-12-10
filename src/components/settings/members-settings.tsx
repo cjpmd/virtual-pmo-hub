@@ -591,12 +591,19 @@ function WorkspacePicker({
   );
 }
 
-function InviteDialog({ onClose }: { onClose: () => void }) {
+/** Also opened from Resources › People ("Invite to ORMO") with the person's address filled in. */
+export function InviteDialog({
+  onClose,
+  initialEmails = "",
+}: {
+  onClose: () => void;
+  initialEmails?: string;
+}) {
   const workspaces = useWorkspaces().data ?? [];
   const seats = useSeatUsage().data ?? null;
   const settings = useSettings();
   const mutations = useMemberMutations();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialEmails);
   const [role, setRole] = useState<AppRole>("contributor");
   const [workspaceIds, setWorkspaceIds] = useState<string[]>(() =>
     workspaces.filter((workspace) => !workspace.archivedAt).map((workspace) => workspace.id),

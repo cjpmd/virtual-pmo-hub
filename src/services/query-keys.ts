@@ -124,6 +124,8 @@ export const qk = {
     // Under projects: bookings and teams change with project writes (and vice versa).
     planning: (orgId: string) => ["org", orgId, "projects", "resource-planning"] as const,
     list: (orgId: string) => ["org", orgId, "resources", "list"] as const,
+    /** GL-30: Resources › People (with and without a login). */
+    directory: (orgId: string) => ["org", orgId, "resources", "directory"] as const,
     mine: (orgId: string, userId: string) => ["org", orgId, "resources", "mine", userId] as const,
   },
   /** Month-end close; under projects, because closing moves every project's cut-off. */
