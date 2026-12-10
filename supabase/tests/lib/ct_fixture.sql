@@ -288,6 +288,10 @@ begin
     ('business_cases', $s$insert into public.business_cases (organisation_id, workspace_id, project_id, title)
        select organisation_id, workspace_id, id, 'GL10 business case' from public.projects p where organisation_id = %1$L
        and not exists (select 1 from public.business_cases b where b.project_id = p.id) order by created_at limit 1$s$),
+    -- GL-31: exactly one of profile_id / target_workspace_id, which the generic filler can't pick.
+    ('project_shares', $s$insert into public.project_shares (project_id, profile_id, access)
+       select p.id, (select m.profile_id from public.organisation_members m where m.organisation_id = %1$L order by m.profile_id limit 1), 'view'
+       from public.projects p where p.organisation_id = %1$L order by p.created_at, p.id limit 1$s$),
     ('dependency_map_layouts', $s$insert into public.dependency_map_layouts (organisation_id, positions) values (%1$L, '{}')$s$),
     ('outcome_indicators', $s$insert into public.outcome_indicators (organisation_id, workspace_id, outcome_id, name, baseline_value, baseline_date, target_value, target_date)
        select organisation_id, workspace_id, id, 'GL10 indicator', 0, current_date, 10, current_date + 365 from public.outcomes where organisation_id = %1$L limit 1$s$),

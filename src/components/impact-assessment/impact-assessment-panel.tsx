@@ -35,6 +35,7 @@ import {
 } from "@/hooks/use-impact-assessments";
 import { useOrgWritable } from "@/hooks/use-org-access";
 import { useCan } from "@/hooks/use-permissions";
+import { useProjectEditPermissions } from "@/hooks/use-org-access";
 import { formatDate } from "@/lib/format";
 import { useModule, useModuleTerm } from "@/lib/modules";
 import {
@@ -85,7 +86,12 @@ export function ImpactAssessmentPanel({
   const term = useModuleTerm();
   const data = useTargetAssessment(entityType, entityId);
   // RLS: project editors are contributors and above; programme editors managers and above.
-  const canEdit = useCan(entityType === "project" ? "contributor" : "manager", workspaceId);
+  // GL-31: a project shared for contribution is editable without a role in its workspace.
+  const projectCanEdit = useProjectEditPermissions(
+    entityType === "project" ? entityId : undefined,
+  ).canEdit;
+  const canEdit =
+    useCan(entityType === "project" ? "contributor" : "manager", workspaceId) || projectCanEdit;
   const canDecide = useCan("contributor", workspaceId);
   if (!enabled) return null;
   return (
