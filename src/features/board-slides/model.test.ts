@@ -15,6 +15,7 @@ import {
   flatten,
   fraction,
   nextMilestone,
+  phaseLabel,
   roadmapWindow,
   slipOf,
   statusOf,
@@ -115,6 +116,12 @@ describe("text helpers", () => {
     expect(slipOf(null).band).toBe("on_time");
   });
 
+  it("names the phase without its numbering", () => {
+    expect(phaseLabel("Phase 4 - Build & Test")).toBe("Build & Test");
+    expect(phaseLabel("Build & Test")).toBe("Build & Test");
+    expect(phaseLabel("Phase 2")).toBe("Phase 2");
+  });
+
   it("names the default pack and file", () => {
     expect(defaultPackTitle("DTS", "2026-12-10")).toBe("DTS Programme Report – December 2026");
     expect(fileNameFor("DTS: Report / Dec")).toBe("DTS Report Dec.pptx");
@@ -131,7 +138,7 @@ describe("project slide", () => {
     expect(slide.facts.map((f) => f.value)).toEqual([
       "Efficiency, Automation & AI",
       "Unassigned",
-      "4 of 6: Build & Test",
+      "Build & Test",
       "07 Jun 2027",
     ]);
     expect(slide.next).toBe("Switches configured; Storage install");

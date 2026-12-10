@@ -17,7 +17,7 @@ import { todayIso } from "@/lib/today";
 import { errorMessage } from "@/services/service-error";
 import { orgDisplayNames, useSettings } from "@/services/settings";
 import type { ProjectSummary } from "@/services/hierarchy";
-import { type BoardScope, loadBoardScope, loadProjectInputs, logoAsDataUrl } from "./load";
+import { type BoardScope, loadBoardScope, loadProjectInputs, loadLogo } from "./load";
 import {
   type BoardSlide,
   type SlideDeck,
@@ -113,7 +113,7 @@ function Builder({ scope }: { scope: BoardScope }) {
       setProgress({ done: 0, total: active.length });
       const [{ inputs, today: dbToday }, logo] = await Promise.all([
         loadProjectInputs(active, scope.phaseCount, (done, total) => setProgress({ done, total })),
-        logoAsDataUrl(settings.organisation.logoDataUrl),
+        loadLogo(settings.organisation.logoDataUrl),
       ]);
       const day = dbToday ?? todayIso();
       setToday(day);

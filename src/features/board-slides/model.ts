@@ -108,8 +108,14 @@ export interface PackOptions {
   meetingDate: string;
   /** The organisation's today (ISO). */
   today: string;
-  /** Logo as a data URL, or null. */
-  logo: string | null;
+  /** The organisation's logo (PNG data URL with its pixel size), or null. */
+  logo: LogoImage | null;
+}
+
+export interface LogoImage {
+  data: string;
+  width: number;
+  height: number;
 }
 
 // ---- Outputs ------------------------------------------------------------------------------
@@ -227,7 +233,7 @@ export type BoardSlide = CoverSlide | AgendaSlide | PortfolioSlide | ProgrammeSl
 
 export interface SlideDeck {
   title: string;
-  logo: string | null;
+  logo: LogoImage | null;
   slides: BoardSlide[];
 }
 
@@ -301,6 +307,10 @@ export const clip = (text: string, max: number) => {
   const space = cut.lastIndexOf(" ");
   return `${(wordEnds || space <= max * 0.6 ? cut : cut.slice(0, space)).replace(/[\s,;:.–-]+$/, "")}…`;
 };
+
+/** The phase's own name, without a "Phase 4 - " numbering prefix. */
+export const phaseLabel = (name: string | null | undefined) =>
+  (name ?? "").replace(/^\s*phase\s*\d+\s*[-–—:.]\s*/i, "").trim() || (name ?? "").trim();
 
 const SLIP_LABEL: Record<SlipBand, string> = {
   on_time: "On time",
@@ -550,7 +560,7 @@ export function buildProgrammeSlides(
           return {
             name: p.name,
             status: statusOf(p.overall),
-            meta: `${p.phaseName || "No phase"} · finish ${fullDate(p.forecastFinishDate ?? p.finishDate)}`,
+            meta: `${phaseLabel(p.phaseName) || "No phase"} · finish ${fullDate(p.forecastFinishDate ?? p.finishDate)}`,
             next: nm
               ? `${clip(nm.title, 40)}, ${dayMonth(nm.forecastDate ?? nm.baselineDate)}`
               : "No open milestones",
@@ -563,7 +573,7 @@ export function buildProgrammeSlides(
         table: [],
         page: 1,
         pages: 1,
-        roadmap: projects.map((p) => roadmapRow(p, p.phaseName || "No phase")),
+        roadmap: projects.map((p) => roadmapRow(p, phaseLabel(p.phaseName) || "No phase")),
       },
     ];
   }
@@ -573,7 +583,7 @@ export function buildProgrammeSlides(
     return {
       name: clip(p.name, 44),
       status: statusOf(p.overall),
-      phase: clip(p.phaseName || "—", 22),
+      phase: clip(phaseLabel(p.phaseName) || "—", 22),
       finish: fullDate(p.forecastFinishDate ?? p.finishDate),
       next: nm ? `${clip(nm.title, 30)}, ${dayMonth(nm.forecastDate ?? nm.baselineDate)}` : "—",
     };
@@ -660,12 +670,7 @@ export function buildProjectSlide(options: PackOptions, p: ProjectInput): Projec
       { label: "Project manager", value: clip(p.managerName || "Unassigned", 22) },
       {
         label: "Phase",
-        value: clip(
-          p.phaseIndex > 0 && p.phaseCount > 0
-            ? `${p.phaseIndex} of ${p.phaseCount}: ${p.phaseName}`
-            : p.phaseName || "—",
-          24,
-        ),
+        value: clip(phaseLabel(p.phaseName) || "—", 26),
       },
       { label: "Forecast finish", value: `${fullDate(finish)}${finishNote}` },
     ],

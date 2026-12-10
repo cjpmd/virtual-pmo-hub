@@ -10,7 +10,7 @@ import {
   type ProjectSummary,
 } from "@/services/hierarchy";
 import { getProjectOverviewData, type ProjectOverviewData } from "@/services/project-overview";
-import type { DecisionInput, ProgrammeInput, ProjectInput } from "./model";
+import type { DecisionInput, LogoImage, ProgrammeInput, ProjectInput } from "./model";
 
 export interface ScopeOption {
   id: string;
@@ -142,20 +142,29 @@ export async function loadProjectInputs(
   return { inputs: results.filter((r): r is ProjectInput => !!r), today };
 }
 
-/** Reads the organisation's logo into a data URL for the file (null if it can't be read). */
-export async function logoAsDataUrl(url: string | null | undefined): Promise<string | null> {
+/**
+ * Reads the organisation's logo as a PNG data URL with its pixel size, so the slides keep its
+ * proportions (PowerPoint stretches an image to its box otherwise). Null if it can't be read.
+ */
+export async function loadLogo(url: string | null | undefined): Promise<LogoImage | null> {
   if (!url) return null;
-  if (url.startsWith("data:")) return url;
   try {
-    const response = await fetch(url);
-    if (!response.ok) return null;
-    const blob = await response.blob();
-    return await new Promise<string | null>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(blob);
-    });
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = url;
+    await image.decode();
+    const width = image.naturalWidth;
+    const height = image.naturalHeight;
+    if (!width || !height) return null;
+    // Redraw as PNG: PowerPoint can't show every format a browser can (webp, svg).
+    const scale = Math.min(1, 600 / Math.max(width, height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return { data: canvas.toDataURL("image/png"), width: canvas.width, height: canvas.height };
   } catch {
     return null;
   }
