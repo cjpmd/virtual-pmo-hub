@@ -84,6 +84,7 @@ import { Route as GovernanceImprovementActionsRouteImport } from './routes/gover
 import { Route as GovernanceLessonsRouteImport } from './routes/governance.lessons'
 import { Route as GovernanceRaiddRouteImport } from './routes/governance.raidd'
 import { Route as GovernanceReportsRouteImport } from './routes/governance.reports'
+import { Route as GovernanceSlidesRouteImport } from './routes/governance.slides'
 import { Route as HomeIndexRouteImport } from './routes/home.index'
 import { Route as HomeApprovalsRouteImport } from './routes/home.approvals'
 import { Route as HomeIssuedRouteImport } from './routes/home.issued'
@@ -518,6 +519,11 @@ const GovernanceReportsRoute = GovernanceReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => GovernanceRoute,
 } as any)
+const GovernanceSlidesRoute = GovernanceSlidesRouteImport.update({
+  id: '/slides',
+  path: '/slides',
+  getParentRoute: () => GovernanceRoute,
+} as any)
 const HomeIndexRoute = HomeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -879,6 +885,7 @@ export interface FileRoutesByFullPath {
   '/governance/lessons': typeof GovernanceLessonsRoute
   '/governance/raidd': typeof GovernanceRaiddRoute
   '/governance/reports': typeof GovernanceReportsRouteWithChildren
+  '/governance/slides': typeof GovernanceSlidesRoute
   '/home/approvals': typeof HomeApprovalsRoute
   '/home/issued': typeof HomeIssuedRoute
   '/home/my-timeline': typeof HomeMyTimelineRoute
@@ -994,6 +1001,7 @@ export interface FileRoutesByTo {
   '/governance/improvement-actions': typeof GovernanceImprovementActionsRoute
   '/governance/lessons': typeof GovernanceLessonsRoute
   '/governance/raidd': typeof GovernanceRaiddRoute
+  '/governance/slides': typeof GovernanceSlidesRoute
   '/home/approvals': typeof HomeApprovalsRoute
   '/home/issued': typeof HomeIssuedRoute
   '/home/my-timeline': typeof HomeMyTimelineRoute
@@ -1121,6 +1129,7 @@ export interface FileRoutesById {
   '/governance/lessons': typeof GovernanceLessonsRoute
   '/governance/raidd': typeof GovernanceRaiddRoute
   '/governance/reports': typeof GovernanceReportsRouteWithChildren
+  '/governance/slides': typeof GovernanceSlidesRoute
   '/home/approvals': typeof HomeApprovalsRoute
   '/home/issued': typeof HomeIssuedRoute
   '/home/my-timeline': typeof HomeMyTimelineRoute
@@ -1254,6 +1263,7 @@ export interface FileRouteTypes {
     | '/governance/lessons'
     | '/governance/raidd'
     | '/governance/reports'
+    | '/governance/slides'
     | '/home/approvals'
     | '/home/issued'
     | '/home/my-timeline'
@@ -1369,6 +1379,7 @@ export interface FileRouteTypes {
     | '/governance/improvement-actions'
     | '/governance/lessons'
     | '/governance/raidd'
+    | '/governance/slides'
     | '/home/approvals'
     | '/home/issued'
     | '/home/my-timeline'
@@ -1495,6 +1506,7 @@ export interface FileRouteTypes {
     | '/governance/lessons'
     | '/governance/raidd'
     | '/governance/reports'
+    | '/governance/slides'
     | '/home/approvals'
     | '/home/issued'
     | '/home/my-timeline'
@@ -2136,6 +2148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GovernanceReportsRouteImport
       parentRoute: typeof GovernanceRoute
     }
+    '/governance/slides': {
+      id: '/governance/slides'
+      path: '/slides'
+      fullPath: '/governance/slides'
+      preLoaderRoute: typeof GovernanceSlidesRouteImport
+      parentRoute: typeof GovernanceRoute
+    }
     '/home/': {
       id: '/home/'
       path: '/'
@@ -2653,6 +2672,7 @@ interface GovernanceRouteChildren {
   GovernanceLessonsRoute: typeof GovernanceLessonsRoute
   GovernanceRaiddRoute: typeof GovernanceRaiddRoute
   GovernanceReportsRoute: typeof GovernanceReportsRouteWithChildren
+  GovernanceSlidesRoute: typeof GovernanceSlidesRoute
   GovernanceIndexRoute: typeof GovernanceIndexRoute
 }
 
@@ -2667,6 +2687,7 @@ const GovernanceRouteChildren: GovernanceRouteChildren = {
   GovernanceLessonsRoute: GovernanceLessonsRoute,
   GovernanceRaiddRoute: GovernanceRaiddRoute,
   GovernanceReportsRoute: GovernanceReportsRouteWithChildren,
+  GovernanceSlidesRoute: GovernanceSlidesRoute,
   GovernanceIndexRoute: GovernanceIndexRoute,
 }
 

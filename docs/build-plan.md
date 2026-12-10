@@ -803,6 +803,23 @@ scheduled pack drafts (`forums.auto_create_packs`, daily job), `lessons_learned`
 `linked_records` blocks, Links panel on the project page. Edge function `report-ai-summary`
 (model from `ANTHROPIC_MODEL`). PPTX deferred.
 
+## Board slides (10/12/2026, outside the numbered plan)
+
+No database change. Governance › Board slides (`/governance/slides`) builds a quick, editable
+PowerPoint pack: cover (organisation logo from Settings, pack name, forum, meeting date), a numbered
+agenda with blank lines, a portfolio summary, programme summaries and project summaries. Nothing is
+saved in ORMO. The project page has a "Project slide" button for one slide. Code in
+`src/features/board-slides/`: `model.ts` (pure view models and the layout rules: portfolio rows per
+project up to 8, else per programme with an amber and red list; programme cards up to 3 projects,
+else a table continued 8 rows a slide; project milestones as a table up to 4, else a timeline that
+groups same-day milestones; a "Decisions needed" band on every summary slide, from the last
+highlight report's decisions-needed text and its pending linked decisions), `render-pptx.ts`
+(native text and shapes with pptxgenjs, loaded on demand; Georgia headlines, Arial body),
+`load.ts` (reads only through `src/services`: the portfolio, programme and project lists for
+stored health, `get_project_overview` per project, four at a time). Headlines are written from the
+data and editable before download. Viewers can use both. Tests: `model.test.ts`,
+`render-pptx.test.ts` (slide count and text in the written file).
+
 ## Progress
 
 - [x] 0.1 Test harness  - [x] 0.2 Clean-up  - [x] 0.3 Migration history and indexes  - [x] 0.4 Copy  - [x] 0.5 Benefits timeout  - [x] 0.6 Sign-in without personal email
