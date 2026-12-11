@@ -1,7 +1,7 @@
 -- GL-32 Choose a team when asking to join — PROPOSAL, not applied to production.
 -- Migration: supabase/migrations/20261211110000_gl_32_join_team_choice.sql (identical body below).
--- Nothing in it is destructive: three nullable columns and two foreign keys on
--- organisation_join_requests, three new functions, and two functions replaced with the same
+-- Nothing in it is destructive: four nullable columns and two foreign keys on
+-- organisation_join_requests, four new functions, and two functions replaced with the same
 -- signature (request_to_join now calls request_to_join_team; claim_join_request_notification
 -- returns two more keys). Before writing this, request_to_join, claim_join_request_notification,
 -- decide_join_request, find_joinable_organisations, add_member, assert_join_workspaces and
@@ -25,6 +25,9 @@
 --   D4 The workspace manager role uses a paid seat (as any manager); complimentary organisations
 --      have no cap. Approving a new workspace is refused while the organisation is read-only.
 --   D5 The admins' email names the workspace asked for (notify-join-request needs redeploying).
+--   D6 The person is emailed when they're approved (new edge function notify-join-approved, called
+--      by the admin's app after approving; claim_join_approval_notification lets an admin of that
+--      organisation claim it once, within a day of the approval). No email when declined.
 --
 -- Tests (local Postgres): supabase/tests/join_team_choice.sql (43 checks), cross_tenant.sql (four
 -- new cases, 0 leaks), read_only_mode.sql, demo_guest.sql, removed_member.sql, microsoft_signin.sql,
@@ -308,3 +311,48 @@ begin
     ), '[]'::jsonb));
 end;
 $$;
+
+-- 7. Telling the person they've been approved -------------------------------------------------------
+-- The admin's app calls the edge function notify-join-approved straight after approving; it claims
+-- the one notification here (service role) and emails the person. Only an admin of the request's
+-- organisation can claim it, only within a day of the approval, and only once.
+alter table public.organisation_join_requests add column approval_notified_at timestamptz;
+comment on column public.organisation_join_requests.approval_notified_at is
+  'GL-32: when the person was emailed that their request was approved (notify-join-approved).';
+
+create function public.claim_join_approval_notification(p_request_id uuid, p_actor uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_req public.organisation_join_requests;
+begin
+  update public.organisation_join_requests r set approval_notified_at = now()
+  where r.id = p_request_id and r.status = 'approved' and r.approval_notified_at is null
+    and r.decided_at > now() - interval '1 day'
+    and exists (select 1 from public.organisation_members m
+                where m.organisation_id = r.organisation_id and m.profile_id = p_actor and m.role = 'admin')
+  returning * into v_req;
+  if not found then
+    return null;
+  end if;
+  return jsonb_build_object(
+    'organisation_id', v_req.organisation_id,
+    'organisation_name', (select o.name from public.organisations o where o.id = v_req.organisation_id),
+    'requester_name', (select p.display_name from public.profiles p where p.id = v_req.profile_id),
+    'requester_email', v_req.email,
+    'email_bounced', private.email_bounced(v_req.email),
+    'role', v_req.decided_role,
+    'approved_by', (select p.display_name from public.profiles p where p.id = v_req.decided_by),
+    'new_workspace_name', (select w.name from public.workspaces w where w.id = v_req.created_workspace_id),
+    'workspace_names', coalesce((
+      select jsonb_agg(w.name order by lower(w.name))
+      from public.workspace_members wm join public.workspaces w on w.id = wm.workspace_id
+      where wm.organisation_id = v_req.organisation_id and wm.profile_id = v_req.profile_id
+    ), '[]'::jsonb));
+end;
+$$;
+revoke execute on function public.claim_join_approval_notification(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.claim_join_approval_notification(uuid, uuid) to service_role;

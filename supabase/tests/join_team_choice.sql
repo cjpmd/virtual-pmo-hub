@@ -178,6 +178,39 @@ begin
   assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_c) = 'pmo', 'PMO kept in the new workspace';
   checks := checks + 2;
 
+  -- 8b. The approval email: claimed once, by an admin of the organisation, with the team names.
+  assert public.claim_join_approval_notification((select id from public.organisation_join_requests where profile_id = u_b), u_b) is null,
+    'the requester cannot claim it';
+  assert public.claim_join_approval_notification((select id from public.organisation_join_requests where profile_id = u_b), u_out) is null,
+    'an outsider cannot claim it';
+  v_claim := public.claim_join_approval_notification((select id from public.organisation_join_requests where profile_id = u_b), u_admin);
+  assert v_claim ->> 'requester_email' = 'b@acme-gl32.example' and v_claim ->> 'new_workspace_name' = 'Corporate PMO'
+     and v_claim -> 'workspace_names' = '["Corporate PMO"]'::jsonb and v_claim ->> 'role' = 'viewer'
+     and v_claim ->> 'organisation_name' = 'Acme GL32' and (v_claim ->> 'email_bounced')::boolean = false,
+     'admin claims the approval email: ' || v_claim::text;
+  assert public.claim_join_approval_notification((select id from public.organisation_join_requests where profile_id = u_b), u_admin) is null,
+    'claimed only once';
+  v_claim := public.claim_join_approval_notification((select id from public.organisation_join_requests where profile_id = u_d), u_admin);
+  assert v_claim -> 'workspace_names' = '["DTS", "Estates PMO"]'::jsonb and v_claim ->> 'new_workspace_name' = 'Estates PMO',
+    'lists every workspace: ' || v_claim::text;
+  insert into auth.users (id, email, email_confirmed_at) values (gen_random_uuid(), 'e@acme-gl32.example', now());
+  assert pg_temp.hint_of((select id from auth.users where email = 'e@acme-gl32.example'),
+    format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, v_ws)) = 'ok', 'E asks';
+  assert public.claim_join_approval_notification((select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id
+                                                  where u.email = 'e@acme-gl32.example'), u_admin) is null, 'a pending request cannot be claimed';
+  update public.organisation_join_requests set status = 'approved', decided_at = now() - interval '2 days'
+   where profile_id = (select id from auth.users where email = 'e@acme-gl32.example');
+  assert public.claim_join_approval_notification((select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id
+                                                  where u.email = 'e@acme-gl32.example'), u_admin) is null, 'an old approval cannot be claimed';
+  perform pg_temp.as_user(u_admin);
+  begin
+    perform public.claim_join_approval_notification((select id from public.organisation_join_requests where profile_id = u_d), u_admin);
+    raise exception 'claim callable by authenticated';
+  exception when insufficient_privilege then null;
+  end;
+  execute 'reset role';
+  checks := checks + 9;
+
   -- 9. Deleting a requested (empty) workspace leaves the request, without the workspace.
   perform set_config('request.jwt.claims', '', true);
   insert into public.workspaces (organisation_id, name) values (v_org, 'Short-lived') returning id into v_new;

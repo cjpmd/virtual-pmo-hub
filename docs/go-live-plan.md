@@ -1519,9 +1519,13 @@ which polls every 30 s while a request waits; the wizard's Back returns to the j
 Members › Requests to join shows the team asked for; the approve dialog starts with the requested
 workspace ticked, or with "Create a new workspace and make them its manager" (name editable) and the
 option to use existing workspaces instead. Tests: `supabase/tests/join_team_choice.sql` (43 checks),
-`cross_tenant.sql` (four cases), `lib/team-name.test.ts`, `_shared/join-request-email.test.ts`. Not
-done: an email to the person when they're approved (they find out on the page, which checks every
-30 s, or when they next sign in).
+`cross_tenant.sql` (four cases), `lib/team-name.test.ts`, `_shared/join-request-email.test.ts`.
+Approval email (D6): after approving, the admin's app calls the new edge function
+`notify-join-approved`, which claims the notification through `claim_join_approval_notification`
+(service role; an admin of that organisation, within a day of the approval, once, recorded in
+`organisation_join_requests.approval_notified_at`) and emails the person their role and teams
+(`joinApprovedEmail`; bounced or suppressed addresses skipped). Best effort: a failed email doesn't
+undo the approval. No email on decline. **Deploy `notify-join-approved` after applying** (verify_jwt on).
 
 ---
 

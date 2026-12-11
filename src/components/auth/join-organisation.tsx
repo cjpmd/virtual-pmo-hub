@@ -359,8 +359,8 @@ function PendingRequest({
               You asked to join <strong className="text-foreground">{teamName}</strong>.{" "}
             </>
           ) : null}
-          An admin of {org.name} will approve it. Once they have, sign in again or check below, and
-          you'll go straight in.
+          An admin of {org.name} will approve it, and we'll email you when they have. Then sign in
+          again, or check below, and you'll go straight in.
         </p>
       </div>
       <FormError error={withdraw.error} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinRequestEmail } from "./email-templates";
+import { joinApprovedEmail, joinRequestEmail } from "./email-templates";
 
 const base = {
   organisationName: "University of Dundee",
@@ -28,5 +28,42 @@ describe("joinRequestEmail (GL-32)", () => {
     const email = joinRequestEmail(base);
     expect(email.text).not.toContain("team");
     expect(email.text).not.toContain("workspace.");
+  });
+});
+
+describe("joinApprovedEmail (GL-32)", () => {
+  const approved = {
+    organisationName: "University of Dundee",
+    requesterName: "Jo Smith",
+    role: "viewer",
+    approvedBy: "Chris McDonald",
+    newWorkspaceName: null,
+    workspaceNames: [] as string[],
+    link: "https://pmo.example.org/login?next=%2Fportfolio",
+  };
+
+  it("names the new team they manage, and any other teams", () => {
+    const email = joinApprovedEmail({
+      ...approved,
+      newWorkspaceName: "Corporate PMO",
+      workspaceNames: ["Corporate PMO", "DTS"],
+    });
+    expect(email.subject).toBe("You've joined University of Dundee on ORMO PMO");
+    expect(email.text).toContain(
+      "Chris McDonald approved your request to join University of Dundee",
+    );
+    expect(email.text).toContain("Your new team, Corporate PMO, has been set up and you manage it");
+    expect(email.text).toContain("You're also in DTS.");
+    expect(email.text).toContain(approved.link);
+  });
+
+  it("lists the existing teams they joined", () => {
+    const email = joinApprovedEmail({ ...approved, workspaceNames: ["DTS", "Estates", "Library"] });
+    expect(email.text).toContain("You're in DTS, Estates and Library.");
+  });
+
+  it("escapes names in the HTML", () => {
+    const email = joinApprovedEmail({ ...approved, organisationName: "A & <B>" });
+    expect(email.html).toContain("A &amp; &lt;B&gt;");
   });
 });

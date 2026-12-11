@@ -9525,6 +9525,7 @@ export type Database = {
       }
       organisation_join_requests: {
         Row: {
+          approval_notified_at: string | null
           created_at: string
           created_workspace_id: string | null
           decided_at: string | null
@@ -9543,6 +9544,7 @@ export type Database = {
           workspace_id: string | null
         }
         Insert: {
+          approval_notified_at?: string | null
           created_at?: string
           created_workspace_id?: string | null
           decided_at?: string | null
@@ -9561,6 +9563,7 @@ export type Database = {
           workspace_id?: string | null
         }
         Update: {
+          approval_notified_at?: string | null
           created_at?: string
           created_workspace_id?: string | null
           decided_at?: string | null
@@ -20719,6 +20722,10 @@ export type Database = {
           p_tier: Database["public"]["Enums"]["project_tier"]
         }
         Returns: string
+      }
+      claim_join_approval_notification: {
+        Args: { p_actor: string; p_request_id: string }
+        Returns: Json
       }
       claim_join_request_notification: {
         Args: { p_request_id: string; p_requester: string }

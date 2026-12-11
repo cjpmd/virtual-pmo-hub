@@ -155,3 +155,58 @@ export function joinRequestEmail(input: {
   ].join("\n");
   return { subject, html, text };
 }
+
+/** GL-32: tells a person their request to join was approved, and which teams they're in. */
+export function joinApprovedEmail(input: {
+  organisationName: string;
+  requesterName: string | null;
+  role: string;
+  approvedBy: string | null;
+  newWorkspaceName: string | null;
+  workspaceNames: string[];
+  link: string;
+}): Rendered {
+  const org = input.organisationName;
+  const role = roleLabel(input.role);
+  const by = input.approvedBy?.trim() || "An admin";
+  const greeting = input.requesterName?.trim() ? `Hi ${input.requesterName.trim()},` : "Hello,";
+  const subject = `You've joined ${org} on ORMO PMO`;
+  const others = input.workspaceNames.filter((name) => name !== input.newWorkspaceName);
+  const list = (names: string[]) =>
+    names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  const teamText = input.newWorkspaceName
+    ? `Your new team, ${input.newWorkspaceName}, has been set up and you manage it, so you can add projects and invite colleagues to it.${others.length ? ` You're also in ${list(others)}.` : ""}`
+    : input.workspaceNames.length
+      ? `You're in ${list(input.workspaceNames)}.`
+      : null;
+  const teamHtml = input.newWorkspaceName
+    ? `Your new team, <strong>${escapeHtml(input.newWorkspaceName)}</strong>, has been set up and you manage it, so you can add projects and invite colleagues to it.${others.length ? ` You're also in ${escapeHtml(list(others))}.` : ""}`
+    : input.workspaceNames.length
+      ? `You're in <strong>${escapeHtml(list(input.workspaceNames))}</strong>.`
+      : null;
+  const paragraphs = [
+    escapeHtml(greeting),
+    `${escapeHtml(by)} approved your request to join <strong>${escapeHtml(org)}</strong> on ORMO PMO. Your role is <strong>${escapeHtml(role)}</strong>.`,
+    ...(teamHtml ? [teamHtml] : []),
+    "Sign in with the same account you used to ask, and you'll go straight in.",
+  ];
+  const html = layout(
+    `${by} approved your request to join ${org}. Sign in to get started.`,
+    `You've joined ${org}`,
+    paragraphs,
+    { label: "Open ORMO PMO", url: input.link },
+    `You received this because you asked to join ${escapeHtml(org)} on ORMO PMO.`,
+  );
+  const text = [
+    greeting,
+    "",
+    `${by} approved your request to join ${org} on ORMO PMO. Your role is ${role}.`,
+    ...(teamText ? ["", teamText] : []),
+    "",
+    "Sign in with the same account you used to ask, and you'll go straight in:",
+    input.link,
+    "",
+    `You received this because you asked to join ${org} on ORMO PMO.`,
+  ].join("\n");
+  return { subject, html, text };
+}

@@ -549,11 +549,20 @@ export async function listJoinRequests(orgId: string): Promise<JoinRequest[]> {
   }));
 }
 
-export const decideJoinRequest = (
+/**
+ * GL-32: emails the person that they've been approved (best effort: the approval already stands,
+ * and the waiting page lets them in either way). The edge function sends it at most once.
+ */
+const notifyApproved = (requestId: string) =>
+  invokeFunction("notify-join-approved", { requestId }, "Couldn't email the person.").catch(
+    () => undefined,
+  );
+
+export async function decideJoinRequest(
   requestId: string,
   decision: { approve: true; role: AppRole; workspaceIds: string[] } | { approve: false },
-) =>
-  rpc(
+) {
+  await rpc(
     supabase.rpc("decide_join_request", {
       p_request_id: requestId,
       p_approve: decision.approve,
@@ -563,17 +572,19 @@ export const decideJoinRequest = (
     }),
     decision.approve ? "Approving the request" : "Declining the request",
   );
+  if (decision.approve) await notifyApproved(requestId);
+}
 
 /**
  * GL-32: approves a request by creating a new workspace (by default the name they asked for). The
  * person joins the organisation with `role` and manages the new workspace; `workspaceIds` adds them
  * to other workspaces with `role` too. Returns the new workspace's id.
  */
-export const approveJoinRequestNewWorkspace = (
+export async function approveJoinRequestNewWorkspace(
   requestId: string,
   input: { role: AppRole; workspaceName: string; workspaceIds: string[] },
-) =>
-  rpc(
+) {
+  const workspaceId = await rpc(
     supabase.rpc("approve_join_request_new_workspace", {
       p_request_id: requestId,
       p_role: input.role,
@@ -582,6 +593,9 @@ export const approveJoinRequestNewWorkspace = (
     }),
     "Approving the request",
   );
+  await notifyApproved(requestId);
+  return workspaceId;
+}
 
 export interface JoinableOrganisation {
   organisationId: string;
