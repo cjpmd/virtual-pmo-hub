@@ -426,6 +426,8 @@ export interface JoinSettings {
   domains: JoinDomain[];
   /** GL-23: members reach the organisation only with Microsoft sign-in from its tenants. */
   microsoftSignInRequired: boolean;
+  /** GL-32: workspace admins may invite people to their workspaces and approve requests to join them. */
+  teamAdminsAddPeople: boolean;
 }
 
 export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
@@ -433,7 +435,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
     rpc(
       supabase
         .from("organisation_join_settings")
-        .select("requests_enabled, microsoft_signin_required")
+        .select("requests_enabled, microsoft_signin_required, team_admins_add_people")
         .eq("organisation_id", orgId)
         .maybeSingle(),
       "Loading join settings",
@@ -450,6 +452,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
   return {
     enabled: settings?.requests_enabled ?? false,
     microsoftSignInRequired: settings?.microsoft_signin_required ?? false,
+    teamAdminsAddPeople: settings?.team_admins_add_people ?? false,
     domains: (domains ?? []).map((row) => ({
       id: row.id,
       kind: row.kind === "entra_tenant" ? "entra_tenant" : "email_domain",
@@ -464,6 +467,23 @@ export const setJoinRequestsEnabled = (orgId: string, enabled: boolean) =>
     supabase.rpc("set_join_requests_enabled", { p_organisation_id: orgId, p_enabled: enabled }),
     "Saving the join setting",
   );
+
+/** GL-32: let workspace (team) admins invite people and approve requests for their workspaces. */
+export const setTeamAdminsAddPeople = (orgId: string, enabled: boolean) =>
+  rpc(
+    supabase.rpc("set_team_admins_add_people", { p_organisation_id: orgId, p_enabled: enabled }),
+    "Saving the team admin setting",
+  );
+
+/** GL-32: workspaces the signed-in person can add people to as their admin (empty when none). */
+export async function listMyTeamAdminWorkspaces(orgId: string): Promise<string[]> {
+  return (
+    (await rpc(
+      supabase.rpc("my_team_admin_workspaces", { p_organisation_id: orgId }),
+      "Loading your teams",
+    )) ?? []
+  );
+}
 
 export const addJoinDomain = (orgId: string, kind: JoinDomain["kind"]) =>
   rpc(
@@ -619,6 +639,9 @@ export async function findJoinableOrganisations(): Promise<JoinableOrganisation[
     requestedAt: row.requested_at,
   }));
 }
+
+/** GL-32: the roles a team admin can give (the database refuses anything higher). */
+export const TEAM_ADMIN_ROLES: AppRole[] = ["viewer", "contributor", "manager"];
 
 export interface JoinableWorkspace {
   id: string;

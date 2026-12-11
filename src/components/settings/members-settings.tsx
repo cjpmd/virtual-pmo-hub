@@ -56,6 +56,7 @@ import {
   seatSummary,
   signInMethods,
   splitEmails,
+  TEAM_ADMIN_ROLES,
   usesPaidSeat,
   type Invite,
   type InviteResult,
@@ -509,16 +510,19 @@ function RolePicker({
   value,
   onChange,
   idPrefix,
+  roles,
 }: {
   value: AppRole;
   onChange: (role: AppRole) => void;
   idPrefix: string;
+  /** GL-32: only these roles (team admins choose viewer, contributor or manager). */
+  roles?: AppRole[];
 }) {
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-medium">Role</legend>
       <div className="grid gap-2 sm:grid-cols-2">
-        {ROLE_CHOICES.map((choice) => (
+        {ROLE_CHOICES.filter((choice) => !roles || roles.includes(choice.role)).map((choice) => (
           <label
             key={choice.role}
             htmlFor={`${idPrefix}-${choice.role}`}
@@ -598,9 +602,12 @@ function WorkspacePicker({
 export function InviteDialog({
   onClose,
   initialEmails = "",
+  teamWorkspace,
 }: {
   onClose: () => void;
   initialEmails?: string;
+  /** GL-32: a team admin inviting people to their own workspace (roles up to manager). */
+  teamWorkspace?: { id: string; name: string };
 }) {
   const workspaces = useWorkspaces().data ?? [];
   const seats = useSeatUsage().data ?? null;
@@ -609,7 +616,9 @@ export function InviteDialog({
   const [text, setText] = useState(initialEmails);
   const [role, setRole] = useState<AppRole>("contributor");
   const [workspaceIds, setWorkspaceIds] = useState<string[]>(() =>
-    workspaces.filter((workspace) => !workspace.archivedAt).map((workspace) => workspace.id),
+    teamWorkspace
+      ? [teamWorkspace.id]
+      : workspaces.filter((workspace) => !workspace.archivedAt).map((workspace) => workspace.id),
   );
   const [results, setResults] = useState<InviteResult[] | null>(null);
 
@@ -637,10 +646,13 @@ export function InviteDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Invite people</DialogTitle>
+          <DialogTitle>
+            {teamWorkspace ? `Invite people to ${teamWorkspace.name}` : "Invite people"}
+          </DialogTitle>
           <DialogDescription>
             We'll email each person a link to join{" "}
-            {orgDisplayNames(settings).name || "this organisation"}. Up to 20 at a time.
+            {orgDisplayNames(settings).name || "this organisation"}
+            {teamWorkspace ? ` and the ${teamWorkspace.name} workspace` : ""}. Up to 20 at a time.
           </DialogDescription>
         </DialogHeader>
         {results ? (
@@ -682,13 +694,20 @@ export function InviteDialog({
                   ` ${emails.length} address${emails.length === 1 ? "" : "es"}.`}
               </span>
             </label>
-            <RolePicker value={role} onChange={setRole} idPrefix="invite" />
-            <WorkspacePicker
-              workspaces={workspaces}
-              selected={workspaceIds}
-              onChange={setWorkspaceIds}
-              role={role}
+            <RolePicker
+              value={role}
+              onChange={setRole}
+              idPrefix="invite"
+              {...(teamWorkspace ? { roles: TEAM_ADMIN_ROLES } : {})}
             />
+            {!teamWorkspace && (
+              <WorkspacePicker
+                workspaces={workspaces}
+                selected={workspaceIds}
+                onChange={setWorkspaceIds}
+                role={role}
+              />
+            )}
             {seats && usesPaidSeat(role) && emails.length > 0 && (
               <p
                 className={cn(
@@ -860,7 +879,7 @@ function ApproveDialog({ request, onClose }: { request: JoinRequest; onClose: ()
   const done = () => {
     toast.success(
       createTeam
-        ? `${request.name} joined and manages ${teamName.trim()}.`
+        ? `${request.name} joined as admin of ${teamName.trim()}.`
         : `${request.name} joined as ${roleLabel(role).toLowerCase()}.`,
     );
     onClose();
@@ -892,7 +911,7 @@ function ApproveDialog({ request, onClose }: { request: JoinRequest; onClose: ()
                   }}
                 />
                 <span className="flex-1">
-                  Create a new workspace and make them its manager
+                  Create a new workspace and make them its admin
                   {createTeam && (
                     <Input
                       className="mt-1.5"
@@ -919,10 +938,11 @@ function ApproveDialog({ request, onClose }: { request: JoinRequest; onClose: ()
           <RolePicker value={role} onChange={setRole} idPrefix="approve" />
           {createTeam && (
             <p className="text-xs text-muted-foreground">
-              This is their role across the organisation. In {teamName.trim() || "the new team"}{" "}
-              they'll be a manager
-              {role === "pmo" || role === "admin" ? ` (or ${roleLabel(role)})` : ""}, so they can
-              add projects and invite colleagues to it. That uses a paid seat.
+              This is their role across the organisation. They'll be the admin of{" "}
+              {teamName.trim() || "the new team"}, so they can run its projects and add colleagues
+              who are already in the organisation. With "Let team admins add people" on (below),
+              they can also invite new people to it and approve requests to join it. That uses a
+              paid seat.
             </p>
           )}
           <WorkspacePicker
@@ -998,6 +1018,24 @@ function JoinSettingsCard() {
                 disabled={mutations.setJoinEnabled.isPending}
                 onCheckedChange={(value) => mutations.setJoinEnabled.mutate(value, { onError })}
                 aria-label="Accept requests to join"
+              />
+            </label>
+            <label className="flex items-start justify-between gap-3 rounded-md border p-4">
+              <span>
+                <span className="block text-sm font-medium">Let team admins add people</span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  A workspace's admins can invite people to their workspace and approve requests to
+                  join it, as viewer, contributor or manager. Paid roles use this organisation's
+                  seats. Organisation admins can always do both.
+                </span>
+              </span>
+              <Switch
+                checked={data.teamAdminsAddPeople}
+                disabled={mutations.setTeamAdminsAddPeople.isPending}
+                onCheckedChange={(value) =>
+                  mutations.setTeamAdminsAddPeople.mutate(value, { onError })
+                }
+                aria-label="Let team admins add people"
               />
             </label>
             <div>

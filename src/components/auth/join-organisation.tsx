@@ -214,7 +214,7 @@ function ChooseTeam({
           onSelect={() => setMode("new")}
           icon={<Plus className="size-4" />}
           title={`Start a new team in ${org.name}`}
-          description="For a team that isn't here yet, e.g. a corporate PMO. You'll manage the new team and can invite colleagues to it. Teams in the same organisation can share projects with each other."
+          description="For a team that isn't here yet, e.g. a corporate PMO. You'll be the new team's admin and can add colleagues to it. Teams in the same organisation can share projects with each other."
         >
           <label className="block text-sm">
             Team name

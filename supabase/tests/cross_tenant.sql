@@ -513,6 +513,8 @@ insert into ct_cases (fn, call, expect, note) values
   ('decide_approval_step(uuid,text,text)', $c$select public.decide_approval_step('{a_step}', 'approved', 'GL10')$c$, 'empty', null),
   ('decide_join_request(uuid,boolean,app_role,uuid[])', $c$select public.decide_join_request('{a_join_request}', true, 'admin', null)$c$, 'empty', null),
   ('approve_join_request_new_workspace(uuid,app_role,text,uuid[])', $c$select public.approve_join_request_new_workspace('{a_join_request}', 'admin', 'GL32 team', array['{a_ws}'::uuid])$c$, 'empty', null),
+  ('set_team_admins_add_people(uuid,boolean)', $c$select public.set_team_admins_add_people('{a_org}', true)$c$, 'empty', null),
+  ('my_team_admin_workspaces(uuid)', $c$select public.my_team_admin_workspaces('{a_org}')$c$, 'like_unknown', 'empty for anyone who admins none of A''s workspaces'),
   ('joinable_workspaces(uuid)', $c$select * from public.joinable_workspaces('{a_org}')$c$, 'empty', 'A has no join domain matching B''s users'),
   ('request_to_join_team(uuid,text,uuid,text)', $c$select public.request_to_join_team('{a_org}', 'GL32', '{a_ws}')$c$, 'empty', 'A has no join domain matching B''s users'),
   ('request_to_join_team(uuid,text,uuid,text)', $c$select public.request_to_join_team('{a_org}', 'GL32', null, 'GL32 team')$c$, 'empty', null),

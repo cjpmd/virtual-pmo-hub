@@ -9629,6 +9629,7 @@ export type Database = {
           requests_enabled: boolean
           session_idle_minutes: number | null
           session_max_hours: number | null
+          team_admins_add_people: boolean
           two_step_required: boolean
           updated_at: string
           updated_by: string | null
@@ -9642,6 +9643,7 @@ export type Database = {
           requests_enabled?: boolean
           session_idle_minutes?: number | null
           session_max_hours?: number | null
+          team_admins_add_people?: boolean
           two_step_required?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -9655,6 +9657,7 @@ export type Database = {
           requests_enabled?: boolean
           session_idle_minutes?: number | null
           session_max_hours?: number | null
+          team_admins_add_people?: boolean
           two_step_required?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -21239,6 +21242,10 @@ export type Database = {
           title: string
         }[]
       }
+      my_team_admin_workspaces: {
+        Args: { p_organisation_id: string }
+        Returns: string[]
+      }
       my_workspace_roles: {
         Args: never
         Returns: {
@@ -21841,6 +21848,10 @@ export type Database = {
           p_max_hours: number
           p_organisation_id: string
         }
+        Returns: undefined
+      }
+      set_team_admins_add_people: {
+        Args: { p_enabled: boolean; p_organisation_id: string }
         Returns: undefined
       }
       set_two_step_required: {

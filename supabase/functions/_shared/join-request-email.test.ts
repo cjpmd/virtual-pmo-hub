@@ -14,7 +14,7 @@ describe("joinRequestEmail (GL-32)", () => {
   it("names a new team the person asked to start", () => {
     const email = joinRequestEmail({ ...base, newWorkspaceName: "Corporate <PMO>" });
     expect(email.text).toContain(
-      "They asked to start a new team, Corporate <PMO>, which they would manage.",
+      "They asked to start a new team, Corporate <PMO>, which they would run as its admin.",
     );
     expect(email.html).toContain("<strong>Corporate &lt;PMO&gt;</strong>");
   });
@@ -52,7 +52,9 @@ describe("joinApprovedEmail (GL-32)", () => {
     expect(email.text).toContain(
       "Chris McDonald approved your request to join University of Dundee",
     );
-    expect(email.text).toContain("Your new team, Corporate PMO, has been set up and you manage it");
+    expect(email.text).toContain(
+      "Your new team, Corporate PMO, has been set up and you're its admin",
+    );
     expect(email.text).toContain("You're also in DTS.");
     expect(email.text).not.toContain("Your role is");
     expect(email.text).toContain(approved.link);

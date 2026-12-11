@@ -134,14 +134,14 @@ begin
   execute 'reset role';
   assert (select name from public.workspaces where id = v_new) = 'Corporate PMO', 'workspace created';
   assert (select role from public.organisation_members where organisation_id = v_org and profile_id = u_b) = 'viewer', 'B is an organisation viewer';
-  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_b) = 'manager', 'B manages the new workspace';
+  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_b) = 'admin', 'B is the new workspace''s admin';
   assert not exists (select 1 from public.workspace_members where workspace_id = v_ws and profile_id = u_b), 'B is not in DTS';
   select * into v_req from public.organisation_join_requests where profile_id = u_b;
   assert v_req.status = 'approved' and v_req.created_workspace_id = v_new and v_req.decided_role = 'viewer', 'request approved';
   assert (select last_organisation_id from public.profiles where id = u_b) = v_org, 'B opens the organisation next';
   assert private.is_paid_member(v_org, u_b), 'the manager role uses a paid seat';
   perform pg_temp.as_user(u_b);
-  assert private.workspace_role(v_new) = 'manager', 'B acts as manager';
+  assert private.workspace_role(v_new) = 'admin', 'B acts as its admin';
   assert private.workspace_role(v_ws) is null, 'B has no role in DTS';
   execute 'reset role';
   assert pg_temp.hint_of(u_admin, format($q$select public.approve_join_request_new_workspace(%L)$q$, v_req.id))
@@ -157,7 +157,7 @@ begin
                                                      'contributor', 'Estates PMO', array[v_ws]);
   execute 'reset role';
   assert (select name from public.workspaces where id = v_new) = 'Estates PMO', 'admin renamed the new workspace';
-  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_d) = 'manager', 'D manages it';
+  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_d) = 'admin', 'D is its admin';
   assert (select role from public.workspace_members where workspace_id = v_ws and profile_id = u_d) = 'contributor', 'D contributes in DTS';
   assert (select role from public.organisation_members where organisation_id = v_org and profile_id = u_d) = 'contributor', 'D org role';
   checks := checks + 5;
@@ -169,13 +169,13 @@ begin
   assert (select role from public.workspace_members where workspace_id = v_ws and profile_id = u_a) = 'viewer', 'A joined DTS';
   checks := checks + 1;
 
-  -- 8. An admin approving with a role above manager keeps that role in the new workspace.
+  -- 8. Approved as PMO, they are still the new workspace's admin.
   delete from public.organisation_join_requests where profile_id = u_c;
   assert pg_temp.hint_of(u_c, format($q$select public.request_to_join_team(%L, null, null, 'Finance')$q$, v_org)) = 'ok', 'C asks again';
   perform pg_temp.as_user(u_admin);
   v_new := public.approve_join_request_new_workspace((select id from public.organisation_join_requests where profile_id = u_c), 'pmo');
   execute 'reset role';
-  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_c) = 'pmo', 'PMO kept in the new workspace';
+  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_c) = 'admin', 'team lead is admin of the new workspace';
   checks := checks + 2;
 
   -- 8b. The approval email: claimed once, by an admin of the organisation, with the team names.
@@ -210,6 +210,88 @@ begin
   end;
   execute 'reset role';
   checks := checks + 9;
+
+  -- 8c. Team admins (section 8). B is the admin of Corporate PMO.
+  v_new := (select id from public.workspaces where organisation_id = v_org and name = 'Corporate PMO');
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t1@acme-gl32.example","role":"viewer"}]', array[%L::uuid])$q$, v_org, v_new))
+    = '42501', 'team admins cannot invite while the setting is off';
+  assert pg_temp.hint_of(u_b, format($q$select public.set_team_admins_add_people(%L, true)$q$, v_org)) = '42501', 'only org admins switch it on';
+  assert pg_temp.hint_of(u_admin, format($q$select public.set_team_admins_add_people(%L, true)$q$, v_org)) = 'ok', 'admin switches it on';
+  perform pg_temp.as_user(u_b);
+  assert public.my_team_admin_workspaces(v_org) = array[v_new], 'B can add people to Corporate PMO only';
+  execute 'reset role';
+  perform pg_temp.as_user(u_a);
+  assert public.my_team_admin_workspaces(v_org) = '{}', 'A (DTS viewer) cannot';
+  execute 'reset role';
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t1@acme-gl32.example","role":"contributor"}]', array[%L::uuid])$q$, v_org, v_new))
+    = 'ok', 'B invites a contributor to Corporate PMO';
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t2@acme-gl32.example","role":"viewer"}]', array[%L::uuid])$q$, v_org, v_ws))
+    = 'team_admin_workspace', 'not to DTS';
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t2@acme-gl32.example","role":"viewer"}]', array[%L::uuid, %L::uuid])$q$, v_org, v_new, v_ws))
+    = 'team_admin_workspace', 'not to DTS alongside their own';
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t2@acme-gl32.example","role":"pmo"}]', array[%L::uuid])$q$, v_org, v_new))
+    = 'team_admin_role', 'not as PMO';
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t2@acme-gl32.example","role":"viewer"}]', '{}')$q$, v_org))
+    = 'team_admin_workspace', 'not without a workspace';
+  perform pg_temp.as_user(u_b);
+  assert (select count(*) from public.organisation_invites where organisation_id = v_org) = 1, 'B sees only the invitation B sent';
+  assert (select count(*) from public.organisation_invite_workspaces where organisation_id = v_org) = 1, 'and its workspace';
+  execute 'reset role';
+  assert pg_temp.hint_of(u_b, format($q$select public.resend_invite(%L)$q$,
+    (select id from public.organisation_invites where email = 't1@acme-gl32.example'))) = 'ok', 'B resends own invitation';
+  perform pg_temp.as_user(u_admin);
+  perform public.create_invites(v_org, '[{"email":"t3@acme-gl32.example","role":"viewer"}]', array[v_new]);
+  execute 'reset role';
+  assert pg_temp.hint_of(u_b, format($q$select public.revoke_invite(%L)$q$,
+    (select id from public.organisation_invites where email = 't3@acme-gl32.example'))) = '42501', 'B cannot revoke the admin''s invitation';
+  assert pg_temp.hint_of(u_b, format($q$select public.revoke_invite(%L)$q$,
+    (select id from public.organisation_invites where email = 't1@acme-gl32.example'))) = 'ok', 'B revokes own invitation';
+  checks := checks + 15;
+
+  -- Requests naming B's workspace: B sees, approves (own workspace, up to manager) or declines them.
+  insert into auth.users (id, email, email_confirmed_at) values
+    (gen_random_uuid(), 'f@acme-gl32.example', now()), (gen_random_uuid(), 'g@acme-gl32.example', now());
+  assert pg_temp.hint_of((select id from auth.users where email = 'f@acme-gl32.example'),
+    format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, v_new)) = 'ok', 'F asks for Corporate PMO';
+  assert pg_temp.hint_of((select id from auth.users where email = 'g@acme-gl32.example'),
+    format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, v_ws)) = 'ok', 'G asks for DTS';
+  perform pg_temp.as_user(u_b);
+  assert (select count(*) from public.organisation_join_requests where status = 'pending' and organisation_id = v_org) = 1,
+    'B sees only the request for Corporate PMO';
+  execute 'reset role';
+  v_claim := public.claim_join_request_notification(
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'f@acme-gl32.example'),
+    (select id from auth.users where email = 'f@acme-gl32.example'));
+  assert v_claim -> 'admin_emails' ? 'b@acme-gl32.example' and v_claim -> 'admin_emails' ? 'admin@acme-gl32.example',
+    'B and the org admin are emailed: ' || (v_claim -> 'admin_emails')::text;
+  v_claim := public.claim_join_request_notification(
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'g@acme-gl32.example'),
+    (select id from auth.users where email = 'g@acme-gl32.example'));
+  assert not (v_claim -> 'admin_emails' ? 'b@acme-gl32.example'), 'B is not emailed about DTS';
+  assert pg_temp.hint_of(u_b, format($q$select public.decide_join_request(%L, true, 'viewer', array[%L::uuid])$q$,
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'g@acme-gl32.example'), v_ws))
+    = '42501', 'B cannot decide a DTS request';
+  assert pg_temp.hint_of(u_b, format($q$select public.decide_join_request(%L, true, 'admin', array[%L::uuid])$q$,
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'f@acme-gl32.example'), v_new))
+    = 'team_admin_role', 'B cannot approve as admin';
+  assert pg_temp.hint_of(u_b, format($q$select public.decide_join_request(%L, true, 'viewer', array[%L::uuid])$q$,
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'f@acme-gl32.example'), v_ws))
+    = 'team_admin_workspace', 'B cannot approve into DTS';
+  assert pg_temp.hint_of(u_b, format($q$select public.decide_join_request(%L, true, 'contributor', array[%L::uuid])$q$,
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'f@acme-gl32.example'), v_new))
+    = 'ok', 'B approves F into Corporate PMO';
+  assert (select role from public.workspace_members where workspace_id = v_new
+          and profile_id = (select id from auth.users where email = 'f@acme-gl32.example')) = 'contributor', 'F is in Corporate PMO';
+  assert public.claim_join_approval_notification(
+    (select r.id from public.organisation_join_requests r join auth.users u on u.id = r.profile_id where u.email = 'f@acme-gl32.example'), u_b)
+    ->> 'approved_by' is not distinct from (select display_name from public.profiles where id = u_b), 'B can send the approval email';
+  checks := checks + 10;
+
+  -- Switched off again: B can't invite or decide any more.
+  assert pg_temp.hint_of(u_admin, format($q$select public.set_team_admins_add_people(%L, false)$q$, v_org)) = 'ok', 'switched off';
+  assert pg_temp.hint_of(u_b, format($q$select public.create_invites(%L, '[{"email":"t4@acme-gl32.example","role":"viewer"}]', array[%L::uuid])$q$, v_org, v_new))
+    = '42501', 'no invitations once off';
+  checks := checks + 2;
 
   -- 9. Deleting a requested (empty) workspace leaves the request, without the workspace.
   perform set_config('request.jwt.claims', '', true);

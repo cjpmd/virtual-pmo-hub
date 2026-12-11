@@ -113,8 +113,8 @@ export function joinRequestEmail(input: {
   const org = input.organisationName;
   const team = input.newWorkspaceName
     ? {
-        html: `They asked to start a new team, <strong>${escapeHtml(input.newWorkspaceName)}</strong>, which they would manage.`,
-        text: `They asked to start a new team, ${input.newWorkspaceName}, which they would manage.`,
+        html: `They asked to start a new team, <strong>${escapeHtml(input.newWorkspaceName)}</strong>, which they would run as its admin.`,
+        text: `They asked to start a new team, ${input.newWorkspaceName}, which they would run as its admin.`,
       }
     : input.workspaceName
       ? {
@@ -179,12 +179,12 @@ export function joinApprovedEmail(input: {
   const list = (names: string[]) =>
     names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
   const teamText = input.newWorkspaceName
-    ? `Your new team, ${input.newWorkspaceName}, has been set up and you manage it, so you can add projects and invite colleagues to it.${others.length ? ` You're also in ${list(others)}.` : ""}`
+    ? `Your new team, ${input.newWorkspaceName}, has been set up and you're its admin, so you can run its projects and add colleagues to it (Settings › Workspaces).${others.length ? ` You're also in ${list(others)}.` : ""}`
     : input.workspaceNames.length
       ? `You're in ${list(input.workspaceNames)}.`
       : null;
   const teamHtml = input.newWorkspaceName
-    ? `Your new team, <strong>${escapeHtml(input.newWorkspaceName)}</strong>, has been set up and you manage it, so you can add projects and invite colleagues to it.${others.length ? ` You're also in ${escapeHtml(list(others))}.` : ""}`
+    ? `Your new team, <strong>${escapeHtml(input.newWorkspaceName)}</strong>, has been set up and you're its admin, so you can run its projects and add colleagues to it (Settings › Workspaces).${others.length ? ` You're also in ${escapeHtml(list(others))}.` : ""}`
     : input.workspaceNames.length
       ? `You're in <strong>${escapeHtml(list(input.workspaceNames))}</strong>.`
       : null;
