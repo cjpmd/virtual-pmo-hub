@@ -54,12 +54,14 @@ describe("joinApprovedEmail (GL-32)", () => {
     );
     expect(email.text).toContain("Your new team, Corporate PMO, has been set up and you manage it");
     expect(email.text).toContain("You're also in DTS.");
+    expect(email.text).not.toContain("Your role is");
     expect(email.text).toContain(approved.link);
   });
 
   it("lists the existing teams they joined", () => {
     const email = joinApprovedEmail({ ...approved, workspaceNames: ["DTS", "Estates", "Library"] });
     expect(email.text).toContain("You're in DTS, Estates and Library.");
+    expect(email.text).toContain("Your role is Viewer");
   });
 
   it("escapes names in the HTML", () => {

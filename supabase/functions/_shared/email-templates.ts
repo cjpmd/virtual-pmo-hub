@@ -171,6 +171,10 @@ export function joinApprovedEmail(input: {
   const by = input.approvedBy?.trim() || "An admin";
   const greeting = input.requesterName?.trim() ? `Hi ${input.requesterName.trim()},` : "Hello,";
   const subject = `You've joined ${org} on ORMO PMO`;
+  // With a new team they manage, the organisation-wide role (often Viewer) would only confuse.
+  const roleSentence = input.newWorkspaceName
+    ? null
+    : { html: `Your role is <strong>${escapeHtml(role)}</strong>.`, text: `Your role is ${role}.` };
   const others = input.workspaceNames.filter((name) => name !== input.newWorkspaceName);
   const list = (names: string[]) =>
     names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
@@ -186,7 +190,7 @@ export function joinApprovedEmail(input: {
       : null;
   const paragraphs = [
     escapeHtml(greeting),
-    `${escapeHtml(by)} approved your request to join <strong>${escapeHtml(org)}</strong> on ORMO PMO. Your role is <strong>${escapeHtml(role)}</strong>.`,
+    `${escapeHtml(by)} approved your request to join <strong>${escapeHtml(org)}</strong> on ORMO PMO.${roleSentence ? ` ${roleSentence.html}` : ""}`,
     ...(teamHtml ? [teamHtml] : []),
     "Sign in with the same account you used to ask, and you'll go straight in.",
   ];
@@ -200,7 +204,7 @@ export function joinApprovedEmail(input: {
   const text = [
     greeting,
     "",
-    `${by} approved your request to join ${org} on ORMO PMO. Your role is ${role}.`,
+    `${by} approved your request to join ${org} on ORMO PMO.${roleSentence ? ` ${roleSentence.text}` : ""}`,
     ...(teamText ? ["", teamText] : []),
     "",
     "Sign in with the same account you used to ask, and you'll go straight in:",
