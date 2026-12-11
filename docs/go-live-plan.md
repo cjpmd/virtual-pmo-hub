@@ -1500,7 +1500,7 @@ workspace is created and they manage it), 3. Set up a separate organisation (a s
 warning that it is fully separate and can't share projects). An admin approves every request.
 ```
 
-**Built (11/12/2026), not applied, draft PR:** migration `20261211110000_gl_32_join_team_choice`
+**Done (11/12/2026), applied and merged (#177):** migration `20261211110000_gl_32_join_team_choice`
 (`docs/sql/gl-32-join-team-choice.sql`, decisions D1–D5 at the top). `organisation_join_requests`
 gains `workspace_id` / `new_workspace_name` (at most one) and `created_workspace_id`, with composite
 foreign keys to `workspaces` that clear only the workspace column on delete.
@@ -1538,6 +1538,10 @@ approval email. New select policies: own invitations and their workspaces, reque
 admin's workspace. Front end: `components/settings/team-admin-panel.tsx` on Settings › Workspaces
 (Invite by email, requests to join the workspace, invitations you've sent), `InviteDialog`
 `teamWorkspace` mode. Tests: `join_team_choice.sql` (79 checks), `cross_tenant.sql` (two more cases).
+Applied to production 11/12/2026 by Chris through `docs/sql/gl-32-run-in-sql-editor.sql` (recorded
+`20261211110000`; all 18 functions md5-identical to the local build). Deployed: `notify-join-request`
+version 11 and `notify-join-approved` version 1, both verify_jwt off like `send-invite` (each checks the
+caller itself with `signedIn`).
 
 ---
 
@@ -1564,7 +1568,7 @@ admin's workspace. Front end: `components/settings/team-admin-panel.tsx` on Sett
 - [x] GL-22 Collections
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [ ] GL-30 People without a login (built, not applied)  - [ ] GL-31 Project sharing in the organisation (built, not applied)
-- [ ] GL-32 Choose a team when asking to join (built, not applied)
+- [x] GL-32 Choose a team when asking to join
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
