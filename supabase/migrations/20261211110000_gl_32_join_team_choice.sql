@@ -1,8 +1,9 @@
--- GL-32: choose a team when asking to join an organisation.
--- Proposal and decisions: docs/sql/gl-32-join-team-choice.sql. Additive only: three nullable columns
--- and two foreign keys on organisation_join_requests, three new functions, and two functions replaced
--- with the same signature (request_to_join now calls request_to_join_team;
--- claim_join_request_notification returns two more keys). No drop, delete or truncate.
+-- GL-32: choose a team when asking to join an organisation, team admins, and the approval email.
+-- Proposal and decisions: docs/sql/gl-32-join-team-choice.sql. Additive only: five new columns,
+-- two foreign keys, new functions, three new select policies, and seven functions replaced with the
+-- same signature (request_to_join, claim_join_request_notification, create_invites, resend_invite,
+-- revoke_invite, decide_join_request, and claim_join_approval_notification, which section 8 widens).
+-- No drop, delete or truncate.
 --
 -- How it works:
 --   * A person asking to join picks an existing workspace (workspace_id) or names a new one
@@ -44,7 +45,7 @@ create index organisation_join_requests_created_workspace_idx
 comment on column public.organisation_join_requests.workspace_id is
   'GL-32: the existing workspace the person asked to join (null = no preference, or a new workspace).';
 comment on column public.organisation_join_requests.new_workspace_name is
-  'GL-32: the name of a new workspace the person asked for (e.g. "Corporate PMO"); they become its manager when approved.';
+  'GL-32: the name of a new workspace the person asked for (e.g. "Corporate PMO"); they become its admin when approved.';
 comment on column public.organisation_join_requests.created_workspace_id is
   'GL-32: the workspace created when the request was approved with a new workspace.';
 
