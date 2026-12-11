@@ -1,0 +1,195 @@
+-- GL-32 (migration 20261211110000_gl_32_join_team_choice): asking to join with a team. A person on
+-- an organisation's join domain lists its workspaces, asks for one or names a new one, and an admin
+-- approves into it or creates it. Rolled back.
+--   psql -v ON_ERROR_STOP=1 -At -d vpmo -f supabase/tests/join_team_choice.sql
+begin;
+
+create or replace function pg_temp.as_user(p_user uuid) returns void
+language plpgsql as $$
+begin
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object(
+    'sub', p_user, 'role', 'authenticated', 'session_id', gen_random_uuid(), 'aal', 'aal1',
+    'is_anonymous', false,
+    'amr', json_build_array(json_build_object('method', 'password', 'timestamp', extract(epoch from now())::int))
+  )::text, true);
+  execute 'set local role authenticated';
+end $$;
+
+-- Runs p_sql as p_user and returns the error hint (or 'ok').
+create or replace function pg_temp.hint_of(p_user uuid, p_sql text) returns text
+language plpgsql as $$
+declare v_hint text;
+begin
+  perform pg_temp.as_user(p_user);
+  begin
+    execute p_sql;
+    execute 'reset role';
+    return 'ok';
+  exception when others then
+    get stacked diagnostics v_hint = pg_exception_hint;
+    execute 'reset role';
+    return coalesce(nullif(v_hint, ''), sqlstate);
+  end;
+end $$;
+
+do $$
+declare
+  u_admin uuid := gen_random_uuid();
+  u_a uuid := gen_random_uuid();      -- asks for the existing workspace
+  u_b uuid := gen_random_uuid();      -- asks for a new workspace
+  u_c uuid := gen_random_uuid();      -- old request_to_join, no team
+  u_d uuid := gen_random_uuid();      -- asks for a name that is taken before approval
+  u_out uuid := gen_random_uuid();    -- another domain
+  v_org uuid;
+  v_ws uuid;
+  v_archived uuid;
+  v_new uuid;
+  v_req public.organisation_join_requests;
+  v_claim jsonb;
+  v_count int;
+  checks int := 0;
+begin
+  insert into auth.users (id, email, email_confirmed_at) values
+    (u_admin, 'admin@acme-gl32.example', now()),
+    (u_a, 'a@acme-gl32.example', now()),
+    (u_b, 'b@acme-gl32.example', now()),
+    (u_c, 'c@acme-gl32.example', now()),
+    (u_d, 'd@acme-gl32.example', now()),
+    (u_out, 'x@other-gl32.example', now());
+
+  perform pg_temp.as_user(u_admin);
+  v_org := public.create_organisation(p_name => 'Acme GL32', p_sector => 'general');
+  perform public.set_join_requests_enabled(v_org, true);
+  perform public.add_join_domain(v_org, 'email_domain');
+  execute 'reset role';
+  select w.id into v_ws from public.workspaces w where w.organisation_id = v_org order by w.created_at limit 1;
+  update public.workspaces set name = 'DTS' where id = v_ws;
+  insert into public.workspaces (organisation_id, name) values (v_org, 'Old team') returning id into v_archived;
+  update public.workspaces set archived_at = now() where id = v_archived;
+
+  -- 1. Listing workspaces: only to people who may ask to join, only active ones.
+  perform pg_temp.as_user(u_a);
+  select count(*) into v_count from public.joinable_workspaces(v_org);
+  assert v_count = 1, 'one active workspace listed, got ' || v_count;
+  assert (select name from public.joinable_workspaces(v_org)) = 'DTS', 'lists DTS';
+  perform pg_temp.as_user(u_out);
+  assert not exists (select 1 from public.joinable_workspaces(v_org)), 'outsider sees no workspaces';
+  execute 'reset role';
+  checks := checks + 3;
+
+  -- 2. Asking: refusals.
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, %L, 'New')$q$, v_org, v_ws))
+    = 'workspace_choice', 'both choices refused';
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, v_archived))
+    = 'workspace_unavailable', 'archived workspace refused';
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, gen_random_uuid()))
+    = 'workspace_unavailable', 'unknown workspace refused';
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, null, '  dts ')$q$, v_org))
+    = 'workspace_name_taken', 'existing name (any case) refused';
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, null, 'old TEAM')$q$, v_org))
+    = 'workspace_name_taken', 'archived workspace name refused';
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, null, 'x')$q$, v_org))
+    = 'workspace_name_length', 'one-character name refused';
+  assert pg_temp.hint_of(u_out, format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, v_ws))
+    = '42501', 'outsider refused';
+  checks := checks + 7;
+
+  -- 3. Asking: an existing workspace, a new one (name tidied), and the 2.1 call with no team.
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, 'Hi', %L)$q$, v_org, v_ws)) = 'ok', 'A asks for DTS';
+  assert pg_temp.hint_of(u_a, format($q$select public.request_to_join_team(%L, null, %L)$q$, v_org, v_ws))
+    = 'join_request_pending', 'second request refused';
+  assert pg_temp.hint_of(u_b, format($q$select public.request_to_join_team(%L, null, null, '  Corporate   PMO ')$q$, v_org)) = 'ok', 'B asks for a new workspace';
+  assert pg_temp.hint_of(u_c, format($q$select public.request_to_join(%L, 'old call')$q$, v_org)) = 'ok', 'C uses request_to_join';
+  assert pg_temp.hint_of(u_d, format($q$select public.request_to_join_team(%L, null, null, 'Estates')$q$, v_org)) = 'ok', 'D asks for Estates';
+  select * into v_req from public.organisation_join_requests where profile_id = u_a;
+  assert v_req.workspace_id = v_ws and v_req.new_workspace_name is null and v_req.message = 'Hi', 'A stored';
+  select * into v_req from public.organisation_join_requests where profile_id = u_b;
+  assert v_req.new_workspace_name = 'Corporate PMO' and v_req.workspace_id is null, 'B stored, name tidied: ' || coalesce(v_req.new_workspace_name, '∅');
+  select * into v_req from public.organisation_join_requests where profile_id = u_c;
+  assert v_req.workspace_id is null and v_req.new_workspace_name is null and v_req.message = 'old call', 'C stored without a team';
+  assert exists (select 1 from public.audit_log l where l.entity_id = (select id from public.organisation_join_requests where profile_id = u_b)
+                 and l.action = 'join_request.created' and l.detail ->> 'new_workspace_name' = 'Corporate PMO'), 'audit names the team';
+  checks := checks + 9;
+
+  -- 4. The requester reads their own request's team; the admins' email gets the names.
+  perform pg_temp.as_user(u_b);
+  assert (select new_workspace_name from public.organisation_join_requests where profile_id = u_b) = 'Corporate PMO', 'B reads own request';
+  execute 'reset role';
+  v_claim := public.claim_join_request_notification((select id from public.organisation_join_requests where profile_id = u_a), u_a);
+  assert v_claim ->> 'workspace_name' = 'DTS' and v_claim -> 'new_workspace_name' = 'null'::jsonb, 'claim names DTS';
+  v_claim := public.claim_join_request_notification((select id from public.organisation_join_requests where profile_id = u_b), u_b);
+  assert v_claim ->> 'new_workspace_name' = 'Corporate PMO' and v_claim -> 'workspace_name' = 'null'::jsonb, 'claim names the new workspace';
+  checks := checks + 3;
+
+  -- 5. Approving a new workspace: admins only.
+  assert pg_temp.hint_of(u_b, format($q$select public.approve_join_request_new_workspace(%L)$q$,
+    (select id from public.organisation_join_requests where profile_id = u_b))) <> 'ok', 'requester cannot approve';
+  assert pg_temp.hint_of(u_out, format($q$select public.approve_join_request_new_workspace(%L)$q$,
+    (select id from public.organisation_join_requests where profile_id = u_b))) <> 'ok', 'outsider cannot approve';
+  checks := checks + 2;
+
+  perform pg_temp.as_user(u_admin);
+  v_new := public.approve_join_request_new_workspace((select id from public.organisation_join_requests where profile_id = u_b));
+  execute 'reset role';
+  assert (select name from public.workspaces where id = v_new) = 'Corporate PMO', 'workspace created';
+  assert (select role from public.organisation_members where organisation_id = v_org and profile_id = u_b) = 'viewer', 'B is an organisation viewer';
+  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_b) = 'manager', 'B manages the new workspace';
+  assert not exists (select 1 from public.workspace_members where workspace_id = v_ws and profile_id = u_b), 'B is not in DTS';
+  select * into v_req from public.organisation_join_requests where profile_id = u_b;
+  assert v_req.status = 'approved' and v_req.created_workspace_id = v_new and v_req.decided_role = 'viewer', 'request approved';
+  assert (select last_organisation_id from public.profiles where id = u_b) = v_org, 'B opens the organisation next';
+  assert private.is_paid_member(v_org, u_b), 'the manager role uses a paid seat';
+  perform pg_temp.as_user(u_b);
+  assert private.workspace_role(v_new) = 'manager', 'B acts as manager';
+  assert private.workspace_role(v_ws) is null, 'B has no role in DTS';
+  execute 'reset role';
+  assert pg_temp.hint_of(u_admin, format($q$select public.approve_join_request_new_workspace(%L)$q$, v_req.id))
+    = 'join_request_decided', 'approving twice refused';
+  checks := checks + 10;
+
+  -- 6. A name taken since the request: refused, then approved under another name, with DTS too.
+  insert into public.workspaces (organisation_id, name) values (v_org, 'ESTATES');
+  assert pg_temp.hint_of(u_admin, format($q$select public.approve_join_request_new_workspace(%L)$q$,
+    (select id from public.organisation_join_requests where profile_id = u_d))) = 'workspace_name_taken', 'taken name refused at approval';
+  perform pg_temp.as_user(u_admin);
+  v_new := public.approve_join_request_new_workspace((select id from public.organisation_join_requests where profile_id = u_d),
+                                                     'contributor', 'Estates PMO', array[v_ws]);
+  execute 'reset role';
+  assert (select name from public.workspaces where id = v_new) = 'Estates PMO', 'admin renamed the new workspace';
+  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_d) = 'manager', 'D manages it';
+  assert (select role from public.workspace_members where workspace_id = v_ws and profile_id = u_d) = 'contributor', 'D contributes in DTS';
+  assert (select role from public.organisation_members where organisation_id = v_org and profile_id = u_d) = 'contributor', 'D org role';
+  checks := checks + 5;
+
+  -- 7. The existing-workspace request still goes through decide_join_request.
+  perform pg_temp.as_user(u_admin);
+  perform public.decide_join_request((select id from public.organisation_join_requests where profile_id = u_a), true, 'viewer', array[v_ws]);
+  execute 'reset role';
+  assert (select role from public.workspace_members where workspace_id = v_ws and profile_id = u_a) = 'viewer', 'A joined DTS';
+  checks := checks + 1;
+
+  -- 8. An admin approving with a role above manager keeps that role in the new workspace.
+  delete from public.organisation_join_requests where profile_id = u_c;
+  assert pg_temp.hint_of(u_c, format($q$select public.request_to_join_team(%L, null, null, 'Finance')$q$, v_org)) = 'ok', 'C asks again';
+  perform pg_temp.as_user(u_admin);
+  v_new := public.approve_join_request_new_workspace((select id from public.organisation_join_requests where profile_id = u_c), 'pmo');
+  execute 'reset role';
+  assert (select role from public.workspace_members where workspace_id = v_new and profile_id = u_c) = 'pmo', 'PMO kept in the new workspace';
+  checks := checks + 2;
+
+  -- 9. Deleting a requested (empty) workspace leaves the request, without the workspace.
+  perform set_config('request.jwt.claims', '', true);
+  insert into public.workspaces (organisation_id, name) values (v_org, 'Short-lived') returning id into v_new;
+  update public.organisation_join_requests set status = 'withdrawn' where profile_id = u_a;
+  update public.organisation_join_requests set workspace_id = v_new where profile_id = u_a;
+  delete from public.workspaces where id = v_new;
+  assert (select workspace_id from public.organisation_join_requests where profile_id = u_a) is null
+     and (select organisation_id from public.organisation_join_requests where profile_id = u_a) = v_org,
+     'workspace deletion clears only the workspace link';
+  checks := checks + 1;
+
+  raise notice 'join_team_choice: % checks passed', checks;
+end $$;
+
+rollback;

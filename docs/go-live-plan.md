@@ -1489,6 +1489,40 @@ cases, benefits and capability links, collections, roadmaps, efficiency schemes;
 programme" (they can't read the home programme). Cross-project lists (My work, registers, milestones
 board) include a shared project's items for its grantees.
 
+### GL-32 Choose a team when asking to join [DB]
+
+```
+Work package GL-32. Someone whose email domain or Microsoft account lets them ask to join an
+organisation can only ask to join the organisation; the admin picks the workspaces. Replace the
+"Ask to join" box on /signup/setup with: "<Org> is already on ORMO PMO. How do you want to join?"
+1. Join an existing team (pick a workspace), 2. Start a new team in <Org> (name it; on approval the
+workspace is created and they manage it), 3. Set up a separate organisation (a smaller link, with a
+warning that it is fully separate and can't share projects). An admin approves every request.
+```
+
+**Built (11/12/2026), not applied, draft PR:** migration `20261211110000_gl_32_join_team_choice`
+(`docs/sql/gl-32-join-team-choice.sql`, decisions D1–D5 at the top). `organisation_join_requests`
+gains `workspace_id` / `new_workspace_name` (at most one) and `created_workspace_id`, with composite
+foreign keys to `workspaces` that clear only the workspace column on delete.
+`joinable_workspaces(org)` lists active workspaces to people who may ask to join (the
+`find_joinable_organisations` test); `request_to_join_team(org, message, workspace, new name)` has
+2.1's checks plus the team (hints `workspace_choice`, `workspace_unavailable`,
+`workspace_name_required`, `workspace_name_length`, `workspace_name_taken`; names are unique in any
+case, archived workspaces included); `request_to_join` now calls it. `approve_join_request_new_workspace`
+(admins) creates the workspace, adds the person with the chosen organisation role and makes them its
+manager (or keeps a higher role), in one transaction; existing-workspace requests still use
+`decide_join_request`. `claim_join_request_notification` adds the workspace names, and the admins'
+email says which team (`notify-join-request` and `_shared/email-templates.ts`: **redeploy
+`notify-join-request` after applying**). Front end: `components/auth/join-organisation.tsx` (choose
+team, pending request with Check again / Withdraw, separate-organisation warning) on `/signup/setup`,
+which polls every 30 s while a request waits; the wizard's Back returns to the join screen. Settings ›
+Members › Requests to join shows the team asked for; the approve dialog starts with the requested
+workspace ticked, or with "Create a new workspace and make them its manager" (name editable) and the
+option to use existing workspaces instead. Tests: `supabase/tests/join_team_choice.sql` (43 checks),
+`cross_tenant.sql` (four cases), `lib/team-name.test.ts`, `_shared/join-request-email.test.ts`. Not
+done: an email to the person when they're approved (they find out on the page, which checks every
+30 s, or when they next sign in).
+
 ---
 
 ## Not for Claude Code (me)
@@ -1514,6 +1548,7 @@ board) include a shared project's items for its grantees.
 - [x] GL-22 Collections
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [ ] GL-30 People without a login (built, not applied)  - [ ] GL-31 Project sharing in the organisation (built, not applied)
+- [ ] GL-32 Choose a team when asking to join (built, not applied)
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist

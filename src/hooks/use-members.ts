@@ -7,6 +7,7 @@ import type { AppRole } from "@/services/auth";
 import {
   addJoinDomain,
   addSeats,
+  approveJoinRequestNewWorkspace,
   cancelScheduledChange,
   changeMemberRole,
   decideJoinRequest,
@@ -117,6 +118,16 @@ export function useMemberMutations() {
         requestId: string;
         decision: { approve: true; role: AppRole; workspaceIds: string[] } | { approve: false };
       }) => decideJoinRequest(input.requestId, input.decision),
+      onSettled: refresh,
+    }),
+    approveNewWorkspace: useMutation({
+      meta: { silent: true },
+      mutationFn: (input: {
+        requestId: string;
+        role: AppRole;
+        workspaceName: string;
+        workspaceIds: string[];
+      }) => approveJoinRequestNewWorkspace(input.requestId, input),
       onSettled: refresh,
     }),
     setJoinEnabled: useMutation({

@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -553,17 +554,19 @@ function WorkspacePicker({
   selected,
   onChange,
   role,
+  legend = "Workspaces",
 }: {
   workspaces: Workspace[];
   selected: string[];
   onChange: (ids: string[]) => void;
   role: AppRole;
+  legend?: string;
 }) {
   const active = workspaces.filter((workspace) => !workspace.archivedAt);
   const optional = role === "pmo" || role === "admin";
   return (
     <fieldset className="space-y-2">
-      <legend className="text-sm font-medium">Workspaces</legend>
+      <legend className="text-sm font-medium">{legend}</legend>
       <p className="text-xs text-muted-foreground">
         {optional
           ? "PMO and admins see every workspace. Ticking one also gives them that workspace role there."
@@ -780,6 +783,20 @@ function JoinRequestsCard() {
                 {request.matchedBy === "entra_tenant" ? "Microsoft account" : "email domain"} ·{" "}
                 {formatDate(request.createdAt.slice(0, 10), settings)}
               </p>
+              {(request.newWorkspaceName || request.workspaceName) && (
+                <p className="mt-1 text-sm">
+                  {request.newWorkspaceName ? (
+                    <>
+                      Asks to start a new team:{" "}
+                      <strong className="font-medium">{request.newWorkspaceName}</strong>
+                    </>
+                  ) : (
+                    <>
+                      Asks to join <strong className="font-medium">{request.workspaceName}</strong>
+                    </>
+                  )}
+                </p>
+              )}
               {request.message && <p className="mt-1 text-sm">“{request.message}”</p>}
             </div>
             <div className="flex gap-2">
@@ -817,40 +834,118 @@ function ApproveDialog({ request, onClose }: { request: JoinRequest; onClose: ()
   const seats = useSeatUsage().data ?? null;
   const mutations = useMemberMutations();
   const [role, setRole] = useState<AppRole>("viewer");
+  // GL-32: a request for an existing workspace starts with just that one ticked; a request for a
+  // new team starts by creating it, with no other workspaces ticked.
+  const requested =
+    request.workspaceId &&
+    workspaces.some((workspace) => workspace.id === request.workspaceId && !workspace.archivedAt)
+      ? request.workspaceId
+      : null;
+  const [createTeam, setCreateTeam] = useState(!!request.newWorkspaceName);
+  const [teamName, setTeamName] = useState(request.newWorkspaceName ?? "");
   const [workspaceIds, setWorkspaceIds] = useState<string[]>(() =>
-    workspaces.filter((workspace) => !workspace.archivedAt).map((workspace) => workspace.id),
+    request.newWorkspaceName
+      ? []
+      : requested
+        ? [requested]
+        : workspaces.filter((workspace) => !workspace.archivedAt).map((workspace) => workspace.id),
   );
-  const fits = !seats || !usesPaidSeat(role) || seatsFit(seats, 1);
-  const needsWorkspace = !(role === "pmo" || role === "admin") && workspaceIds.length === 0;
+  // Managing the new team uses a paid seat, whatever their organisation role.
+  const fits = !seats || !(usesPaidSeat(role) || createTeam) || seatsFit(seats, 1);
+  const needsWorkspace =
+    !createTeam && !(role === "pmo" || role === "admin") && workspaceIds.length === 0;
+  const needsName = createTeam && teamName.trim().length < 2;
+  const pending = mutations.decide.isPending || mutations.approveNewWorkspace.isPending;
+  const error = createTeam ? mutations.approveNewWorkspace.error : mutations.decide.error;
+  const done = () => {
+    toast.success(
+      createTeam
+        ? `${request.name} joined and manages ${teamName.trim()}.`
+        : `${request.name} joined as ${roleLabel(role).toLowerCase()}.`,
+    );
+    onClose();
+  };
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Approve {request.name}</DialogTitle>
           <DialogDescription>
-            Choose their role and workspaces. They can open the organisation straight away.
+            {request.newWorkspaceName
+              ? `They asked to start a new team, ${request.newWorkspaceName}. Create it, or add them to existing workspaces instead.`
+              : "Choose their role and workspaces. They can open the organisation straight away."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-5">
+          {request.newWorkspaceName && (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Team</legend>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="approve-team"
+                  className="mt-1"
+                  checked={createTeam}
+                  onChange={() => {
+                    setCreateTeam(true);
+                    setWorkspaceIds([]);
+                  }}
+                />
+                <span className="flex-1">
+                  Create a new workspace and make them its manager
+                  {createTeam && (
+                    <Input
+                      className="mt-1.5"
+                      aria-label="New workspace name"
+                      maxLength={80}
+                      value={teamName}
+                      onChange={(event) => setTeamName(event.target.value)}
+                    />
+                  )}
+                </span>
+              </label>
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  type="radio"
+                  name="approve-team"
+                  className="mt-1"
+                  checked={!createTeam}
+                  onChange={() => setCreateTeam(false)}
+                />
+                Add them to existing workspaces instead
+              </label>
+            </fieldset>
+          )}
           <RolePicker value={role} onChange={setRole} idPrefix="approve" />
+          {createTeam && (
+            <p className="text-xs text-muted-foreground">
+              This is their role across the organisation. In {teamName.trim() || "the new team"}{" "}
+              they'll be a manager
+              {role === "pmo" || role === "admin" ? ` (or ${roleLabel(role)})` : ""}, so they can
+              add projects and invite colleagues to it. That uses a paid seat.
+            </p>
+          )}
           <WorkspacePicker
             workspaces={workspaces}
             selected={workspaceIds}
             onChange={setWorkspaceIds}
             role={role}
+            {...(createTeam ? { legend: "Other workspaces (optional)" } : {})}
           />
           {!fits && seats && (
             <p className="rounded-md border border-health-warn/40 bg-health-warn/10 px-3 py-2 text-sm">
-              Every paid seat is in use ({seats.used} of {seats.limit}). Approve them as a viewer,
-              or add seats first.
+              Every paid seat is in use ({seats.used} of {seats.limit}).{" "}
+              {createTeam
+                ? "Add seats first, or add them to existing workspaces as a viewer."
+                : "Approve them as a viewer, or add seats first."}
             </p>
           )}
-          {mutations.decide.error && (
+          {error && (
             <p
               role="alert"
               className="rounded-md border border-health-bad/40 bg-health-bad/10 p-3 text-sm"
             >
-              {errorMessage(mutations.decide.error)}
+              {errorMessage(error)}
             </p>
           )}
         </div>
@@ -859,20 +954,20 @@ function ApproveDialog({ request, onClose }: { request: JoinRequest; onClose: ()
             Cancel
           </Button>
           <Button
-            disabled={!fits || needsWorkspace || mutations.decide.isPending}
+            disabled={!fits || needsWorkspace || needsName || pending}
             onClick={() =>
-              mutations.decide.mutate(
-                { requestId: request.id, decision: { approve: true, role, workspaceIds } },
-                {
-                  onSuccess: () => {
-                    toast.success(`${request.name} joined as ${roleLabel(role).toLowerCase()}.`);
-                    onClose();
-                  },
-                },
-              )
+              createTeam
+                ? mutations.approveNewWorkspace.mutate(
+                    { requestId: request.id, role, workspaceName: teamName.trim(), workspaceIds },
+                    { onSuccess: done },
+                  )
+                : mutations.decide.mutate(
+                    { requestId: request.id, decision: { approve: true, role, workspaceIds } },
+                    { onSuccess: done },
+                  )
             }
           >
-            Approve
+            {createTeam ? "Create team and approve" : "Approve"}
           </Button>
         </DialogFooter>
       </DialogContent>

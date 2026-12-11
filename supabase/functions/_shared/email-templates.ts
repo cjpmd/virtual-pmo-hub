@@ -18,13 +18,24 @@ export const roleLabel = (role: string) => ROLE_LABELS[role] ?? role;
 
 /** "5 November 2026", in UK time. */
 export const longDate = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).format(
-    new Date(iso),
-  );
+  new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/London",
+  }).format(new Date(iso));
 
-export function layout(preheader: string, heading: string, paragraphs: string[], button: { label: string; url: string }, footer: string) {
+export function layout(
+  preheader: string,
+  heading: string,
+  paragraphs: string[],
+  button: { label: string; url: string },
+  footer: string,
+) {
   const body = paragraphs
-    .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#1f2933;">${p}</p>`)
+    .map(
+      (p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px;color:#1f2933;">${p}</p>`,
+    )
     .join("");
   return `<!doctype html>
 <html lang="en">
@@ -94,9 +105,23 @@ export function joinRequestEmail(input: {
   requesterEmail: string;
   matchedBy: string;
   message: string | null;
+  /** GL-32: the existing team they asked to join, or the new team they asked to start. */
+  workspaceName?: string | null;
+  newWorkspaceName?: string | null;
   link: string;
 }): Rendered {
   const org = input.organisationName;
+  const team = input.newWorkspaceName
+    ? {
+        html: `They asked to start a new team, <strong>${escapeHtml(input.newWorkspaceName)}</strong>, which they would manage.`,
+        text: `They asked to start a new team, ${input.newWorkspaceName}, which they would manage.`,
+      }
+    : input.workspaceName
+      ? {
+          html: `They asked to join the <strong>${escapeHtml(input.workspaceName)}</strong> workspace.`,
+          text: `They asked to join the ${input.workspaceName} workspace.`,
+        }
+      : null;
   const who = input.requesterName?.trim() || input.requesterEmail;
   const how =
     input.matchedBy === "entra_tenant"
@@ -106,8 +131,11 @@ export function joinRequestEmail(input: {
   const paragraphs = [
     `<strong>${escapeHtml(who)}</strong> (${escapeHtml(input.requesterEmail)}) asked to join <strong>${escapeHtml(org)}</strong>. They can ask because ${how}.`,
   ];
+  if (team) paragraphs.push(team.html);
   if (input.message) paragraphs.push(`Their message: &ldquo;${escapeHtml(input.message)}&rdquo;`);
-  paragraphs.push("Nobody joins until an admin approves. Approve with a role, or decline, on the Members page.");
+  paragraphs.push(
+    "Nobody joins until an admin approves. Approve with a role, or decline, on the Members page.",
+  );
   const html = layout(
     `${who} asked to join ${org}. Approve or decline on the Members page.`,
     "New request to join",
@@ -117,6 +145,7 @@ export function joinRequestEmail(input: {
   );
   const text = [
     `${who} (${input.requesterEmail}) asked to join ${org}. They can ask because ${how}.`,
+    ...(team ? ["", team.text] : []),
     ...(input.message ? ["", `Their message: "${input.message}"`] : []),
     "",
     "Nobody joins until an admin approves. Approve with a role, or decline, on the Members page:",
