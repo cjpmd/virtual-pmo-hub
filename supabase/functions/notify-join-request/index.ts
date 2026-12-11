@@ -13,6 +13,9 @@ type Claim = {
   requester_email: string;
   matched_by: string;
   message: string | null;
+  // GL-32: the team they asked for (an existing workspace, or a new one), if any.
+  workspace_name?: string | null;
+  new_workspace_name?: string | null;
   admin_emails: string[];
 };
 
@@ -40,6 +43,8 @@ serve("notify-join-request", async (req) => {
     requesterEmail: claim.requester_email,
     matchedBy: claim.matched_by,
     message: claim.message,
+    workspaceName: claim.workspace_name ?? null,
+    newWorkspaceName: claim.new_workspace_name ?? null,
     link: `${APP_URL}/settings/members#requests`,
   });
 

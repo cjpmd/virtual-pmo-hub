@@ -10,6 +10,8 @@ export const qk = {
   memberships: (userId: string) => ["me", userId, "memberships"] as const,
   /** Organisations the signed-in user may ask to join (work package 2.1). */
   joinable: (userId: string) => ["me", userId, "joinable"] as const,
+  joinableWorkspaces: (userId: string, orgId: string) =>
+    ["me", userId, "joinable", orgId, "workspaces"] as const,
 
   org: (orgId: string) => ["org", orgId] as const,
 

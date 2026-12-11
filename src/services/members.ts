@@ -426,6 +426,8 @@ export interface JoinSettings {
   domains: JoinDomain[];
   /** GL-23: members reach the organisation only with Microsoft sign-in from its tenants. */
   microsoftSignInRequired: boolean;
+  /** GL-32: workspace admins may invite people to their workspaces and approve requests to join them. */
+  teamAdminsAddPeople: boolean;
 }
 
 export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
@@ -433,7 +435,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
     rpc(
       supabase
         .from("organisation_join_settings")
-        .select("requests_enabled, microsoft_signin_required")
+        .select("requests_enabled, microsoft_signin_required, team_admins_add_people")
         .eq("organisation_id", orgId)
         .maybeSingle(),
       "Loading join settings",
@@ -450,6 +452,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
   return {
     enabled: settings?.requests_enabled ?? false,
     microsoftSignInRequired: settings?.microsoft_signin_required ?? false,
+    teamAdminsAddPeople: settings?.team_admins_add_people ?? false,
     domains: (domains ?? []).map((row) => ({
       id: row.id,
       kind: row.kind === "entra_tenant" ? "entra_tenant" : "email_domain",
@@ -464,6 +467,23 @@ export const setJoinRequestsEnabled = (orgId: string, enabled: boolean) =>
     supabase.rpc("set_join_requests_enabled", { p_organisation_id: orgId, p_enabled: enabled }),
     "Saving the join setting",
   );
+
+/** GL-32: let workspace (team) admins invite people and approve requests for their workspaces. */
+export const setTeamAdminsAddPeople = (orgId: string, enabled: boolean) =>
+  rpc(
+    supabase.rpc("set_team_admins_add_people", { p_organisation_id: orgId, p_enabled: enabled }),
+    "Saving the team admin setting",
+  );
+
+/** GL-32: workspaces the signed-in person can add people to as their admin (empty when none). */
+export async function listMyTeamAdminWorkspaces(orgId: string): Promise<string[]> {
+  return (
+    (await rpc(
+      supabase.rpc("my_team_admin_workspaces", { p_organisation_id: orgId }),
+      "Loading your teams",
+    )) ?? []
+  );
+}
 
 export const addJoinDomain = (orgId: string, kind: JoinDomain["kind"]) =>
   rpc(
@@ -497,6 +517,11 @@ export interface JoinRequest {
   matchedBy: "email_domain" | "entra_tenant";
   message: string | null;
   createdAt: string;
+  /** GL-32: the existing workspace they asked to join, if any (null if it was deleted since). */
+  workspaceId: string | null;
+  workspaceName: string | null;
+  /** GL-32: the new workspace they asked for, if any. */
+  newWorkspaceName: string | null;
 }
 
 /** Pending requests to join (admins). */
@@ -504,19 +529,32 @@ export async function listJoinRequests(orgId: string): Promise<JoinRequest[]> {
   const rows = await rpc(
     supabase
       .from("organisation_join_requests")
-      .select("id, profile_id, email, matched_by, message, created_at")
+      .select(
+        "id, profile_id, email, matched_by, message, created_at, workspace_id, new_workspace_name",
+      )
       .eq("organisation_id", orgId)
       .eq("status", "pending")
       .order("created_at"),
     "Loading join requests",
   );
   const ids = (rows ?? []).map((row) => row.profile_id);
-  const profiles = ids.length
-    ? await rpc(
-        supabase.from("profiles").select("id, display_name").in("id", ids),
-        "Loading join requests",
-      )
-    : [];
+  const workspaceIds = [
+    ...new Set((rows ?? []).flatMap((row) => (row.workspace_id ? [row.workspace_id] : []))),
+  ];
+  const [profiles, workspaces] = await Promise.all([
+    ids.length
+      ? rpc(
+          supabase.from("profiles").select("id, display_name").in("id", ids),
+          "Loading join requests",
+        )
+      : [],
+    workspaceIds.length
+      ? rpc(
+          supabase.from("workspaces").select("id, name").in("id", workspaceIds),
+          "Loading join requests",
+        )
+      : [],
+  ]);
   return (rows ?? []).map((row) => ({
     id: row.id,
     profileId: row.profile_id,
@@ -525,14 +563,26 @@ export async function listJoinRequests(orgId: string): Promise<JoinRequest[]> {
     matchedBy: row.matched_by === "entra_tenant" ? "entra_tenant" : "email_domain",
     message: row.message,
     createdAt: row.created_at,
+    workspaceId: row.workspace_id,
+    workspaceName: workspaces?.find((workspace) => workspace.id === row.workspace_id)?.name ?? null,
+    newWorkspaceName: row.new_workspace_name,
   }));
 }
 
-export const decideJoinRequest = (
+/**
+ * GL-32: emails the person that they've been approved (best effort: the approval already stands,
+ * and the waiting page lets them in either way). The edge function sends it at most once.
+ */
+const notifyApproved = (requestId: string) =>
+  invokeFunction("notify-join-approved", { requestId }, "Couldn't email the person.").catch(
+    () => undefined,
+  );
+
+export async function decideJoinRequest(
   requestId: string,
   decision: { approve: true; role: AppRole; workspaceIds: string[] } | { approve: false },
-) =>
-  rpc(
+) {
+  await rpc(
     supabase.rpc("decide_join_request", {
       p_request_id: requestId,
       p_approve: decision.approve,
@@ -542,6 +592,30 @@ export const decideJoinRequest = (
     }),
     decision.approve ? "Approving the request" : "Declining the request",
   );
+  if (decision.approve) await notifyApproved(requestId);
+}
+
+/**
+ * GL-32: approves a request by creating a new workspace (by default the name they asked for). The
+ * person joins the organisation with `role` and manages the new workspace; `workspaceIds` adds them
+ * to other workspaces with `role` too. Returns the new workspace's id.
+ */
+export async function approveJoinRequestNewWorkspace(
+  requestId: string,
+  input: { role: AppRole; workspaceName: string; workspaceIds: string[] },
+) {
+  const workspaceId = await rpc(
+    supabase.rpc("approve_join_request_new_workspace", {
+      p_request_id: requestId,
+      p_role: input.role,
+      p_workspace_name: input.workspaceName,
+      p_workspace_ids: input.workspaceIds,
+    }),
+    "Approving the request",
+  );
+  await notifyApproved(requestId);
+  return workspaceId;
+}
 
 export interface JoinableOrganisation {
   organisationId: string;
@@ -566,12 +640,44 @@ export async function findJoinableOrganisations(): Promise<JoinableOrganisation[
   }));
 }
 
+/** GL-32: the roles a team admin can give (the database refuses anything higher). */
+export const TEAM_ADMIN_ROLES: AppRole[] = ["viewer", "contributor", "manager"];
+
+export interface JoinableWorkspace {
+  id: string;
+  name: string;
+  description: string | null;
+}
+
+/** GL-32: the active workspaces of an organisation the signed-in user may ask to join. */
+export async function listJoinableWorkspaces(orgId: string): Promise<JoinableWorkspace[]> {
+  const rows = await rpc(
+    supabase.rpc("joinable_workspaces", { p_organisation_id: orgId }),
+    "Loading the organisation's workspaces",
+  );
+  return (rows ?? []).map((row) => ({
+    id: row.workspace_id,
+    name: row.name,
+    description: row.description || null,
+  }));
+}
+
+/** GL-32: which workspace a request is for: an existing one, a new one, or none (the admin picks). */
+export type JoinTeamChoice =
+  { kind: "existing"; workspaceId: string } | { kind: "new"; name: string } | { kind: "none" };
+
 /** Sends the request, then asks notify-join-request to email the admins (best effort). */
-export async function requestToJoin(orgId: string, message: string) {
+export async function requestToJoin(
+  orgId: string,
+  message: string,
+  team: JoinTeamChoice = { kind: "none" },
+) {
   const requestId = await rpc(
-    supabase.rpc("request_to_join", {
+    supabase.rpc("request_to_join_team", {
       p_organisation_id: orgId,
       ...(message.trim() ? { p_message: message.trim() } : {}),
+      ...(team.kind === "existing" ? { p_workspace_id: team.workspaceId } : {}),
+      ...(team.kind === "new" ? { p_new_workspace_name: team.name.trim() } : {}),
     }),
     "Sending your request",
   );
@@ -583,16 +689,26 @@ export async function requestToJoin(orgId: string, message: string) {
 
 /** The signed-in user's latest pending request to an organisation, for withdrawing it. */
 export async function myPendingJoinRequest(orgId: string, userId: string): Promise<string | null> {
+  return (await myPendingJoinRequestDetails(orgId, userId))?.id ?? null;
+}
+
+/** GL-32: the signed-in user's pending request, with the team they asked for. */
+export async function myPendingJoinRequestDetails(
+  orgId: string,
+  userId: string,
+): Promise<{ id: string; workspaceId: string | null; newWorkspaceName: string | null } | null> {
   const row = await rpc(
     supabase
       .from("organisation_join_requests")
-      .select("id")
+      .select("id, workspace_id, new_workspace_name")
       .eq("organisation_id", orgId)
       .eq("profile_id", userId)
       .eq("status", "pending")
       .maybeSingle(),
   );
-  return row?.id ?? null;
+  return row
+    ? { id: row.id, workspaceId: row.workspace_id, newWorkspaceName: row.new_workspace_name }
+    : null;
 }
 
 export const withdrawJoinRequest = (requestId: string) =>

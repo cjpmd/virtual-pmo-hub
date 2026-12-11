@@ -28,7 +28,9 @@ import {
 import { atLeast, type AppRole } from "@/services/auth";
 import { useSettings } from "@/services/settings";
 import type { Workspace } from "@/services/workspaces";
+import { useTeamAdminWorkspaces } from "@/hooks/use-members";
 import { Field, SettingsCard } from "./settings-shell";
+import { TeamAdminPanel } from "./team-admin-panel";
 
 const ROLES: { value: AppRole; label: string }[] = [
   { value: "viewer", label: "Viewer" },
@@ -278,6 +280,9 @@ function WorkspaceMembers({ workspaces }: { workspaces: Workspace[] }) {
   // Organisation admins and the workspace's admins (an archived workspace caps them at viewer).
   const canManage =
     !!workspace && atLeast(roles.find((row) => row.workspaceId === workspace.id)?.role, "admin");
+  // GL-32: this workspace's admins can also invite and approve, when the organisation allows it.
+  const teamAdminWorkspaces = useTeamAdminWorkspaces().data ?? [];
+  const teamAdmin = !!workspace && teamAdminWorkspaces.includes(workspace.id);
   const members = useWorkspaceMembers(workspace?.id);
   const mutations = useWorkspaceMemberMutations(workspace?.id ?? "");
   const [newMember, setNewMember] = useState("");
@@ -440,6 +445,7 @@ function WorkspaceMembers({ workspaces }: { workspaces: Workspace[] }) {
           </Button>
         </form>
       )}
+      {teamAdmin && workspace && !workspace.archivedAt && <TeamAdminPanel workspace={workspace} />}
     </SettingsCard>
   );
 }

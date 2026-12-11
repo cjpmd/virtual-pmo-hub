@@ -9525,7 +9525,9 @@ export type Database = {
       }
       organisation_join_requests: {
         Row: {
+          approval_notified_at: string | null
           created_at: string
+          created_workspace_id: string | null
           decided_at: string | null
           decided_by: string | null
           decided_role: Database["public"]["Enums"]["app_role"] | null
@@ -9533,14 +9535,18 @@ export type Database = {
           id: string
           matched_by: string
           message: string | null
+          new_workspace_name: string | null
           notified_at: string | null
           organisation_id: string
           profile_id: string
           status: string
           updated_at: string
+          workspace_id: string | null
         }
         Insert: {
+          approval_notified_at?: string | null
           created_at?: string
+          created_workspace_id?: string | null
           decided_at?: string | null
           decided_by?: string | null
           decided_role?: Database["public"]["Enums"]["app_role"] | null
@@ -9548,14 +9554,18 @@ export type Database = {
           id?: string
           matched_by: string
           message?: string | null
+          new_workspace_name?: string | null
           notified_at?: string | null
           organisation_id: string
           profile_id: string
           status?: string
           updated_at?: string
+          workspace_id?: string | null
         }
         Update: {
+          approval_notified_at?: string | null
           created_at?: string
+          created_workspace_id?: string | null
           decided_at?: string | null
           decided_by?: string | null
           decided_role?: Database["public"]["Enums"]["app_role"] | null
@@ -9563,13 +9573,22 @@ export type Database = {
           id?: string
           matched_by?: string
           message?: string | null
+          new_workspace_name?: string | null
           notified_at?: string | null
           organisation_id?: string
           profile_id?: string
           status?: string
           updated_at?: string
+          workspace_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "organisation_join_requests_created_workspace_fk"
+            columns: ["created_workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
           {
             foreignKeyName: "organisation_join_requests_decided_by_fkey"
             columns: ["decided_by"]
@@ -9591,6 +9610,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "organisation_join_requests_workspace_fk"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
         ]
       }
       organisation_join_settings: {
@@ -9603,6 +9629,7 @@ export type Database = {
           requests_enabled: boolean
           session_idle_minutes: number | null
           session_max_hours: number | null
+          team_admins_add_people: boolean
           two_step_required: boolean
           updated_at: string
           updated_by: string | null
@@ -9616,6 +9643,7 @@ export type Database = {
           requests_enabled?: boolean
           session_idle_minutes?: number | null
           session_max_hours?: number | null
+          team_admins_add_people?: boolean
           two_step_required?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -9629,6 +9657,7 @@ export type Database = {
           requests_enabled?: boolean
           session_idle_minutes?: number | null
           session_max_hours?: number | null
+          team_admins_add_people?: boolean
           two_step_required?: boolean
           updated_at?: string
           updated_by?: string | null
@@ -20629,6 +20658,15 @@ export type Database = {
         Args: { p_modules?: string[]; p_org: string; p_pack: string }
         Returns: Json
       }
+      approve_join_request_new_workspace: {
+        Args: {
+          p_request_id: string
+          p_role?: Database["public"]["Enums"]["app_role"]
+          p_workspace_ids?: string[]
+          p_workspace_name?: string
+        }
+        Returns: string
+      }
       approve_report: {
         Args: { p_report_id: string }
         Returns: {
@@ -20687,6 +20725,10 @@ export type Database = {
           p_tier: Database["public"]["Enums"]["project_tier"]
         }
         Returns: string
+      }
+      claim_join_approval_notification: {
+        Args: { p_actor: string; p_request_id: string }
+        Returns: Json
       }
       claim_join_request_notification: {
         Args: { p_request_id: string; p_requester: string }
@@ -21121,6 +21163,14 @@ export type Database = {
       }
       join_demo_as_viewer: { Args: never; Returns: string }
       join_demo_organisation: { Args: never; Returns: string }
+      joinable_workspaces: {
+        Args: { p_organisation_id: string }
+        Returns: {
+          description: string
+          name: string
+          workspace_id: string
+        }[]
+      }
       link_person_to_member: {
         Args: { p_profile: string; p_resource: string }
         Returns: undefined
@@ -21191,6 +21241,10 @@ export type Database = {
           report_id: string
           title: string
         }[]
+      }
+      my_team_admin_workspaces: {
+        Args: { p_organisation_id: string }
+        Returns: string[]
       }
       my_workspace_roles: {
         Args: never
@@ -21544,6 +21598,15 @@ export type Database = {
         Args: { p_message?: string; p_organisation_id: string }
         Returns: string
       }
+      request_to_join_team: {
+        Args: {
+          p_message?: string
+          p_new_workspace_name?: string
+          p_organisation_id: string
+          p_workspace_id?: string
+        }
+        Returns: string
+      }
       rescore_risks: { Args: { p_items: Json; p_org: string }; Returns: number }
       resend_invite: { Args: { p_invite_id: string }; Returns: undefined }
       return_report: {
@@ -21785,6 +21848,10 @@ export type Database = {
           p_max_hours: number
           p_organisation_id: string
         }
+        Returns: undefined
+      }
+      set_team_admins_add_people: {
+        Args: { p_enabled: boolean; p_organisation_id: string }
         Returns: undefined
       }
       set_two_step_required: {

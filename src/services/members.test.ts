@@ -7,6 +7,8 @@ import { FunctionCallError, kindForStatus } from "./functions";
 import {
   acceptInvite,
   addSeats,
+  approveJoinRequestNewWorkspace,
+  decideJoinRequest,
   inviteState,
   paidSeatsNeeded,
   parseSeatUsage,
@@ -225,5 +227,43 @@ describe("nextLocation", () => {
       search: { token: "abc-_1" },
     });
     expect(nextLocation("/portfolio")).toEqual({ to: "/portfolio", search: {} });
+  });
+});
+
+describe("approval email (GL-32)", () => {
+  beforeEach(() => {
+    rpc.mockReset();
+    invoke.mockReset();
+  });
+
+  it("emails the person after an approval, but not after a decline", async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    invoke.mockResolvedValue({ data: { notified: 1 }, error: null });
+    await decideJoinRequest("req-1", { approve: true, role: "viewer", workspaceIds: ["ws-1"] });
+    expect(invoke).toHaveBeenCalledWith("notify-join-approved", { body: { requestId: "req-1" } });
+    invoke.mockClear();
+    await decideJoinRequest("req-2", { approve: false });
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("keeps the approval when the email fails", async () => {
+    rpc.mockResolvedValue({ data: "ws-new", error: null });
+    invoke.mockResolvedValue({
+      data: null,
+      error: { context: new Response("{}", { status: 500 }) },
+    });
+    await expect(
+      approveJoinRequestNewWorkspace("req-3", {
+        role: "viewer",
+        workspaceName: "Corporate PMO",
+        workspaceIds: [],
+      }),
+    ).resolves.toBe("ws-new");
+    expect(rpc).toHaveBeenCalledWith("approve_join_request_new_workspace", {
+      p_request_id: "req-3",
+      p_role: "viewer",
+      p_workspace_name: "Corporate PMO",
+      p_workspace_ids: [],
+    });
   });
 });

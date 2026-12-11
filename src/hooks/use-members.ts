@@ -7,6 +7,7 @@ import type { AppRole } from "@/services/auth";
 import {
   addJoinDomain,
   addSeats,
+  approveJoinRequestNewWorkspace,
   cancelScheduledChange,
   changeMemberRole,
   decideJoinRequest,
@@ -15,6 +16,7 @@ import {
   listInvites,
   listJoinRequests,
   listMembers,
+  listMyTeamAdminWorkspaces,
   removeJoinDomain,
   removeMember,
   resendInvite,
@@ -24,6 +26,7 @@ import {
   sendInvites,
   setJoinRequestsEnabled,
   setMicrosoftSignInRequired,
+  setTeamAdminsAddPeople,
   type JoinDomain,
 } from "@/services/members";
 import { qk } from "@/services/query-keys";
@@ -67,6 +70,38 @@ export function useJoinRequests() {
     queryFn: () => listJoinRequests(orgId),
     enabled: isAdmin,
     staleTime: 60_000,
+  });
+}
+
+/**
+ * GL-32: workspaces the signed-in person runs as a team admin, when the organisation lets team
+ * admins add people. Empty for everyone else.
+ */
+export function useTeamAdminWorkspaces() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...qk.members.all(orgId), "team-admin"],
+    queryFn: () => listMyTeamAdminWorkspaces(orgId),
+    staleTime: 60_000,
+  });
+}
+
+/** GL-32: the requests and invitations a team admin can see (RLS limits them to their teams). */
+export function useTeamJoinRequests(enabled: boolean) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...qk.members.joinRequests(orgId), "team"],
+    queryFn: () => listJoinRequests(orgId),
+    enabled,
+  });
+}
+
+export function useTeamInvites(enabled: boolean) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...qk.members.invites(orgId), "team"],
+    queryFn: () => listInvites(orgId),
+    enabled,
   });
 }
 
@@ -119,6 +154,16 @@ export function useMemberMutations() {
       }) => decideJoinRequest(input.requestId, input.decision),
       onSettled: refresh,
     }),
+    approveNewWorkspace: useMutation({
+      meta: { silent: true },
+      mutationFn: (input: {
+        requestId: string;
+        role: AppRole;
+        workspaceName: string;
+        workspaceIds: string[];
+      }) => approveJoinRequestNewWorkspace(input.requestId, input),
+      onSettled: refresh,
+    }),
     setJoinEnabled: useMutation({
       meta: { silent: true },
       mutationFn: (enabled: boolean) => setJoinRequestsEnabled(orgId, enabled),
@@ -132,6 +177,11 @@ export function useMemberMutations() {
     removeDomain: useMutation({
       meta: { silent: true },
       mutationFn: removeJoinDomain,
+      onSettled: refresh,
+    }),
+    setTeamAdminsAddPeople: useMutation({
+      meta: { silent: true },
+      mutationFn: (enabled: boolean) => setTeamAdminsAddPeople(orgId, enabled),
       onSettled: refresh,
     }),
     setMicrosoftSignInRequired: useMutation({

@@ -21,7 +21,8 @@ import { acceptTerms } from "@/services/terms";
 import { errorMessage } from "@/services/service-error";
 import { cn } from "@/lib/utils";
 import { orgFromDomain } from "@/lib/org-name";
-import { JoinableOrganisations } from "@/components/auth/joinable-organisations";
+import { JoinOrganisation } from "@/components/auth/join-organisation";
+import { findJoinableOrganisations } from "@/services/members";
 import { defaultLifecyclePhases } from "@/data/lifecycle";
 import { financialYearStartFor, sectors, type Sector } from "@/data/sectors";
 import { applySectorPack } from "@/services/modules";
@@ -81,11 +82,23 @@ function SetupPage() {
 function Setup({ userId, email }: { userId: string; email: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  // GL-32: organisations the person may ask to join (their email domain or Microsoft account).
+  const joinable = useQuery({
+    queryKey: qk.joinable(userId),
+    queryFn: findJoinableOrganisations,
+    // While a request waits, look again every 30 seconds so an approval opens the organisation.
+    refetchInterval: (query) =>
+      query.state.data?.some((org) => org.requestStatus === "pending") ? 30_000 : false,
+  });
+  const waiting = !!joinable.data?.some((org) => org.requestStatus === "pending");
   // Own key: qk.memberships holds the organisation provider's { profile, organisations } shape.
   const memberships = useQuery({
     queryKey: [...qk.memberships(userId), "signup"],
     queryFn: () => listMemberships(userId),
+    refetchInterval: waiting ? 30_000 : false,
   });
+  // GL-32: "Set up a separate organisation" chosen on the join screen.
+  const [separate, setSeparate] = useState(false);
   const domain = email.split("@")[1] ?? "";
   const [step, setStep] = useState(0);
   const [another, setAnother] = useState(false);
@@ -153,7 +166,8 @@ function Setup({ userId, email }: { userId: string; email: string }) {
   const steps = ["Organisation", "Sector", "Region and money", "Lifecycle", "Get started"];
   const sel = "h-9 w-full rounded-md border bg-background px-2 text-sm";
 
-  if (memberships.isPending) return <Splash label="Checking your organisations…" />;
+  if (memberships.isPending || joinable.isPending)
+    return <Splash label="Checking your organisations…" />;
   // Demo viewers count as having no organisation of their own yet.
   const existing = (memberships.data ?? []).filter((item) => !item.isDemo);
   if (existing.length && step < 4 && !another)
@@ -172,6 +186,29 @@ function Setup({ userId, email }: { userId: string; email: string }) {
           </Button>
         </div>
       </CentredCard>
+    );
+
+  // GL-32: their organisation is already here: join a team, start one, or (on request) set up a
+  // separate organisation through the wizard below.
+  if (!separate && step === 0 && joinable.data?.length)
+    return (
+      <div className="grid min-h-screen place-items-center bg-muted/40 p-6">
+        <div className="w-full max-w-2xl rounded-xl border border-border/70 bg-card p-8 shadow-sm">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
+            Join your organisation
+          </p>
+          <JoinOrganisation
+            userId={userId}
+            organisations={joinable.data}
+            onSeparate={() => setSeparate(true)}
+            onCheckAccess={() => {
+              void memberships.refetch();
+              void joinable.refetch();
+            }}
+          />
+          <p className="mt-6 text-xs text-muted-foreground">Signed in as {email}.</p>
+        </div>
+      </div>
     );
 
   return (
@@ -202,7 +239,6 @@ function Setup({ userId, email }: { userId: string; email: string }) {
         <div className="mt-6 min-h-56 space-y-4">
           {step === 0 && (
             <>
-              <JoinableOrganisations userId={userId} />
               <h1 className="text-2xl font-semibold">Name your organisation</h1>
               <p className="text-sm text-muted-foreground">
                 {suggestedName && "Suggested from your email address. "}Colleagues see this name
@@ -414,8 +450,11 @@ function Setup({ userId, email }: { userId: string; email: string }) {
         <div className="mt-6 flex justify-between">
           <Button
             variant="ghost"
-            disabled={step === 0 || step === 4 || create.isPending}
-            onClick={() => setStep((s) => s - 1)}
+            // GL-32: from step 0, Back returns to the join screen when there's an organisation to join.
+            disabled={
+              (step === 0 && !(separate && joinable.data?.length)) || step === 4 || create.isPending
+            }
+            onClick={() => (step === 0 ? setSeparate(false) : setStep((s) => s - 1))}
           >
             Back
           </Button>
