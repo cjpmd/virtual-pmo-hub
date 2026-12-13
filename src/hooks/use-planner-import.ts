@@ -7,10 +7,12 @@ import { qk } from "@/services/query-keys";
 import {
   disconnectPlanner,
   getPlannerAccount,
+  getPlannerSettings,
   getProjectPlannerLink,
   linkPlannerPlan,
   listMyPlans,
   listPlannerLinks,
+  setPlannerCreatePeople,
   syncPlannerPlan,
   takeOverPlannerSync,
   syncSummary,
@@ -57,6 +59,15 @@ export function useProjectPlannerLink(projectId: string) {
   });
 }
 
+export function usePlannerSettings() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: qk.planner.settings(orgId),
+    queryFn: () => getPlannerSettings(orgId),
+    enabled: plannerImport,
+  });
+}
+
 export function usePlannerMutations() {
   const orgId = useOrgId();
   const queryClient = useQueryClient();
@@ -65,6 +76,8 @@ export function usePlannerMutations() {
     if (projectId) {
       void queryClient.invalidateQueries({ queryKey: qk.projects.tasks(orgId, projectId) });
       void queryClient.invalidateQueries({ queryKey: ["org", orgId, "projects"] });
+      // A sync can add people from Planner (no ORMO login).
+      void queryClient.invalidateQueries({ queryKey: ["org", orgId, "resources"] });
     }
   };
   return {
@@ -81,6 +94,10 @@ export function usePlannerMutations() {
     unlink: useMutation({
       mutationFn: unlinkPlannerPlan,
       onSettled: (_d, _e, projectId) => refresh(projectId),
+    }),
+    setCreatePeople: useMutation({
+      mutationFn: (on: boolean) => setPlannerCreatePeople(orgId, on),
+      onSettled: () => refresh(),
     }),
     takeOver: useMutation({
       mutationFn: takeOverPlannerSync,

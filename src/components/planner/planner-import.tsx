@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,6 +39,7 @@ import {
   usePlannerLinks,
   useImportPlan,
   usePlannerMutations,
+  usePlannerSettings,
   useProjectPlannerLink,
 } from "@/hooks/use-planner-import";
 import { useFormat } from "@/lib/format";
@@ -154,6 +156,50 @@ export function PlannerAccountPanel() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </div>
+  );
+}
+
+/**
+ * Settings › Integrations (admins edit): add Planner assignees who aren't in People as people
+ * without an ORMO login, so tasks keep their assignees. On by default.
+ */
+export function PlannerPeopleSetting({ canEdit }: { canEdit: boolean }) {
+  const settings = usePlannerSettings();
+  const mutations = usePlannerMutations();
+  const writable = useOrgWritable();
+  const on = settings.data?.createPeople ?? true;
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div className="space-y-1 text-sm">
+        <label htmlFor="planner-create-people" className="font-medium">
+          Add Planner assignees to People
+        </label>
+        <p className="text-muted-foreground">
+          When a task is assigned in Planner to someone who isn't in ORMO, add them to Resources ›
+          People with their Microsoft name and email, without an ORMO login, so the task keeps its
+          assignee. If they join ORMO later with that email, the record becomes theirs. Off: those
+          assignments are left off the task.
+        </p>
+      </div>
+      <Switch
+        id="planner-create-people"
+        checked={on}
+        disabled={
+          !canEdit || !writable || settings.isLoading || mutations.setCreatePeople.isPending
+        }
+        onCheckedChange={(value) =>
+          mutations.setCreatePeople.mutate(value, {
+            onSuccess: () =>
+              toast.success(
+                value
+                  ? "Planner assignees will be added to People"
+                  : "Planner assignees won't be added",
+              ),
+            onError: (e) => toast.error(e.message),
+          })
+        }
+      />
     </div>
   );
 }
@@ -375,7 +421,7 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
             : "Not synced yet"}
           {" · "}Change tasks in Planner; ORMO picks changes up every 15 minutes.
           {data.unmatchedAssignees > 0 &&
-            ` ${data.unmatchedAssignees} assignment${data.unmatchedAssignees === 1 ? "" : "s"} didn't match anyone in ORMO by email.`}
+            ` ${data.unmatchedAssignees} assignment${data.unmatchedAssignees === 1 ? "" : "s"} couldn't be matched to a person.`}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">

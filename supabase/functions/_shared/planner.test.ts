@@ -13,6 +13,7 @@ import {
   mapTasks,
   needsReconnect,
   pkceChallenge,
+  plannerUser,
   toLocalDate,
   tokenRequestBody,
   userEmail,
@@ -148,6 +149,14 @@ describe("mapping Planner to ORMO", () => {
     expect(userEmail({ mail: null, userPrincipalName: "b@contoso.com" })).toBe("b@contoso.com");
     expect(userEmail({ userPrincipalName: "guest_gmail.com#EXT#@contoso.onmicrosoft.com" })).toBeNull();
     expect(userEmail(null)).toBeNull();
+  });
+  it("passes each assignee's email and Microsoft name", () => {
+    expect(plannerUser({ mail: "A.Person@Dundee.ac.uk", displayName: "  A Person " })).toEqual({
+      email: "a.person@dundee.ac.uk",
+      name: "A Person",
+    });
+    expect(plannerUser({ userPrincipalName: "b@contoso.com", displayName: "" })).toEqual({ email: "b@contoso.com", name: null });
+    expect(plannerUser({ userPrincipalName: "guest_gmail.com#EXT#@contoso.onmicrosoft.com", displayName: "Guest" })).toBeNull();
   });
   it("lists Basic plans only, sorted by title", () => {
     expect(

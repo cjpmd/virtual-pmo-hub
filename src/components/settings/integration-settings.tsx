@@ -1,6 +1,10 @@
-import { SettingsCard } from "@/components/settings/settings-shell";
+import { SettingsCard, useCanEditSettings } from "@/components/settings/settings-shell";
 import { IntegrationsWorkspace } from "@/components/integrations/integrations-workspace";
-import { PlannerAccountPanel, PlannerLinksList } from "@/components/planner/planner-import";
+import {
+  PlannerAccountPanel,
+  PlannerLinksList,
+  PlannerPeopleSetting,
+} from "@/components/planner/planner-import";
 import { useProjects } from "@/hooks/use-hierarchy";
 import { plannerImport, plannerSync } from "@/lib/features";
 
@@ -19,6 +23,7 @@ export function IntegrationSettings() {
 /** Planner import (one-way): your Microsoft account, and the plans linked to projects. */
 function PlannerImportSettings() {
   const projects = useProjects().data ?? [];
+  const isAdmin = useCanEditSettings("admin");
   return (
     <div className="space-y-6">
       <SettingsCard
@@ -33,7 +38,10 @@ function PlannerImportSettings() {
         description="Projects whose tasks come from a Planner Basic plan. They update every 15 minutes; tasks are changed in Planner. Unlink a plan from the project's Plan › Tasks."
         editable
       >
-        <PlannerLinksList projects={projects} />
+        <div className="space-y-4">
+          <PlannerPeopleSetting canEdit={isAdmin} />
+          <PlannerLinksList projects={projects} />
+        </div>
       </SettingsCard>
     </div>
   );

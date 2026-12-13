@@ -21506,6 +21506,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      planner_settings: { Args: { p_org: string }; Returns: Json }
       planner_sync_failed: {
         Args: { p_error: string; p_project: string }
         Returns: undefined
@@ -22039,6 +22040,10 @@ export type Database = {
       }
       set_organisation_module: {
         Args: { p_enabled: boolean; p_key: string; p_org: string }
+        Returns: Json
+      }
+      set_planner_create_people: {
+        Args: { p_on: boolean; p_org: string }
         Returns: Json
       }
       set_programme_share_access: {

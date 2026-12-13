@@ -13,7 +13,7 @@ edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off by def
 
 - **Each person connects their own work account** (delegated permissions, authorisation code +
   PKCE, `/organizations` authority so personal accounts can't connect). Scopes: `Tasks.Read`,
-  `User.ReadBasic.All`, `offline_access`, `openid profile email`. Neither Graph scope needs admin
+  `User.ReadBasic.All` (to read assignees' names and emails), `offline_access`, `openid profile email`. Neither Graph scope needs admin
   consent by default, but most universities and NHS trusts block user consent, so expect their
   Microsoft 365 admin to approve the app once ("Request admin approval" appears on Microsoft's
   screen).
@@ -25,9 +25,13 @@ edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off by def
   account" and anyone who can edit the project can choose **Use my Microsoft account**.
 - **Sync** (`planner_apply_sync`, one transaction per plan): buckets matched by Planner id
   (duplicate names get " (2)"); tasks matched by Planner id, updated only when Planner's etag
-  changed; tasks gone from Planner are soft-deleted (and restored if they come back); assignees
-  matched to the organisation's people **by email** (mail, else UPN; guests never) and counted when
-  nobody matches. Percent complete → status (0 not started, 1–99 in progress, 100 done); Planner
+  changed; tasks gone from Planner are soft-deleted (and restored if they come back).
+- **Assignees** are matched to the organisation's people **by email** (mail, else UPN; guests
+  never). Anyone not in People is **added as a person without an ORMO login** (GL-30) with their
+  Microsoft display name and email, bookable, so tasks keep their assignees and show in resource
+  planning. If they later join ORMO with that email, the record becomes theirs. Admins can switch
+  this off in Settings › Integrations ("Add Planner assignees to People"); then those assignments
+  are left off the task. Assignees with no usable email are counted on the project's banner. Percent complete → status (0 not started, 1–99 in progress, 100 done); Planner
   priority 0–1 critical, 2–4 high, 5–7 moderate, 8–10 low; dates as Europe/London calendar days.
 - **Planner owns the synced fields.** A trigger refuses people's changes to a synced task's title,
   status, percent, dates, bucket, priority, deletion and assignees (hint `planner_managed`); ORMO-only
@@ -70,7 +74,10 @@ edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off by def
 - New project → Task source → Import from Microsoft Planner → pick the plan → create. The project's
   Plan › Tasks shows the banner and the plan's buckets and tasks; a toast reports the counts.
 - Change a task in Planner (title, % complete, due date, assignee, move bucket) → Sync now → it
-  updates. Delete a task in Planner → it disappears from ORMO.
+  updates.
+- Assign a Planner task to someone who isn't in ORMO → after the sync they're in Resources › People
+  with a "No ORMO login" chip and on the task. Switch "Add Planner assignees to People" off, assign
+  someone else new, sync → they aren't added and the banner counts an unmatched assignment. Delete a task in Planner → it disappears from ORMO.
 - Try to edit a synced task in ORMO → "These tasks come from Microsoft Planner".
 - An existing project → Plan › Tasks → Import from Planner → its own tasks stay, the plan's arrive.
 - Unlink → tasks stay and become editable.

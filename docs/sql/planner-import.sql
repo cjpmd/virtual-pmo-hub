@@ -12,12 +12,15 @@
 --      contribute share), while the organisation is writable.
 --   D4 Planner owns title, status, %, dates, bucket, priority, deletion and assignees of synced
 --      tasks; ORMO-only fields stay editable. Plan › Tasks is read-only for a linked project.
---   D5 Assignees matched by email to existing people; no new people are created for unmatched ones.
+--   D5 Assignees matched by email to existing people; anyone missing is added as a person without
+--      an ORMO login (GL-30) with their Microsoft name, unless an admin switches that off in
+--      Settings › Integrations (organisations.settings.planner.create_people, default on).
 --   D6 Tasks deleted in Planner are soft-deleted in ORMO; unlinking keeps tasks as native tasks.
 --   D7 Every 15 minutes (vpmo-planner-sync), plans not synced for 10 minutes, 25 per run.
 --
 -- Checks after applying (read-only):
 --   select count(*) from public.planner_plan_imports;                        -- 0
+--   select public.planner_settings(id) from public.organisations limit 1;   -- null unless you're a member
 --   select jobname, schedule from cron.job where jobname = 'vpmo-planner-sync';
 --   select has_function_privilege('authenticated', 'public.planner_apply_sync(uuid,text,jsonb,jsonb,jsonb)', 'execute'); -- false
 
@@ -34,6 +37,9 @@
 --                                  plan), synced as the person who linked it. Read by workspace
 --                                  members (and project shares); written only by the RPCs below.
 --   project_buckets.external_id    the Planner bucket id, so renamed buckets keep their tasks.
+--   Assignees                      matched to people by email; anyone missing is added as a person
+--                                  without an ORMO login (GL-30) unless an admin switches it off
+--                                  (organisations.settings.planner.create_people, default on).
 --   work_items_15_planner_managed  people can't change the Planner-owned fields of a synced task
 --                                  (hint planner_managed); ORMO-only fields (milestone, sprint, story
 --                                  points, labels, rank) stay editable.
@@ -197,6 +203,54 @@ revoke execute on function private.planner_assignee_guard() from public, anon;
 
 create trigger work_item_assignees_15_planner_managed before insert or delete on public.work_item_assignees
   for each row execute function private.planner_assignee_guard();
+
+-- 4b. Organisation setting: add unmatched Planner assignees as people ------------------------------
+
+-- organisations.settings.planner.create_people; on unless an admin switches it off.
+create function private.planner_creates_people(p_org uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((select (o.settings #>> '{planner,create_people}')::boolean
+                   from public.organisations o where o.id = p_org), true);
+$$;
+revoke execute on function private.planner_creates_people(uuid) from public, anon;
+
+create function public.planner_settings(p_org uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select case when p_org = any ((select private.my_org_ids())::uuid[])
+    then jsonb_build_object('create_people', private.planner_creates_people(p_org)) end;
+$$;
+revoke execute on function public.planner_settings(uuid) from public, anon;
+grant execute on function public.planner_settings(uuid) to authenticated;
+
+create function public.set_planner_create_people(p_org uuid, p_on boolean)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not (p_org = any ((select private.my_org_ids('admin'))::uuid[])) then
+    raise exception 'Only organisation admins can change this.' using errcode = '42501';
+  end if;
+  update public.organisations
+     set settings = jsonb_set(coalesce(settings, '{}'::jsonb), '{planner}',
+                              coalesce(settings -> 'planner', '{}'::jsonb) || jsonb_build_object('create_people', coalesce(p_on, true)))
+   where id = p_org;
+  return jsonb_build_object('create_people', coalesce(p_on, true));
+end;
+$$;
+revoke execute on function public.set_planner_create_people(uuid, boolean) from public, anon;
+grant execute on function public.set_planner_create_people(uuid, boolean) to authenticated;
 
 -- 5. People's RPCs --------------------------------------------------------------------------------
 
@@ -484,8 +538,11 @@ $$;
 
 -- Apply one plan's state. p_buckets: [{id, name, order}]; p_tasks: [{id, etag, title, bucket_id,
 -- percent, priority (0-10), start (date), due (date), order (number), assignees: [graph user id]}];
--- p_users: {graph user id: email}. Tasks no longer in the plan are soft-deleted; assignees are
--- matched to the organisation's people by email (unmatched ones are counted, not created).
+-- p_users: {graph user id: {email, name}} (a plain email string is accepted too). Tasks no longer in
+-- the plan are soft-deleted. Assignees are matched to the organisation's people by email; anyone
+-- not found is added as a person without an ORMO login (GL-30) under their Microsoft name, unless
+-- the organisation has switched that off (planner_settings). They take over the record if they
+-- join ORMO with that address. Assignees with no usable email are counted as unmatched.
 create function public.planner_apply_sync(p_project uuid, p_plan_title text, p_buckets jsonb, p_tasks jsonb, p_users jsonb)
 returns jsonb
 language plpgsql
@@ -513,12 +570,17 @@ declare
   v_assignee text;
   v_resource uuid;
   v_resources uuid[];
+  v_email text;
+  v_display text;
+  v_create boolean;
+  v_people integer := 0;
 begin
   select * into v_link from public.planner_plan_imports where project_id = p_project for update;
   if v_link.project_id is null then
     raise exception 'Plan link not found' using errcode = 'P0002';
   end if;
   select * into v_project from public.projects where id = p_project;
+  v_create := private.planner_creates_people(v_project.organisation_id);
   if jsonb_typeof(p_tasks) <> 'array' or jsonb_array_length(p_tasks) > 10000
      or jsonb_typeof(p_buckets) <> 'array' or jsonb_array_length(p_buckets) > 500 then
     raise exception 'Invalid plan payload' using errcode = '22023';
@@ -600,13 +662,32 @@ begin
                               or bucket_id is distinct from v_bucket);
     end if;
 
-    -- Assignees: the organisation's people with the same email (active first).
+    -- Assignees: the organisation's people with the same email (active first); else a new
+    -- person without a login, named as in Microsoft.
     v_resources := '{}';
     for v_assignee in select jsonb_array_elements_text(coalesce(t -> 'assignees', '[]'::jsonb)) loop
-      select r.id into v_resource from public.resources r
-       where r.organisation_id = v_project.organisation_id and not r.is_placeholder
-         and lower(r.email) = lower(p_users ->> v_assignee)
-       order by r.is_active desc, r.profile_id nulls last limit 1;
+      if jsonb_typeof(p_users -> v_assignee) = 'object' then
+        v_email := lower(btrim(p_users -> v_assignee ->> 'email'));
+        v_display := left(nullif(btrim(p_users -> v_assignee ->> 'name'), ''), 200);
+      else
+        v_email := lower(btrim(p_users ->> v_assignee));
+        v_display := null;
+      end if;
+      if v_email is not null and v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+        v_email := null;
+      end if;
+      if v_email is not null then
+        select r.id into v_resource from public.resources r
+         where r.organisation_id = v_project.organisation_id and not r.is_placeholder
+           and lower(r.email) = v_email
+         order by r.is_active desc, r.profile_id nulls last limit 1;
+        if v_resource is null and v_create then
+          insert into public.resources (organisation_id, name, email, is_bookable)
+          values (v_project.organisation_id, coalesce(v_display, split_part(v_email, '@', 1)), v_email, true)
+          returning id into v_resource;
+          v_people := v_people + 1;
+        end if;
+      end if;
       if v_resource is null then
         v_unmatched := v_unmatched + 1;
       else
@@ -636,7 +717,8 @@ begin
    where project_id = p_project;
 
   return jsonb_build_object('created', v_created, 'updated', v_updated, 'removed', v_removed,
-                            'tasks', cardinality(v_seen), 'unmatched_assignees', v_unmatched);
+                            'tasks', cardinality(v_seen), 'unmatched_assignees', v_unmatched,
+                            'people_added', v_people);
 end;
 $$;
 

@@ -34,11 +34,13 @@ import {
   pkceChallenge,
   randomToken,
   sha256,
+  plannerUser,
   tokenRequestBody,
-  userEmail,
   type GraphBucket,
   type GraphPlan,
   type GraphTask,
+  type GraphUser,
+  type PlannerUser,
 } from "../_shared/planner.ts";
 
 const CLIENT_ID = Deno.env.get("PLANNER_CLIENT_ID") ?? "";
@@ -132,11 +134,11 @@ async function graphAll<T>(accessToken: string, path: string): Promise<T[]> {
   return out;
 }
 
-/** Email addresses of Graph users, 20 per $batch request. Unknown or hidden users are left out. */
-async function userEmails(accessToken: string, ids: string[]): Promise<Record<string, string>> {
-  const result: Record<string, string> = {};
+/** Email and name of Graph users, 20 per $batch request. Unknown or hidden users are left out. */
+async function plannerUsers(accessToken: string, ids: string[]): Promise<Record<string, PlannerUser>> {
+  const result: Record<string, PlannerUser> = {};
   for (const group of chunk(ids)) {
-    const data = await graph<{ responses: { id: string; status: number; body?: { mail?: string; userPrincipalName?: string } }[] }>(
+    const data = await graph<{ responses: { id: string; status: number; body?: GraphUser }[] }>(
       accessToken,
       "/$batch",
       {
@@ -145,14 +147,14 @@ async function userEmails(accessToken: string, ids: string[]): Promise<Record<st
           requests: group.map((id, i) => ({
             id: String(i),
             method: "GET",
-            url: `/users/${encodeURIComponent(id)}?$select=id,mail,userPrincipalName`,
+            url: `/users/${encodeURIComponent(id)}?$select=id,mail,userPrincipalName,displayName`,
           })),
         }),
       },
     );
     for (const r of data.responses ?? []) {
-      const email = r.status === 200 ? userEmail(r.body) : null;
-      if (email) result[group[Number(r.id)]] = email;
+      const user = r.status === 200 ? plannerUser(r.body) : null;
+      if (user) result[group[Number(r.id)]] = user;
     }
   }
   return result;
@@ -169,7 +171,7 @@ async function syncTarget(admin: Admin, target: Target) {
     const plan = await graph<{ title?: string }>(token, `/planner/plans/${planId}?$select=id,title`);
     const buckets = await graphAll<GraphBucket>(token, `/planner/plans/${planId}/buckets?$select=id,name,orderHint`);
     const tasks = mapTasks(await graphAll<GraphTask>(token, `/planner/plans/${planId}/tasks`), TIME_ZONE);
-    const users = await userEmails(token, assigneeIds(tasks));
+    const users = await plannerUsers(token, assigneeIds(tasks));
     const { data, error } = await admin.rpc("planner_apply_sync", {
       p_project: target.project_id,
       p_plan_title: plan.title ?? null,

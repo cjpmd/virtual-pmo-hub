@@ -51,7 +51,8 @@ declare
   v_res jsonb;
   v_json jsonb;
   v_tasks jsonb;
-  v_users jsonb := '{"u1": "PM@reports-demo.test", "u2": "chair@reports-demo.test", "u3": "nobody@elsewhere.test"}';
+  v_users jsonb := '{"u1": "PM@reports-demo.test", "u2": {"email": "chair@reports-demo.test", "name": "Chair"}, "u3": {"email": "New.Person@Elsewhere.test", "name": "New Person"}, "u4": {"email": null, "name": "Guest"}}';
+  u_admin uuid;
   v_buckets jsonb := '[{"id": "b1", "name": "To do", "order": 0}, {"id": "b2", "name": "To do", "order": 1}]';
   e text;
   n int;
@@ -64,6 +65,8 @@ begin
   select id into v_other from public.projects where organisation_id = org and workspace_id = ws1 and archived_at is null and id <> v_p order by code limit 1;
   assert v_p is not null and v_other is not null, 'SETUP fixture projects';
   insert into public.work_items (project_id, title) values (v_p, 'Native task before linking') returning id into v_native;
+  select profile_id into u_admin from public.organisation_members where organisation_id = org and role = 'admin' limit 1;
+  assert u_admin is not null, 'SETUP admin';
 
   -- Linking needs a connected account.
   perform pg_temp.as_user(u_pm);
@@ -120,17 +123,24 @@ begin
   assert exists (select 1 from public.planner_sync_targets(v_p)), 'target listed'; checks := checks + 1;
   v_tasks := '[
     {"id": "t1", "etag": "e1", "title": "Draft plan", "bucket_id": "b1", "percent": 0, "priority": 5, "start": "2026-12-01", "due": "2026-12-20", "order": 1, "assignees": ["u1", "u3"]},
-    {"id": "t2", "etag": "e1", "title": "Review", "bucket_id": "b2", "percent": 50, "priority": 1, "due": "2026-12-22", "order": 2, "assignees": ["u2"]},
+    {"id": "t2", "etag": "e1", "title": "Review", "bucket_id": "b2", "percent": 50, "priority": 1, "due": "2026-12-22", "order": 2, "assignees": ["u2", "u4", "u3"]},
     {"id": "t3", "etag": "e1", "title": "Done thing", "bucket_id": "b1", "percent": 100, "priority": 9, "order": 3, "assignees": []}]';
   v_res := public.planner_apply_sync(v_p, 'Plan one (renamed)', v_buckets, v_tasks, v_users);
-  assert (v_res ->> 'created')::int = 3 and (v_res ->> 'unmatched_assignees')::int = 1, 'first sync: ' || v_res::text; checks := checks + 1;
+  assert (v_res ->> 'created')::int = 3 and (v_res ->> 'unmatched_assignees')::int = 1
+     and (v_res ->> 'people_added')::int = 1, 'first sync: ' || v_res::text; checks := checks + 1;
+  -- The unmatched assignee became one person without a login (lower-cased email, Microsoft name),
+  -- on both tasks; the one with no email stays unmatched.
+  assert (select count(*) from public.resources where organisation_id = org and email = 'new.person@elsewhere.test'
+            and name = 'New Person' and profile_id is null and is_bookable) = 1, 'person added'; checks := checks + 1;
+  assert (select count(*) from public.work_item_assignees a join public.resources r on r.id = a.resource_id
+           where r.email = 'new.person@elsewhere.test') = 2, 'new person on both tasks'; checks := checks + 1;
   assert (select count(*) from public.project_buckets where project_id = v_p and external_id in ('b1', 'b2')) = 2
      and exists (select 1 from public.project_buckets where project_id = v_p and name = 'To do (2)'), 'duplicate bucket names'; checks := checks + 1;
   select id into v_task from public.work_items where project_id = v_p and external_id = 't1';
   assert (select status from public.work_items where external_id = 't2' and project_id = v_p) = 'in_progress'
      and (select priority from public.work_items where external_id = 't2' and project_id = v_p) = 'critical'
      and (select status from public.work_items where external_id = 't3' and project_id = v_p) = 'done', 'status and priority'; checks := checks + 1;
-  assert (select count(*) from public.work_item_assignees where work_item_id = v_task) = 1, 'assignee matched case-insensitively'; checks := checks + 1;
+  assert (select count(*) from public.work_item_assignees where work_item_id = v_task) = 2, 'assignees matched case-insensitively'; checks := checks + 1;
   assert (select plan_title from public.planner_plan_imports where project_id = v_p) = 'Plan one (renamed)'
      and (select task_count from public.planner_plan_imports where project_id = v_p) = 3, 'link updated'; checks := checks + 1;
 
@@ -166,6 +176,23 @@ begin
   perform public.planner_apply_sync(v_p, null, v_buckets, v_tasks, v_users);
   assert (select deleted_at is null from public.work_items where project_id = v_p and external_id = 't3'), 't3 restored'; checks := checks + 1;
 
+  -- Settings: members read, only admins switch adding people off; then nobody new is added.
+  perform pg_temp.as_user(u_viewer);
+  assert (public.planner_settings(org) ->> 'create_people')::boolean, 'default on'; checks := checks + 1;
+  e := pg_temp.err(format($q$select public.set_planner_create_people(%L, false)$q$, org));
+  assert e = '42501', 'viewer switched it: ' || coalesce(e, 'ok'); checks := checks + 1;
+  assert public.planner_settings('00000000-0000-4000-8000-000000000999') is null, 'other org settings'; checks := checks + 1;
+  perform pg_temp.as_user(u_admin);
+  perform public.set_planner_create_people(org, false);
+  assert not (public.planner_settings(org) ->> 'create_people')::boolean, 'switched off'; checks := checks + 1;
+  perform pg_temp.as_service();
+  v_res := public.planner_apply_sync(v_p, null, v_buckets,
+    v_tasks || '[{"id": "t9", "etag": "e1", "title": "Off", "bucket_id": "b1", "percent": 0, "order": 9, "assignees": ["u5"]}]'::jsonb,
+    v_users || '{"u5": {"email": "another@elsewhere.test", "name": "Another"}}'::jsonb);
+  assert (v_res ->> 'people_added')::int = 0 and (v_res ->> 'unmatched_assignees')::int >= 1
+     and not exists (select 1 from public.resources where email = 'another@elsewhere.test'), 'added while off: ' || v_res::text; checks := checks + 1;
+  perform public.planner_apply_sync(v_p, null, v_buckets, v_tasks, v_users);  -- t9 removed again
+
   -- Bad payloads are refused.
   e := pg_temp.err(format($q$select public.planner_apply_sync(%L, 'x', '{}', '[]', '{}')$q$, v_p));
   assert e = '22023', 'bad payload: ' || coalesce(e, 'ok'); checks := checks + 1;
@@ -198,7 +225,7 @@ begin
   assert e = '42501', 'viewer unlinked: ' || coalesce(e, 'ok'); checks := checks + 1;
   perform pg_temp.as_user(u_pm);
   n := public.unlink_planner_plan(v_p);
-  assert n = 3, 'unlinked tasks: ' || n; checks := checks + 1;
+  assert n = 4, 'unlinked tasks (t9 deleted in Planner included): ' || n; checks := checks + 1;
   assert (select count(*) from public.work_items where project_id = v_p and external_source is not null) = 0
      and (select task_source from public.projects where id = v_p) = 'native', 'tasks native after unlink'; checks := checks + 1;
   e := pg_temp.err(format($q$update public.work_items set title = 'Editable now' where id = %L$q$, v_task));

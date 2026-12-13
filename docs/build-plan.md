@@ -747,12 +747,14 @@ permissions: each person connects their work account (`Tasks.Read`, `User.ReadBa
 tokens AES-GCM encrypted by the function (`PLANNER_TOKEN_KEY`) in `private.planner_accounts`;
 `planner_plan_imports` links a project to a plan, synced as the person who linked it; the 15-minute
 job `vpmo-planner-sync` and Sync now pull buckets, tasks and assignees (matched by email) through
-`planner_apply_sync`; a trigger keeps Planner-owned task fields read-only for people (hint
+`planner_apply_sync`; assignees missing from People are added as people without an ORMO login
+(GL-30) under their Microsoft name unless an admin switches it off (Settings › Integrations, stored
+in `organisations.settings.planner.create_people`, default on); a trigger keeps Planner-owned task fields read-only for people (hint
 `planner_managed`); unlink keeps the tasks as native tasks. New project's Task source offers "Import
 from Microsoft Planner"; Plan › Tasks has the banner (status, Sync now, Use my Microsoft account,
 Unlink) or "Import from Planner"; Settings › Integrations shows your account and the linked plans.
 The old prototype tables (`ms_connections`, `project_plan_links`, outbox, conflicts, log) are
-untouched. Tests: `supabase/tests/planner_import.sql` (47 checks), `cross_tenant.sql` (six cases),
+untouched. Tests: `supabase/tests/planner_import.sql` (54 checks), `cross_tenant.sql` (eight cases),
 `_shared/planner.test.ts`, `services/planner-import.test.ts`; the function passes `deno check`.
 Setup and manual test checklist: `docs/planner-import.md`. Not covered: write-back (5.4), the
 directory (5.5), Premium plans, descriptions and checklists.

@@ -210,6 +210,20 @@ export function userEmail(user: { mail?: string | null; userPrincipalName?: stri
   return value.includes("@") && !value.includes("#ext#") ? value : null;
 }
 
+export type GraphUser = { mail?: string | null; userPrincipalName?: string | null; displayName?: string | null };
+export type PlannerUser = { email: string; name: string | null };
+
+/**
+ * What planner_apply_sync needs about an assignee: the address to match ORMO people on and the
+ * name to give a new person. Null when there's no usable address (guests, accounts without mail).
+ */
+export function plannerUser(user: GraphUser | null | undefined): PlannerUser | null {
+  const email = userEmail(user);
+  if (!email) return null;
+  const name = (user?.displayName ?? "").trim();
+  return { email, name: name ? name.slice(0, 200) : null };
+}
+
 /** Only redirect back to the app's own origins (and the callback path). */
 export function allowedRedirect(redirectUri: string | undefined, allowedOrigins: string[]): string | null {
   if (!redirectUri) return null;

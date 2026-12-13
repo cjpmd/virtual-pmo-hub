@@ -204,6 +204,7 @@ export const qk = {
     account: (orgId: string) => ["org", orgId, "planner", "account"] as const,
     plans: (orgId: string) => ["org", orgId, "planner", "plans"] as const,
     links: (orgId: string) => ["org", orgId, "planner", "links"] as const,
+    settings: (orgId: string) => ["org", orgId, "planner", "settings"] as const,
     project: (orgId: string, projectId: string) =>
       ["org", orgId, "planner", "links", projectId] as const,
   },

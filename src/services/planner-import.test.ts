@@ -17,7 +17,19 @@ describe("planner import helpers", () => {
     expect(
       syncSummary({ created: 0, updated: 1, removed: 1, tasks: 1, unmatched_assignees: 1 }),
     ).toBe(
-      "Synced from Planner: 1 task, 1 updated, 1 removed. 1 assignment didn't match anyone in ORMO by email.",
+      "Synced from Planner: 1 task, 1 updated, 1 removed. 1 assignment couldn't be matched to a person.",
+    );
+    expect(
+      syncSummary({
+        created: 2,
+        updated: 0,
+        removed: 0,
+        tasks: 2,
+        unmatched_assignees: 0,
+        people_added: 3,
+      }),
+    ).toBe(
+      "Synced from Planner: 2 tasks, 2 new. Added 3 people from Planner to People (no ORMO login).",
     );
     expect(syncSummary(undefined)).toBe("Synced");
   });

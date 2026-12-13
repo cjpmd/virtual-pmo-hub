@@ -42,6 +42,7 @@ export interface SyncResult {
     removed: number;
     tasks: number;
     unmatched_assignees: number;
+    people_added?: number;
   };
 }
 
@@ -71,8 +72,10 @@ export function syncSummary(result: SyncResult["result"]): string {
   if (result.updated) parts.push(`${result.updated} updated`);
   if (result.removed) parts.push(`${result.removed} removed`);
   let text = `Synced from Planner: ${parts.join(", ")}.`;
+  if (result.people_added)
+    text += ` Added ${result.people_added} ${result.people_added === 1 ? "person" : "people"} from Planner to People (no ORMO login).`;
   if (result.unmatched_assignees)
-    text += ` ${result.unmatched_assignees} assignment${result.unmatched_assignees === 1 ? "" : "s"} didn't match anyone in ORMO by email.`;
+    text += ` ${result.unmatched_assignees} assignment${result.unmatched_assignees === 1 ? "" : "s"} couldn't be matched to a person.`;
   return text;
 }
 
@@ -188,6 +191,22 @@ export async function unlinkPlannerPlan(projectId: string): Promise<number> {
   return unwrap(
     await supabase.rpc("unlink_planner_plan", { p_project: projectId }),
     "Unlinking the plan",
+  );
+}
+
+/** Whether Planner assignees missing from People are added as people without a login. */
+export async function getPlannerSettings(orgId: string): Promise<{ createPeople: boolean }> {
+  const data = unwrap(
+    await supabase.rpc("planner_settings", { p_org: orgId }),
+    "Loading Planner settings",
+  ) as { create_people?: boolean } | null;
+  return { createPeople: data?.create_people ?? true };
+}
+
+export async function setPlannerCreatePeople(orgId: string, on: boolean) {
+  return unwrap(
+    await supabase.rpc("set_planner_create_people", { p_org: orgId, p_on: on }),
+    "Saving the Planner setting",
   );
 }
 
