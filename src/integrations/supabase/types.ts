@@ -10766,6 +10766,131 @@ export type Database = {
           },
         ]
       }
+      planner_plan_imports: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          group_id: string | null
+          last_error: string | null
+          last_synced_at: string | null
+          organisation_id: string
+          plan_id: string
+          plan_title: string
+          project_id: string
+          status: string
+          sync_as_profile_id: string | null
+          task_count: number
+          unmatched_assignees: number
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          last_error?: string | null
+          last_synced_at?: string | null
+          organisation_id: string
+          plan_id: string
+          plan_title?: string
+          project_id: string
+          status?: string
+          sync_as_profile_id?: string | null
+          task_count?: number
+          unmatched_assignees?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          group_id?: string | null
+          last_error?: string | null
+          last_synced_at?: string | null
+          organisation_id?: string
+          plan_id?: string
+          plan_title?: string
+          project_id?: string
+          status?: string
+          sync_as_profile_id?: string | null
+          task_count?: number
+          unmatched_assignees?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "planner_plan_imports_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_organisation_id_sync_as_profile_id_fkey"
+            columns: ["organisation_id", "sync_as_profile_id"]
+            isOneToOne: false
+            referencedRelation: "organisation_members"
+            referencedColumns: ["organisation_id", "profile_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_delivery_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_divergence"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_financials"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_health"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_project_task_stats"
+            referencedColumns: ["project_id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_project_id_workspace_id_fkey"
+            columns: ["project_id", "workspace_id"]
+            isOneToOne: false
+            referencedRelation: "v_projects"
+            referencedColumns: ["id", "workspace_id"]
+          },
+          {
+            foreignKeyName: "planner_plan_imports_workspace_id_organisation_id_fkey"
+            columns: ["workspace_id", "organisation_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id", "organisation_id"]
+          },
+        ]
+      }
       portfolio_health_current: {
         Row: {
           computed_at: string
@@ -11494,6 +11619,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          external_id: string | null
           id: string
           name: string
           organisation_id: string
@@ -11505,6 +11631,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          external_id?: string | null
           id?: string
           name: string
           organisation_id: string
@@ -11516,6 +11643,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          external_id?: string | null
           id?: string
           name?: string
           organisation_id?: string
@@ -21027,6 +21155,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      disconnect_planner: { Args: never; Returns: number }
       efficiency_run_rate_fye: { Args: { p_scheme: string }; Returns: number }
       efficiency_settings: { Args: { p_org: string }; Returns: Json }
       efficiency_stage_check: {
@@ -21175,6 +21304,37 @@ export type Database = {
         Args: { p_profile: string; p_resource: string }
         Returns: undefined
       }
+      link_planner_plan: {
+        Args: {
+          p_group_id?: string
+          p_plan_id: string
+          p_plan_title: string
+          p_project: string
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          group_id: string | null
+          last_error: string | null
+          last_synced_at: string | null
+          organisation_id: string
+          plan_id: string
+          plan_title: string
+          project_id: string
+          status: string
+          sync_as_profile_id: string | null
+          task_count: number
+          unmatched_assignees: number
+          updated_at: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "planner_plan_imports"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       list_organisation_members: {
         Args: { p_organisation_id: string }
         Returns: {
@@ -21308,6 +21468,61 @@ export type Database = {
       pending_billing_notices: { Args: never; Returns: Json }
       pending_notification_emails: { Args: { p_mode: string }; Returns: Json }
       pending_report_notifications: { Args: never; Returns: Json }
+      planner_account_token: { Args: { p_profile: string }; Returns: Json }
+      planner_account_update: {
+        Args: { p_error?: string; p_profile: string; p_token_enc: string }
+        Returns: undefined
+      }
+      planner_apply_sync: {
+        Args: {
+          p_buckets: Json
+          p_plan_title: string
+          p_project: string
+          p_tasks: Json
+          p_users: Json
+        }
+        Returns: Json
+      }
+      planner_can_manage: { Args: { p_project: string }; Returns: boolean }
+      planner_my_account: { Args: never; Returns: Json }
+      planner_save_account: {
+        Args: {
+          p_display_name: string
+          p_object: string
+          p_profile: string
+          p_scopes: string
+          p_tenant: string
+          p_token_enc: string
+          p_username: string
+        }
+        Returns: undefined
+      }
+      planner_save_oauth_state: {
+        Args: {
+          p_code_verifier: string
+          p_profile: string
+          p_redirect_uri: string
+          p_state_hash: string
+        }
+        Returns: undefined
+      }
+      planner_sync_failed: {
+        Args: { p_error: string; p_project: string }
+        Returns: undefined
+      }
+      planner_sync_targets: {
+        Args: { p_limit?: number; p_min_age?: string; p_project?: string }
+        Returns: {
+          organisation_id: string
+          plan_id: string
+          project_id: string
+          sync_as_profile_id: string
+        }[]
+      }
+      planner_take_oauth_state: {
+        Args: { p_profile: string; p_state_hash: string }
+        Returns: Json
+      }
       preview_sector_pack: {
         Args: { p_modules?: string[]; p_org: string; p_pack: string }
         Returns: Json
@@ -22160,6 +22375,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      unlink_planner_plan: { Args: { p_project: string }; Returns: number }
       unsubscribe_notification_emails: {
         Args: { p_token: string }
         Returns: boolean
@@ -22253,6 +22469,32 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "reports"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      use_my_planner_account: {
+        Args: { p_project: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          group_id: string | null
+          last_error: string | null
+          last_synced_at: string | null
+          organisation_id: string
+          plan_id: string
+          plan_title: string
+          project_id: string
+          status: string
+          sync_as_profile_id: string | null
+          task_count: number
+          unmatched_assignees: number
+          updated_at: string
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "planner_plan_imports"
           isOneToOne: true
           isSetofReturn: false
         }

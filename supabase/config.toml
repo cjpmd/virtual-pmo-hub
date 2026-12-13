@@ -38,3 +38,6 @@ verify_jwt = true
 
 [functions.send-notification-email]
 verify_jwt = true
+
+[functions.planner-sync]
+verify_jwt = true

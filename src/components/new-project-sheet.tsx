@@ -23,7 +23,9 @@ import { getTierDefinitions } from "@/services/gates";
 import { tierDisplayName } from "@/lib/project-tier";
 import { RelevantLessons } from "@/components/relevant-lessons";
 import { cn } from "@/lib/utils";
-import { plannerSync } from "@/lib/features";
+import { plannerImport, plannerSync } from "@/lib/features";
+import { PlannerPlanPicker } from "@/components/planner/planner-import";
+import { useImportPlan } from "@/hooks/use-planner-import";
 
 interface NewProjectSheetProps {
   open: boolean;
@@ -54,11 +56,16 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
     [budget, setBudget] = useState("0"),
     [sourceMode, setSourceMode] = useState<"native" | "planner">("native"),
     [plannerTier, setPlannerTier] = useState<"Basic" | "Premium">("Basic"),
+    [plannerPlanId, setPlannerPlanId] = useState<string | null>(null),
     [collectionIds, setCollectionIds] = useState<string[]>([]),
     [error, setError] = useState("");
   const programmeId = programmeChoice ?? programmes[0]?.id ?? "";
-  // Planner is offered only with Planner sync on (GL-3); otherwise new projects are native.
-  const mode = plannerSync ? sourceMode : "native";
+  // Planner is offered only with Planner sync on (GL-3), or Planner import (Basic plans, one-way);
+  // otherwise new projects are native.
+  const mode = plannerSync || plannerImport ? sourceMode : "native";
+  // Planner import: the project is created first, then the chosen plan is linked and synced.
+  const importing = !plannerSync && plannerImport && mode === "planner";
+  const importPlan = useImportPlan();
   const taskSource: TaskSource =
     mode === "native"
       ? "Native"
@@ -66,8 +73,13 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
         ? "Planner (Premium)"
         : "Planner (Basic)";
   const canContinue = useMemo(
-    () => step !== 0 || Boolean(name.trim() && portfolio),
-    [step, name, portfolio],
+    () =>
+      step === 0
+        ? Boolean(name.trim() && portfolio)
+        : step === 3
+          ? !importing || Boolean(plannerPlanId)
+          : true,
+    [step, name, portfolio, importing, plannerPlanId],
   );
   const next = () => {
     if (!canContinue) {
@@ -104,6 +116,7 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
         onSuccess: (created) => {
           onOpenChange(false);
           setStep(0);
+          if (importing && plannerPlanId) importPlan(created.id, plannerPlanId);
           onCreated(created.code);
         },
         onError: (e) => setError(e.message),
@@ -271,7 +284,25 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                 description="Manage tasks directly in ORMO PMO."
                 onClick={() => setSourceMode("native")}
               />
-              {plannerSync ? (
+              {!plannerSync && plannerImport ? (
+                <>
+                  <Choice
+                    active={sourceMode === "planner"}
+                    title="Import from Microsoft Planner"
+                    description="Bring in an existing Planner Basic plan. Its tasks keep updating from Planner every 15 minutes; change them in Planner."
+                    onClick={() => setSourceMode("planner")}
+                  />
+                  {sourceMode === "planner" && (
+                    <div className="ml-8">
+                      <PlannerPlanPicker
+                        value={plannerPlanId}
+                        onChange={(id) => setPlannerPlanId(id)}
+                        returnTo="/portfolio/projects"
+                      />
+                    </div>
+                  )}
+                </>
+              ) : plannerSync ? (
                 <Choice
                   active={sourceMode === "planner"}
                   title="Microsoft Planner"
@@ -284,7 +315,7 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                   PMO.
                 </p>
               )}
-              {mode === "planner" && (
+              {plannerSync && mode === "planner" && (
                 <div className="ml-8 flex gap-2">
                   <Button
                     type="button"

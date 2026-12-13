@@ -63,6 +63,7 @@ import { Route as BenefitsRealisationRouteImport } from './routes/benefits.reali
 import { Route as BenefitsRegisterRouteImport } from './routes/benefits.register'
 import { Route as CollectionsIndexRouteImport } from './routes/collections.index'
 import { Route as CollectionsCollectionIdRouteImport } from './routes/collections.$collectionId'
+import { Route as ConnectMicrosoftCallbackRouteImport } from './routes/connect-microsoft_.callback'
 import { Route as DecisionsIndexRouteImport } from './routes/decisions.index'
 import { Route as DecisionsForumRouteImport } from './routes/decisions.forum'
 import { Route as DeliveryIndexRouteImport } from './routes/delivery.index'
@@ -411,6 +412,12 @@ const CollectionsCollectionIdRoute = CollectionsCollectionIdRouteImport.update({
   path: '/$collectionId',
   getParentRoute: () => CollectionsRoute,
 } as any)
+const ConnectMicrosoftCallbackRoute =
+  ConnectMicrosoftCallbackRouteImport.update({
+    id: '/connect-microsoft_/callback',
+    path: '/connect-microsoft/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const DecisionsIndexRoute = DecisionsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -874,6 +881,7 @@ export interface FileRoutesByFullPath {
   '/benefits/realisation': typeof BenefitsRealisationRoute
   '/benefits/register': typeof BenefitsRegisterRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/connect-microsoft/callback': typeof ConnectMicrosoftCallbackRoute
   '/decisions/forum': typeof DecisionsForumRoute
   '/delivery/assurance': typeof DeliveryAssuranceRoute
   '/delivery/dependencies': typeof DeliveryDependenciesRouteWithChildren
@@ -993,6 +1001,7 @@ export interface FileRoutesByTo {
   '/benefits/realisation': typeof BenefitsRealisationRoute
   '/benefits/register': typeof BenefitsRegisterRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/connect-microsoft/callback': typeof ConnectMicrosoftCallbackRoute
   '/decisions/forum': typeof DecisionsForumRoute
   '/delivery/assurance': typeof DeliveryAssuranceRoute
   '/delivery/issue-tasks': typeof DeliveryIssueTasksRoute
@@ -1120,6 +1129,7 @@ export interface FileRoutesById {
   '/benefits/realisation': typeof BenefitsRealisationRoute
   '/benefits/register': typeof BenefitsRegisterRoute
   '/collections/$collectionId': typeof CollectionsCollectionIdRoute
+  '/connect-microsoft_/callback': typeof ConnectMicrosoftCallbackRoute
   '/decisions/forum': typeof DecisionsForumRoute
   '/delivery/assurance': typeof DeliveryAssuranceRoute
   '/delivery/dependencies': typeof DeliveryDependenciesRouteWithChildren
@@ -1255,6 +1265,7 @@ export interface FileRouteTypes {
     | '/benefits/realisation'
     | '/benefits/register'
     | '/collections/$collectionId'
+    | '/connect-microsoft/callback'
     | '/decisions/forum'
     | '/delivery/assurance'
     | '/delivery/dependencies'
@@ -1374,6 +1385,7 @@ export interface FileRouteTypes {
     | '/benefits/realisation'
     | '/benefits/register'
     | '/collections/$collectionId'
+    | '/connect-microsoft/callback'
     | '/decisions/forum'
     | '/delivery/assurance'
     | '/delivery/issue-tasks'
@@ -1500,6 +1512,7 @@ export interface FileRouteTypes {
     | '/benefits/realisation'
     | '/benefits/register'
     | '/collections/$collectionId'
+    | '/connect-microsoft_/callback'
     | '/decisions/forum'
     | '/delivery/assurance'
     | '/delivery/dependencies'
@@ -1627,6 +1640,7 @@ export interface RootRouteChildren {
   AuthDemoRoute: typeof AuthDemoRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  ConnectMicrosoftCallbackRoute: typeof ConnectMicrosoftCallbackRoute
   NotificationsUnsubscribeRoute: typeof NotificationsUnsubscribeRoute
   ReportPrintReportIdRoute: typeof ReportPrintReportIdRoute
   SignupSetupRoute: typeof SignupSetupRoute
@@ -2012,6 +2026,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/collections/$collectionId'
       preLoaderRoute: typeof CollectionsCollectionIdRouteImport
       parentRoute: typeof CollectionsRoute
+    }
+    '/connect-microsoft_/callback': {
+      id: '/connect-microsoft_/callback'
+      path: '/connect-microsoft/callback'
+      fullPath: '/connect-microsoft/callback'
+      preLoaderRoute: typeof ConnectMicrosoftCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/decisions/': {
       id: '/decisions/'
@@ -2972,6 +2993,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthDemoRoute: AuthDemoRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
+  ConnectMicrosoftCallbackRoute: ConnectMicrosoftCallbackRoute,
   NotificationsUnsubscribeRoute: NotificationsUnsubscribeRoute,
   ReportPrintReportIdRoute: ReportPrintReportIdRoute,
   SignupSetupRoute: SignupSetupRoute,

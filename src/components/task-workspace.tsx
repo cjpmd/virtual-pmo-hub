@@ -9,6 +9,9 @@ import { useOrgWritable } from "@/hooks/use-org-access";
 import { ReadOnlyTip, READ_ONLY_TIP } from "@/components/org-access-banner";
 import { invalidateRollups } from "@/hooks/use-project-records";
 import { useProjectTasks } from "@/hooks/use-work-items";
+import { useProjectPlannerLink } from "@/hooks/use-planner-import";
+import { PlannerLinkPanel } from "@/components/planner/planner-import";
+import { plannerImport } from "@/lib/features";
 import { effectiveTaskSource } from "@/services/work-items";
 import { qk } from "@/services/query-keys";
 import {
@@ -39,16 +42,24 @@ export function TaskWorkspace({
   taskSource: TaskSource;
 }) {
   const query = useProjectTasks(projectId);
+  const { canEdit } = useProjectPermissions(projectId);
+  // Planner import: a linked project's tasks are changed in Planner, so the editor is read-only.
+  const plannerLink = useProjectPlannerLink(projectId);
+  const plannerManaged = plannerImport && Boolean(plannerLink.data);
   return (
-    <QueryState query={query}>
-      {(data) => (
-        <TaskEditor
-          data={data}
-          projectId={projectId}
-          taskSource={effectiveTaskSource(taskSource)}
-        />
-      )}
-    </QueryState>
+    <div className="space-y-4">
+      {plannerImport && <PlannerLinkPanel projectId={projectId} canEdit={canEdit} />}
+      <QueryState query={query}>
+        {(data) => (
+          <TaskEditor
+            data={data}
+            projectId={projectId}
+            taskSource={effectiveTaskSource(taskSource)}
+            plannerManaged={plannerManaged}
+          />
+        )}
+      </QueryState>
+    </div>
   );
 }
 
@@ -56,10 +67,12 @@ function TaskEditor({
   data,
   projectId,
   taskSource,
+  plannerManaged = false,
 }: {
   data: ProjectTasks;
   projectId: string;
   taskSource: TaskSource;
+  plannerManaged?: boolean;
 }) {
   const [tasks, setTasksState] = useState<TaskView[]>(data.tasks),
     [view, setView] = useState<"grid" | "board" | "timeline">("grid"),
@@ -152,6 +165,10 @@ function TaskEditor({
   const setTasks = (value: TaskView[] | ((current: TaskView[]) => TaskView[]), delay = 700) => {
     if (!canEdit) {
       toast.error("You can view this project's tasks but not change them.");
+      return;
+    }
+    if (plannerManaged) {
+      toast.error("These tasks come from Microsoft Planner. Change them in Planner.");
       return;
     }
     if (!writable) {

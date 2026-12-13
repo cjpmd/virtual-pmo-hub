@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_BOARD_AUTOMATIONS?: string;
   /** "true" shows Microsoft Planner sync (hidden until Phase 5). Default off. */
   readonly VITE_PLANNER_SYNC?: string;
+  readonly VITE_PLANNER_IMPORT?: string;
   /** "true" shows the project Delivery tab (sprints, hidden until Phase 3). Default off. */
   readonly VITE_SPRINT_DELIVERY?: string;
   /** Address that receives access and demo requests from /request-access. */
