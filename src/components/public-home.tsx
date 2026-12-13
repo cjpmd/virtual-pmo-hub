@@ -12,6 +12,7 @@ import {
   SitePage,
 } from "@/components/marketing/site-chrome";
 import { SiteHeroEyebrow } from "@/components/marketing/site-page-parts";
+import { sprintDelivery } from "@/lib/features";
 import { seatPrice, trialDays } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -106,6 +107,90 @@ const shots = [
     src: "/brand/site/shot-benefits-map.png",
     width: 1285,
     height: 781,
+  },
+];
+
+// How the evidenced RAG is worked out. Mirrors v_project_delivery_health and v_project_health
+// (docs/design/project-overview-spec.md §4): the overall is the worst dimension. Figures are the
+// shipped defaults in data/settings-data.ts `health`; the percentages and risk scores are
+// organisation settings (Settings › Lifecycle › RAG health thresholds), the milestone bands
+// (15 and 30 days) are fixed. Change this table if those rules change.
+const evidenceRules: { dimension: string; amber: string; red: string }[] = [
+  {
+    dimension: "Schedule",
+    amber:
+      "A milestone 15–30 days late, the finish forecast past baseline, or over 15% of tasks overdue",
+    red: "A missed milestone forecast, a milestone over 30 days late, or the finish slipping more than 10% of the project's length",
+  },
+  {
+    dimension: "Finance",
+    amber: "Forecast over the approved budget",
+    red: "Forecast more than 10% over budget",
+  },
+  {
+    dimension: "Effort",
+    amber: "Over 15% of tasks overdue",
+    red: "Over 30% of tasks overdue",
+  },
+  {
+    dimension: "Issues and risks",
+    amber: "Any open issue, or an open risk scoring 10 or more",
+    red: "An open high-severity issue, or a risk scoring 15 or more",
+  },
+  {
+    dimension: "Benefits",
+    amber: "A benefit measurement overdue or not yet validated",
+    red: "A benefit in realisation with low confidence or more than 20% behind profile",
+  },
+];
+
+const assuranceSteps = [
+  {
+    title: "Declared",
+    body: "The project manager sets the overall status in their highlight report, as they always have. ORMO doesn't change it.",
+  },
+  {
+    title: "Evidenced",
+    body: "ORMO works out its own status from the project's data across five dimensions. The overall is the worst of them, so one red dimension is enough.",
+  },
+  {
+    title: "Compared",
+    body: "When the report says better than the evidence, the project is flagged as divergent, with the reason in plain words.",
+  },
+];
+
+// Live features added since the first release (Dec 2026). Planner import stays out until it's
+// switched on; sprints only show when the sprint delivery flag is on.
+const whatsNew: { title: string; body: string; to?: "/nhs" | "/security" }[] = [
+  {
+    title: "Board slides in one click",
+    body: "A PowerPoint pack for your next board: cover with your logo, agenda, portfolio, programme and project summaries, and a decisions-needed band on every slide. Edit the headlines before you download.",
+  },
+  ...(sprintDelivery
+    ? [
+        {
+          title: "Sprints with an honest forecast",
+          body: "Backlog, sprints and board for agile projects, with burn-up, burndown and velocity. The forecast finish comes from the team's actual pace, with best and worst cases.",
+        },
+      ]
+    : []),
+  {
+    title: "Teams that work together",
+    body: "Departments and the central PMO each get their own team in one organisation. Share a project with a person or another team to follow it or work on it, and let colleagues ask to join the right team.",
+  },
+  {
+    title: "Name everyone doing the work",
+    body: "Add the people on a project even if they never sign in. They're free, they show on tasks and resource plans, and they can be invited later.",
+  },
+  {
+    title: "Sign-in your IT team will approve",
+    body: "Require Microsoft sign-in, set session limits, ask for two-step verification on passwords, and see a sign-in history for every member. With Microsoft sign-in required, leavers are locked out once IT disables their account and their session ends.",
+    to: "/security",
+  },
+  {
+    title: "Modules for the NHS",
+    body: "Cost improvement tracking with QIA sign-off, a Board Assurance Framework, Five Case Model business cases and clinical safety hazard logs, switched on as you need them.",
+    to: "/nhs",
   },
 ];
 
@@ -279,6 +364,10 @@ export function PublicHome() {
 
       <ProductTour />
 
+      <DeclaredVsEvidenced />
+
+      <WhatsNew />
+
       <section id="how" className="mx-auto w-full max-w-[1240px] scroll-mt-4 px-4 py-24 sm:px-8">
         <SiteEyebrow className="mb-3.5">How it works</SiteEyebrow>
         <h2 className={cn(h2, "mb-12")}>Three steps to an honest portfolio view.</h2>
@@ -355,6 +444,178 @@ export function PublicHome() {
 
       <SiteFooter />
     </SitePage>
+  );
+}
+
+function RagChip({ tone, children }: { tone: "amber" | "red"; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.08em] text-site-text uppercase">
+      <span
+        aria-hidden="true"
+        className={cn("size-2 rounded-full", tone === "amber" ? "bg-site-warn" : "bg-site-bad")}
+      />
+      {children}
+    </span>
+  );
+}
+
+/** How declared and evidenced status work, and when ORMO flags the difference. */
+function DeclaredVsEvidenced() {
+  return (
+    <section
+      id="assurance"
+      aria-labelledby="assurance-heading"
+      className="mx-auto w-full max-w-[1240px] scroll-mt-4 px-4 pt-24 sm:px-8"
+    >
+      <SiteEyebrow className="mb-3.5">Declared and evidenced status</SiteEyebrow>
+      <div className="mb-12 grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-end gap-12">
+        <h2 id="assurance-heading" className={h2}>
+          Two statuses for every project, and a flag when they disagree.
+        </h2>
+        <p className="m-0 text-[17px] leading-[1.65] text-pretty text-site-text-muted">
+          Project managers still report their own status. ORMO keeps it, works out a second one from
+          the evidence, and shows both side by side, so a board can see at a glance which reports to
+          trust and which to question.
+        </p>
+      </div>
+
+      <ol className="m-0 mb-12 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-5 p-0">
+        {assuranceSteps.map((step, index) => (
+          <li
+            key={step.title}
+            className="rounded-[18px] border border-site-line bg-site-surface p-8"
+          >
+            <div className="mb-[18px] font-site-display text-[15px] font-extrabold text-site-violet">
+              {String(index + 1).padStart(2, "0")}
+            </div>
+            <h3 className="m-0 mb-2.5 text-[20px] font-bold">{step.title}</h3>
+            <p className="m-0 text-[15px] leading-[1.65] text-site-text-muted">{step.body}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-10">
+        <div>
+          <h3 className="m-0 mb-4 text-[20px] font-bold">When ORMO flags a project</h3>
+          <ul className="m-0 space-y-4 p-0 text-[15px] leading-[1.65] text-site-text-muted [&>li]:list-none">
+            <li>
+              <strong className="text-site-text">Reported better than the evidence.</strong> The
+              report was already more positive than the data when it was submitted.
+            </li>
+            <li>
+              <strong className="text-site-text">The evidence has moved.</strong> The report matched
+              at the time, but the data has got worse since. The next report should reflect it.
+            </li>
+            <li>
+              <strong className="text-site-text">An alert after 14 days</strong>, or straight away
+              when two reports in a row were better than the evidence.
+            </li>
+            <li>
+              <strong className="text-site-text">Justify, don't hide.</strong> A project manager can
+              explain the difference. The justification is recorded with the report and holds until
+              the evidence gets worse or the next report is submitted.
+            </li>
+            <li>
+              <strong className="text-site-text">Caution is never penalised.</strong> A report
+              that's more pessimistic than the evidence isn't flagged.
+            </li>
+          </ul>
+        </div>
+
+        <div className="min-w-0">
+          <h3 className="m-0 mb-4 text-[20px] font-bold">How the evidence is rated</h3>
+          {/* Phones get one card per dimension; the three-column table needs about 560px. */}
+          <ul className="m-0 space-y-3 p-0 sm:hidden">
+            {evidenceRules.map((rule) => (
+              <li
+                key={rule.dimension}
+                className="list-none rounded-[14px] border border-site-line bg-site-surface p-5 text-[14px] leading-[1.5]"
+              >
+                <h4 className="m-0 mb-3 text-[15px] font-semibold">{rule.dimension}</h4>
+                <RagChip tone="amber">Amber</RagChip>
+                <p className="m-0 mt-1 mb-3 text-site-text-muted">{rule.amber}</p>
+                <RagChip tone="red">Red</RagChip>
+                <p className="m-0 mt-1 text-site-text-muted">{rule.red}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-[18px] border border-site-line bg-site-surface sm:block">
+            <table className="w-full min-w-[560px] border-collapse text-left text-[14px]">
+              <caption className="sr-only">
+                What turns each dimension of a project's evidenced status amber or red, with the
+                default thresholds
+              </caption>
+              <thead>
+                <tr className="text-site-text-soft">
+                  <th scope="col" className="p-4 font-bold">
+                    Dimension
+                  </th>
+                  <th scope="col" className="p-4">
+                    <RagChip tone="amber">Amber</RagChip>
+                  </th>
+                  <th scope="col" className="p-4">
+                    <RagChip tone="red">Red</RagChip>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {evidenceRules.map((rule) => (
+                  <tr key={rule.dimension} className="border-t border-site-line">
+                    <th scope="row" className="p-4 align-top font-semibold">
+                      {rule.dimension}
+                    </th>
+                    <td className="p-4 align-top leading-[1.5] text-site-text-muted">
+                      {rule.amber}
+                    </td>
+                    <td className="p-4 align-top leading-[1.5] text-site-text-muted">{rule.red}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="m-0 mt-4 text-[13px] leading-[1.6] text-site-text-muted">
+            Defaults shown. Your organisation sets the percentages and risk scores, and each
+            evidenced status comes with the reason behind it.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Features added since launch. */
+function WhatsNew() {
+  return (
+    <section
+      id="new"
+      aria-labelledby="new-heading"
+      className="mx-auto w-full max-w-[1240px] scroll-mt-4 px-4 pt-24 sm:px-8"
+    >
+      <SiteEyebrow className="mb-3.5">Latest features</SiteEyebrow>
+      <h2 id="new-heading" className={cn(h2, "mb-12 max-w-[760px]")}>
+        What's new in ORMO.
+      </h2>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-5">
+        {whatsNew.map((item) => (
+          <div
+            key={item.title}
+            className="flex flex-col rounded-[18px] border border-site-line bg-site-surface p-8"
+          >
+            <div aria-hidden="true" className="mb-6 h-1 w-10 rounded-sm site-brand-bar" />
+            <h3 className="m-0 mb-2.5 text-[19px] font-bold tracking-[-0.01em]">{item.title}</h3>
+            <p className="m-0 text-[15px] leading-[1.65] text-site-text-muted">{item.body}</p>
+            {item.to && (
+              <Link
+                to={item.to}
+                className="mt-auto inline-flex pt-5 font-semibold text-site-accent-strong no-underline hover:text-[#0b4fb0]"
+              >
+                {item.to === "/nhs" ? "ORMO for the NHS →" : "How we protect your data →"}
+              </Link>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
