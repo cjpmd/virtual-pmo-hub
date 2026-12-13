@@ -110,6 +110,11 @@ export interface PackOptions {
   today: string;
   /** The organisation's logo (PNG data URL with its pixel size), or null. */
   logo: LogoImage | null;
+  /**
+   * The app's address (e.g. https://pmo.originoverthrow.com). When set, portfolio, programme and
+   * project slides carry a link back to that page in ORMO.
+   */
+  appUrl?: string | null;
 }
 
 export interface LogoImage {
@@ -120,10 +125,17 @@ export interface LogoImage {
 
 // ---- Outputs ------------------------------------------------------------------------------
 
+/** A link from a slide back to the same record in ORMO. */
+export interface SlideLink {
+  url: string;
+  label: string;
+}
+
 export interface Header {
   tracker: string;
   status: StatusMark | null;
   headline: string;
+  link?: SlideLink | null;
 }
 
 export interface RoadmapRow {
@@ -395,12 +407,18 @@ export function buildAgenda(options: PackOptions, items: string[]): AgendaSlide 
   };
 }
 
+/** The link to a page of the app, or null when the deck has no app address. */
+export function linkTo(options: PackOptions, path: string, label: string): SlideLink | null {
+  const base = options.appUrl?.trim().replace(/\/+$/, "");
+  return base ? { url: `${base}${path}`, label } : null;
+}
+
 const trackerFor = (options: PackOptions, what: string) =>
   `${options.forumName ?? "Programme Board"}  |  ${what}`;
 
 export function buildPortfolioSlide(
   options: PackOptions,
-  portfolio: { name: string; overall: Health },
+  portfolio: { id?: string; name: string; overall: Health },
   projects: ProjectInput[],
   programmes: ProgrammeInput[],
 ): PortfolioSlide {
@@ -485,6 +503,13 @@ export function buildPortfolioSlide(
       tracker: trackerFor(options, `Portfolio overview: ${portfolio.name}`),
       status: statusOf(portfolio.overall),
       headline: clip(`${lead}${tail}${decisionTail}`, HEADLINE_MAX),
+      link: portfolio.id
+        ? linkTo(
+            options,
+            `/portfolio?portfolio=${encodeURIComponent(portfolio.id)}`,
+            "Open portfolio in ORMO",
+          )
+        : null,
     },
     kpis: [
       { value: String(scope.length), label: active.length ? "active projects" : "projects" },
@@ -506,6 +531,11 @@ export function buildProgrammeSlides(
   projects: ProjectInput[],
 ): ProgrammeSlide[] {
   const status = statusOf(programme.overall);
+  const link = linkTo(
+    options,
+    `/portfolio/programmes/${encodeURIComponent(programme.id)}`,
+    "Open programme in ORMO",
+  );
   const onTrack = projects.filter((p) => p.overall === "On Track").length;
   const milestones = projects.flatMap((p) => p.milestones);
   const delivered = milestones.filter((m) => m.actualDate).length;
@@ -553,7 +583,7 @@ export function buildProgrammeSlides(
       {
         ...base,
         id: `programme-${programme.id}`,
-        header: { tracker, status, headline },
+        header: { tracker, status, headline, link },
         layout: "cards",
         cards: projects.map((p) => {
           const nm = nextMilestone(p.milestones);
@@ -596,6 +626,7 @@ export function buildProgrammeSlides(
       tracker: pages > 1 ? `${tracker} (${i + 1} of ${pages})` : tracker,
       status,
       headline,
+      link,
     },
     layout: "table" as const,
     cards: [],
@@ -664,6 +695,11 @@ export function buildProjectSlide(options: PackOptions, p: ProjectInput): Projec
       tracker: trackerFor(options, `Project update: ${p.name}`),
       status,
       headline: clip(`${p.name} is ${statusWord(status)}: ${clause}`, HEADLINE_MAX),
+      link: linkTo(
+        options,
+        `/portfolio/projects/${encodeURIComponent(p.code)}`,
+        "Open project in ORMO",
+      ),
     },
     facts: [
       { label: "Programme", value: clip(p.programmeName || "No programme", 32) },
@@ -766,7 +802,7 @@ export const fraction = (iso: string, window: { from: string; to: string }) => {
 export interface DeckSelection {
   cover: boolean;
   agenda: string[] | null;
-  portfolio: { name: string; overall: Health } | null;
+  portfolio: { id?: string; name: string; overall: Health } | null;
   programmeIds: string[];
   projectIds: string[];
 }

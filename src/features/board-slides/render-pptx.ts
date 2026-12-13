@@ -194,11 +194,58 @@ function addLogo(ctx: Ctx, slide: Slide, x: number, y: number, boxW: number, box
   });
 }
 
+/** Width of the "Open … in ORMO" pill for a label (11 pt bold Arial, plus the arrow and padding). */
+export const linkPillWidth = (label: string) => Math.round((label.length + 3) * 22 * 0.56 + 64);
+
+/**
+ * A slim outlined pill in the header's empty top-right corner, level with the logo, linking back to
+ * the same record in ORMO. The link sits on the text run (PowerPoint, Keynote and Google Slides
+ * all follow it in presenter mode; Ctrl/Cmd-click while editing), so the run keeps its own colour
+ * and has no underline.
+ */
+function linkPill(slide: Slide, label: string, url: string) {
+  const h = 48;
+  const w = linkPillWidth(label);
+  slide.addText(
+    [
+      {
+        text: `${label}  →`,
+        options: {
+          hyperlink: { url, tooltip: url },
+          color: BLUE,
+          underline: { style: "none" },
+        },
+      },
+    ],
+    {
+      shape: "roundRect",
+      rectRadius: px(h / 2),
+      x: px(R - w),
+      y: px(72 - h / 2),
+      w: px(w),
+      h: px(h),
+      fill: { color: "FFFFFF" },
+      line: { color: BLUE, width: 0.75 },
+      fontFace: SANS,
+      fontSize: 11,
+      bold: true,
+      charSpacing: 0.5,
+      color: BLUE,
+      align: "center",
+      valign: "middle",
+      margin: 0,
+      fit: "none",
+      objectName: "Open in ORMO",
+    },
+  );
+}
+
 // ---- Shared header ------------------------------------------------------------------------
 
 function header(ctx: Ctx, slide: Slide, h: Header): number {
   slide.background = { color: PAPER };
   addLogo(ctx, slide, L, 32, 72, 80);
+  if (h.link) linkPill(slide, h.link.label, h.link.url);
   text(slide, h.tracker.toUpperCase(), L, 128, 1300, 32, {
     fontSize: 12,
     bold: true,

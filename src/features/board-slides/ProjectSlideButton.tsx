@@ -76,6 +76,7 @@ function ProjectSlideDialog({
         meetingDate: today,
         today,
         logo: null,
+        appUrl: typeof window === "undefined" ? null : window.location.origin,
       },
       input,
     );

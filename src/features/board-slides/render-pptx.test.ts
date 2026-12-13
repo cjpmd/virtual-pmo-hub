@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildDeck, type PackOptions, type ProjectInput } from "./model";
-import { buildPresentation, linesFor } from "./render-pptx";
+import { buildPresentation, linesFor, linkPillWidth } from "./render-pptx";
 
 const options: PackOptions = {
   title: "Programme Report – December 2026",
@@ -91,6 +91,54 @@ describe("renderer", () => {
     const pic = xml.slice(xml.indexOf("<p:pic>"));
     const [, cx, cy] = /<a:ext cx="(\d+)" cy="(\d+)"/.exec(pic) ?? [];
     expect(Number(cx) / Number(cy)).toBeCloseTo(0.5, 2);
+  });
+
+  it("links portfolio, programme and project slides back to ORMO", async () => {
+    const deck = buildDeck(
+      { ...options, appUrl: "https://pmo.example.com/" },
+      {
+        cover: true,
+        agenda: [""],
+        portfolio: { id: "pf-1", name: "Portfolio", overall: "At Risk" },
+        programmeIds: ["g1"],
+        projectIds: ["a"],
+      },
+      [project("a")],
+      [{ id: "g1", name: "Programme one", overall: "At Risk", managerName: "" }],
+    );
+    const zip = await JSZip.loadAsync(
+      (await buildPresentation(deck, options.today).write({
+        outputType: "nodebuffer",
+      })) as Uint8Array,
+    );
+    const xml = async (n: number) =>
+      (await zip.file(`ppt/slides/slide${n}.xml`)?.async("string")) ?? "";
+    const rels = async (n: number) =>
+      (await zip.file(`ppt/slides/_rels/slide${n}.xml.rels`)?.async("string")) ?? "";
+    // Cover and agenda: no link.
+    expect(await xml(1)).not.toContain("hlinkClick");
+    expect(await xml(2)).not.toContain("hlinkClick");
+    // Portfolio, programme, project: the pill, a clickable run in the brand colour, no underline.
+    const expected = [
+      [3, "Open portfolio in ORMO", "https://pmo.example.com/portfolio?portfolio=pf-1"],
+      [4, "Open programme in ORMO", "https://pmo.example.com/portfolio/programmes/g1"],
+      [5, "Open project in ORMO", "https://pmo.example.com/portfolio/projects/A"],
+    ] as const;
+    for (const [n, label, url] of expected) {
+      const slide = await xml(n);
+      expect(slide).toContain(label);
+      expect(slide).toContain("hlinkClick");
+      expect(slide).toContain('u="none"');
+      expect(slide).toContain('prstGeom prst="roundRect"');
+      expect(await rels(n)).toContain(url);
+    }
+  });
+
+  it("sizes the link pill to its label and keeps it inside the slide", () => {
+    expect(linkPillWidth("Open project in ORMO")).toBeLessThan(
+      linkPillWidth("Open portfolio in ORMO"),
+    );
+    expect(linkPillWidth("Open programme in ORMO")).toBeLessThan(400);
   });
 
   it("estimates line counts", () => {
