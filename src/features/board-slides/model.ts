@@ -97,6 +97,8 @@ export interface ProgrammeInput {
   name: string;
   overall: Health;
   managerName: string;
+  /** The programme's portfolio, for the slide's link to the portfolio overview. */
+  portfolioId?: string | null;
 }
 
 export interface PackOptions {
@@ -413,6 +415,10 @@ export function linkTo(options: PackOptions, path: string, label: string): Slide
   return base ? { url: `${base}${path}`, label } : null;
 }
 
+/** The portfolio overview, opened on a given portfolio when known. */
+const portfolioPath = (portfolioId: string | null | undefined) =>
+  portfolioId ? `/portfolio?portfolio=${encodeURIComponent(portfolioId)}` : "/portfolio";
+
 const trackerFor = (options: PackOptions, what: string) =>
   `${options.forumName ?? "Programme Board"}  |  ${what}`;
 
@@ -503,13 +509,7 @@ export function buildPortfolioSlide(
       tracker: trackerFor(options, `Portfolio overview: ${portfolio.name}`),
       status: statusOf(portfolio.overall),
       headline: clip(`${lead}${tail}${decisionTail}`, HEADLINE_MAX),
-      link: portfolio.id
-        ? linkTo(
-            options,
-            `/portfolio?portfolio=${encodeURIComponent(portfolio.id)}`,
-            "Open portfolio in ORMO",
-          )
-        : null,
+      link: linkTo(options, portfolioPath(portfolio.id), "Open portfolio in ORMO"),
     },
     kpis: [
       { value: String(scope.length), label: active.length ? "active projects" : "projects" },
@@ -531,11 +531,8 @@ export function buildProgrammeSlides(
   projects: ProjectInput[],
 ): ProgrammeSlide[] {
   const status = statusOf(programme.overall);
-  const link = linkTo(
-    options,
-    `/portfolio/programmes/${encodeURIComponent(programme.id)}`,
-    "Open programme in ORMO",
-  );
+  // Programme summaries link to the portfolio overview, where the programme sits among the rest.
+  const link = linkTo(options, portfolioPath(programme.portfolioId), "Open portfolio in ORMO");
   const onTrack = projects.filter((p) => p.overall === "On Track").length;
   const milestones = projects.flatMap((p) => p.milestones);
   const delivered = milestones.filter((m) => m.actualDate).length;

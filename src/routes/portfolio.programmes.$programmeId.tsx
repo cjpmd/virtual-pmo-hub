@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { SummarySlideButton } from "@/features/board-slides/SummarySlideButton";
 import { HealthUpdating } from "@/components/health-updating";
 import { useMemo, useState } from "react";
 import { AssumptionsWorkspace } from "@/components/assumptions-workspace";
@@ -150,6 +151,16 @@ function ProgrammeBody({ programme }: { programme: ProgrammeSummary }) {
               <SampleBadge kind="programme" id={programme.id} />
               <HealthUpdating className="text-muted-foreground" />
               <FavouriteButton target={{ programmeId: programme.id }} />
+              <SummarySlideButton
+                target={{
+                  kind: "programme",
+                  id: programme.id,
+                  name: programme.name,
+                  health: programme.health,
+                  managerName: programme.managerName,
+                  portfolioId: programme.portfolioId,
+                }}
+              />
               <ProgrammeActions
                 programme={programme}
                 onArchived={() => void navigate({ to: "/portfolio/programmes" })}

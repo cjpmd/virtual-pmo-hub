@@ -194,8 +194,8 @@ function addLogo(ctx: Ctx, slide: Slide, x: number, y: number, boxW: number, box
   });
 }
 
-/** Width of the "Open … in ORMO" pill for a label (11 pt bold Arial, plus the arrow and padding). */
-export const linkPillWidth = (label: string) => Math.round((label.length + 3) * 22 * 0.56 + 64);
+/** Width of the "Open … in ORMO" pill for a label (9 pt bold Arial, plus the arrow and padding). */
+export const linkPillWidth = (label: string) => Math.round((label.length + 3) * 18 * 0.56 + 40);
 
 /**
  * A slim outlined pill in the header's empty top-right corner, level with the logo, linking back to
@@ -204,7 +204,7 @@ export const linkPillWidth = (label: string) => Math.round((label.length + 3) * 
  * and has no underline.
  */
 function linkPill(slide: Slide, label: string, url: string) {
-  const h = 48;
+  const h = 34;
   const w = linkPillWidth(label);
   slide.addText(
     [
@@ -227,9 +227,9 @@ function linkPill(slide: Slide, label: string, url: string) {
       fill: { color: "FFFFFF" },
       line: { color: BLUE, width: 0.75 },
       fontFace: SANS,
-      fontSize: 11,
+      fontSize: 9,
       bold: true,
-      charSpacing: 0.5,
+      charSpacing: 0.3,
       color: BLUE,
       align: "center",
       valign: "middle",

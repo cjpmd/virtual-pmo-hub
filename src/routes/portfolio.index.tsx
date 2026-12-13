@@ -8,6 +8,7 @@ import { useSampleAdornment } from "@/components/sample-badge";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
 import { BulletChart, SegmentedBar, SortedBars, StatStrip } from "@/components/charts/primitives";
 import { ManagePortfoliosButton, StateBadge } from "@/components/entity-management";
+import { SummarySlideButton } from "@/features/board-slides/SummarySlideButton";
 import { ArchivedWorkspaceBadge } from "@/components/workspace-badge";
 import { SampleBadge } from "@/components/sample-badge";
 import { useWorkspaces } from "@/hooks/use-workspaces";
@@ -789,6 +790,15 @@ function OverviewBand({
           <div className="flex flex-wrap items-center gap-2">
             {switcher}
             <ManagePortfoliosButton />
+            <SummarySlideButton
+              target={{
+                kind: "portfolio",
+                id: portfolio.id,
+                name: portfolio.name,
+                health: portfolio.health,
+              }}
+              className="border-pmo-line bg-pmo-panel-2 text-pmo-text hover:bg-pmo-line"
+            />
             <StateBadge state={portfolio.state} />
             <ArchivedWorkspaceBadge workspaceId={portfolio.workspaceId} />
             <SampleBadge kind="portfolio" id={portfolio.id} />

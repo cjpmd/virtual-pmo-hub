@@ -104,7 +104,15 @@ describe("renderer", () => {
         projectIds: ["a"],
       },
       [project("a")],
-      [{ id: "g1", name: "Programme one", overall: "At Risk", managerName: "" }],
+      [
+        {
+          id: "g1",
+          name: "Programme one",
+          overall: "At Risk",
+          managerName: "",
+          portfolioId: "pf-1",
+        },
+      ],
     );
     const zip = await JSZip.loadAsync(
       (await buildPresentation(deck, options.today).write({
@@ -121,7 +129,7 @@ describe("renderer", () => {
     // Portfolio, programme, project: the pill, a clickable run in the brand colour, no underline.
     const expected = [
       [3, "Open portfolio in ORMO", "https://pmo.example.com/portfolio?portfolio=pf-1"],
-      [4, "Open programme in ORMO", "https://pmo.example.com/portfolio/programmes/g1"],
+      [4, "Open portfolio in ORMO", "https://pmo.example.com/portfolio?portfolio=pf-1"],
       [5, "Open project in ORMO", "https://pmo.example.com/portfolio/projects/A"],
     ] as const;
     for (const [n, label, url] of expected) {
@@ -138,7 +146,7 @@ describe("renderer", () => {
     expect(linkPillWidth("Open project in ORMO")).toBeLessThan(
       linkPillWidth("Open portfolio in ORMO"),
     );
-    expect(linkPillWidth("Open programme in ORMO")).toBeLessThan(400);
+    expect(linkPillWidth("Open portfolio in ORMO")).toBeLessThan(320);
   });
 
   it("estimates line counts", () => {
