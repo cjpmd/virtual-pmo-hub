@@ -249,6 +249,8 @@ export interface SlideDeck {
   title: string;
   logo: LogoImage | null;
   slides: BoardSlide[];
+  /** The organisation's brand colour (Settings › Organisation), e.g. "#2a4c96". Null = ORMO blue. */
+  accent?: string | null;
 }
 
 // ---- Text helpers ---------------------------------------------------------------------------

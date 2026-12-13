@@ -155,7 +155,10 @@ function Builder({ scope }: { scope: BoardScope }) {
     setDownloading(true);
     try {
       const { renderDeck } = await import("./render-pptx");
-      downloadBlob(fileNameFor(deck.title), await renderDeck(deck, today));
+      downloadBlob(
+        fileNameFor(deck.title),
+        await renderDeck({ ...deck, accent: settings.organisation.brandColour }, today),
+      );
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {

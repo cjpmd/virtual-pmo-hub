@@ -30,12 +30,48 @@ const px = (n: number) => Math.round(n * SCALE * 1000) / 1000;
 const pt = (n: number) => Math.round(n * 5) / 10;
 
 const NAVY = "0B1F33";
-const BLUE = "2251FF";
+const DEFAULT_ACCENT = "2251FF";
+// The accent follows the organisation's brand colour; set at the start of each (synchronous)
+// buildPresentation call. Status colours (RAG) never change.
+let BLUE = DEFAULT_ACCENT;
 const GREY = "51606F";
 const LIGHT = "EEF1F5";
 const BORDER = "DDE2E8";
 const PAPER = "FBFBF9";
-const BAR = "B3C5FF";
+let BAR = "B3C5FF";
+
+const luminance = (hex: string) => {
+  const channel = (i: number) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+};
+const mix = (hex: string, toward: number, share: number) =>
+  [0, 2, 4]
+    .map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16);
+      return Math.round(c + (toward - c) * share)
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")
+    .toUpperCase();
+
+/**
+ * The slide accent from a brand colour: the colour itself, darkened until it reads on white
+ * (contrast at least 4.5:1, as it is used for text), and a pale tint of it for chart bars.
+ * Anything that isn't a 3- or 6-digit hex colour gives ORMO blue.
+ */
+export function accentPalette(brand: string | null | undefined): { accent: string; bar: string } {
+  let hex = (brand ?? "").trim().replace(/^#/, "").toUpperCase();
+  if (/^[0-9A-F]{3}$/.test(hex)) hex = hex.replace(/./g, (c) => c + c);
+  if (!/^[0-9A-F]{6}$/.test(hex)) return { accent: DEFAULT_ACCENT, bar: "B3C5FF" };
+  let accent = hex;
+  for (let i = 0; i < 20 && 1.05 / (luminance(accent) + 0.05) < 4.5; i++)
+    accent = mix(accent, 0, 0.1);
+  return { accent, bar: mix(accent, 255, 0.65) };
+}
 const SERIF = "Georgia";
 const SANS = "Arial";
 const RAG: Record<Rag, string> = {
@@ -682,6 +718,7 @@ function draw(ctx: Ctx, s: BoardSlide) {
 export function buildPresentation(deck: SlideDeck, today: string) {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
+  ({ accent: BLUE, bar: BAR } = accentPalette(deck.accent));
   pptx.title = deck.title;
   pptx.company = "ORMO PMO";
   const ctx: Ctx = { pptx, deck, today };

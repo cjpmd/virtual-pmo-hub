@@ -181,7 +181,12 @@ function SummarySlideDialog({ target, onClose }: { target: SummaryTarget; onClos
       );
       const what = target.kind === "portfolio" ? "portfolio summary" : "programme summary";
       const blob = await renderDeck(
-        { title: `${target.name} – ${what}`, logo, slides: edited },
+        {
+          title: `${target.name} – ${what}`,
+          logo,
+          accent: settings.organisation.brandColour,
+          slides: edited,
+        },
         loaded.today,
       );
       downloadBlob(fileNameFor(`${target.name} ${what}`), blob);

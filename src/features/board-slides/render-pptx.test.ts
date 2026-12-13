@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildDeck, type PackOptions, type ProjectInput } from "./model";
-import { buildPresentation, linesFor, linkPillWidth } from "./render-pptx";
+import { accentPalette, buildPresentation, linesFor, linkPillWidth } from "./render-pptx";
 
 const options: PackOptions = {
   title: "Programme Report – December 2026",
@@ -152,5 +152,36 @@ describe("renderer", () => {
   it("estimates line counts", () => {
     expect(linesFor("short", 1000, 24)).toBe(1);
     expect(linesFor("x".repeat(200), 1000, 24)).toBe(3);
+  });
+});
+
+describe("accent from the brand colour", () => {
+  const contrast = (hex: string) => {
+    const lum = (i: number) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 1.05 / (0.2126 * lum(0) + 0.7152 * lum(2) + 0.0722 * lum(4) + 0.05);
+  };
+
+  it("uses a readable brand colour as it is", () => {
+    expect(accentPalette("#2a4c96").accent).toBe("2A4C96");
+    expect(accentPalette("#036").accent).toBe("003366");
+  });
+
+  it("darkens a pale brand colour until it reads on white", () => {
+    const { accent } = accentPalette("#FFD54F");
+    expect(accent).not.toBe("FFD54F");
+    expect(contrast(accent)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("falls back to ORMO blue for a missing or invalid colour", () => {
+    expect(accentPalette(null).accent).toBe("2251FF");
+    expect(accentPalette("teal").accent).toBe("2251FF");
+  });
+
+  it("gives a pale bar tint of the accent", () => {
+    const { bar } = accentPalette("#2a4c96");
+    expect(contrast(bar)).toBeLessThan(2);
   });
 });

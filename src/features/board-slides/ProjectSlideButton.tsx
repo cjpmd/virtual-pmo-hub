@@ -98,6 +98,7 @@ function ProjectSlideDialog({
         {
           title: `${project.name} – project update`,
           logo,
+          accent: settings.organisation.brandColour,
           slides: [
             { ...slide, header: { ...slide.header, headline: headline ?? slide.header.headline } },
           ],
