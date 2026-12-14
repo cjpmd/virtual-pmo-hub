@@ -1,7 +1,9 @@
 // GL-3: features that aren't live stay hidden from customers (Planner sync behind
 // VITE_PLANNER_SYNC, the email / Teams / digest notification settings until GL-13; Teams until
-// Planner sync; Planner as a task source). Runs with those flags at their defaults (off).
+// Planner sync; the old two-way Planner task source). Runs with those flags at their defaults (off).
 // Sprint delivery (VITE_SPRINT_DELIVERY) is on since 07/12/2026: the Delivery tab must open.
+// Planner import (VITE_PLANNER_IMPORT, one-way) is on since 14/12/2026: Settings and New project
+// offer it, and the two-way sync stays hidden.
 import type { Route } from "@playwright/test";
 import { expect, expectNoErrorBoundary, settle, test } from "./fixtures";
 
@@ -11,10 +13,14 @@ test("/connect-microsoft redirects to Settings", async ({ page }) => {
   await expectNoErrorBoundary(page);
 });
 
-test("Settings › Integrations says Planner sync is coming later", async ({ page }) => {
+test("Settings › Integrations offers the Planner import, not the two-way sync", async ({
+  page,
+}) => {
   await page.goto("/settings/integrations");
   await settle(page);
-  await expect(page.getByText("Planner sync is coming later.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Connect Microsoft account" }).first(),
+  ).toBeVisible();
   await expect(page.getByRole("link", { name: "Connect Microsoft 365" })).toHaveCount(0);
   await expectNoErrorBoundary(page);
 });
@@ -52,7 +58,7 @@ test("a project's Delivery tab opens (sprint delivery is on)", async ({ page }) 
   await expectNoErrorBoundary(page);
 });
 
-test("New project offers no Planner task source", async ({ page }) => {
+test("New project offers the Planner import, not the two-way Planner source", async ({ page }) => {
   await page.goto("/portfolio/projects");
   await settle(page);
   const create = page.getByRole("button", { name: "New project" });
@@ -60,7 +66,8 @@ test("New project offers no Planner task source", async ({ page }) => {
   await create.click();
   await page.getByPlaceholder("e.g. Research data platform").fill("E2E Planner check");
   for (let step = 0; step < 3; step += 1) await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByTestId("planner-coming-later")).toBeVisible();
+  await expect(page.getByText("Import from Microsoft Planner", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("planner-coming-later")).toHaveCount(0);
   await expect(page.getByText("Microsoft Planner", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Premium" })).toHaveCount(0);
   await page.keyboard.press("Escape"); // nothing is created
