@@ -1,4 +1,5 @@
--- Planner import (one-way). PROPOSAL for Chris: not applied to production.
+-- Planner import (one-way). Applied to production by Chris in the SQL editor on 14/12/2026
+-- (recorded 20261212230000; the editor also switched RLS on for the two private tables).
 -- Run in the SQL editor as one script; it is additive only (new tables, one new nullable column on
 -- project_buckets, new functions and triggers, one cron job). Same text as
 -- supabase/migrations/20261212230000_planner_import.sql. Setup steps: docs/planner-import.md.

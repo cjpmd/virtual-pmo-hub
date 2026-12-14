@@ -57,9 +57,9 @@ edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off by def
    `PLANNER_CLIENT_ID`, `PLANNER_CLIENT_SECRET`, `PLANNER_TOKEN_KEY` (run
    `openssl rand -base64 32`; keep a copy somewhere safe: losing it means everyone reconnects),
    optional `PLANNER_ALLOWED_ORIGINS`, `PLANNER_TIME_ZONE`. `APP_URL` already exists.
-3. **Apply the migration** in the SQL editor (`docs/sql/planner-import.sql`, additive only), then
+3. ~~**Apply the migration**~~ done 14/12/2026 (SQL editor, recorded `20261212230000`). Then
    deploy `planner-sync` (verify_jwt on, as in `supabase/config.toml`).
-4. **Vault secret** for the 15-minute job:
+4. ~~**Vault secret**~~ done 14/12/2026. For the 15-minute job:
    `select vault.create_secret('https://xvdlmtkzfmbcegkmampz.supabase.co/functions/v1/planner-sync', 'planner_sync_url');`
    (it reuses `report_notify_service_key`).
 5. **Front end**: set `VITE_PLANNER_IMPORT=true` where the app is built (Lovable / Netlify env).

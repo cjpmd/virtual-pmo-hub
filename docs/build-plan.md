@@ -739,7 +739,7 @@ unlinking. Stop for review.
 ```
 Then 5.2 (consent and tokens), 5.3 (pull), 5.4 (push and conflicts), 5.5 (directory), each as its own session following the design.
 
-**Planner import, one-way (built 12/12/2026, not applied, draft PR):** migration
+**Planner import, one-way (built 12/12/2026; migration applied 14/12/2026 with the Vault secret `planner_sync_url`, merged; `planner-sync` not deployed yet, front end off):** migration
 `20261212230000_planner_import` (`docs/sql/planner-import.sql`, decisions D1–D7 at the top), edge
 function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off). Covers 5.2 and 5.3 for
 Planner Basic only, with delegated permissions per person instead of admin consent and application
