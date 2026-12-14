@@ -199,6 +199,15 @@ export const qk = {
     deletion: (orgId: string) => ["org", orgId, "access", "deletion"] as const,
   },
   integrations: (orgId: string) => ["org", orgId, "integrations"] as const,
+  /** Planner import: the signed-in person's Microsoft account, their plans, and plan links. */
+  planner: {
+    account: (orgId: string) => ["org", orgId, "planner", "account"] as const,
+    plans: (orgId: string) => ["org", orgId, "planner", "plans"] as const,
+    links: (orgId: string) => ["org", orgId, "planner", "links"] as const,
+    settings: (orgId: string) => ["org", orgId, "planner", "settings"] as const,
+    project: (orgId: string, projectId: string) =>
+      ["org", orgId, "planner", "links", projectId] as const,
+  },
   favourites: (orgId: string) => ["org", orgId, "favourites"] as const,
   /** GL-13: the signed-in user's notifications, and their personal notification settings. */
   notifications: (orgId: string) => ["org", orgId, "notifications"] as const,

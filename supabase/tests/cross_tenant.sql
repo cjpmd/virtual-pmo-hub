@@ -430,6 +430,15 @@ insert into ct_cases (fn, call, expect, note) values
   -- GL-30: B's admin can't link or remove A's people.
   ('link_person_to_member(uuid,uuid)', $c$select public.link_person_to_member('{a_resource}', (select auth.uid()))$c$, 'empty', null),
   ('remove_person(uuid)', $c$select public.remove_person('{a_resource}')$c$, 'empty', null),
+  -- Planner import: B's admin can't link, unlink, take over or manage A's project; their own account only.
+  ('planner_my_account()', $c$select public.planner_my_account()$c$, 'own', null),
+  ('disconnect_planner()', $c$select public.disconnect_planner()$c$, 'own', 'counts only the caller''s own links'),
+  ('planner_can_manage(uuid)', $c$select public.planner_can_manage('{a_project}')$c$, 'empty', null),
+  ('link_planner_plan(uuid,text,text,text)', $c$select public.link_planner_plan('{a_project}', 'ct-plan', 'CT plan', null)$c$, 'empty', null),
+  ('unlink_planner_plan(uuid)', $c$select public.unlink_planner_plan('{a_project}')$c$, 'empty', null),
+  ('use_my_planner_account(uuid)', $c$select public.use_my_planner_account('{a_project}')$c$, 'empty', null),
+  ('planner_settings(uuid)', $c$select public.planner_settings('{a_org}')$c$, 'empty', null),
+  ('set_planner_create_people(uuid,boolean)', $c$select public.set_planner_create_people('{a_org}', false)$c$, 'empty', null),
   -- GL-31: B's admin can't share A's project, change or revoke A's shares, or read A's sharing.
   ('share_project(uuid,uuid,uuid,text)', $c$select public.share_project('{a_project}', (select auth.uid()), null, 'contribute')$c$, 'empty', null),
   ('set_project_share_access(uuid,text)', $c$select public.set_project_share_access('{a_project_share}', 'contribute')$c$, 'empty', null),

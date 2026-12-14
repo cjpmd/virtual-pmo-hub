@@ -28,7 +28,7 @@ one work package per session; finish with `npx tsc --noEmit`, `npx tsc --noEmit 
 | D3 | Self-service sign-up: switch on with a free trial, or invite-only | 2.2 | Open self sign-up with a 14-day free trial, no card. On expiry the organisation becomes read-only; nothing is deleted. Cloudflare Turnstile CAPTCHA on sign-up; email confirmation required. Optional "start with sample data". |
 | D4 | Board automations: hide until 4.3, or leave visible meanwhile | 1.4 | Hide until 4.3 |
 | D5 | Committee pack export: PDF only, or PDF and PowerPoint | 1.2 | PDF only for now |
-| D6 | Planner sync: keep (needs a Microsoft test tenant) or drop | Phase 5 | |
+| D6 | Planner sync: keep (needs a Microsoft test tenant) or drop | Phase 5 | Keep, one-way first: import Planner Basic plans into projects (12/12/2026, `docs/planner-import.md`). Write-back later if customers ask. |
 
 ## Manual steps (you, not Claude Code)
 
@@ -738,6 +738,26 @@ and assignments to work_items; the directory sync to resources; and what is lost
 unlinking. Stop for review.
 ```
 Then 5.2 (consent and tokens), 5.3 (pull), 5.4 (push and conflicts), 5.5 (directory), each as its own session following the design.
+
+**Planner import, one-way (built 12/12/2026; migration applied 14/12/2026 with the Vault secret `planner_sync_url`, merged; `planner-sync` not deployed yet, front end off):** migration
+`20261212230000_planner_import` (`docs/sql/planner-import.sql`, decisions D1–D7 at the top), edge
+function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off). Covers 5.2 and 5.3 for
+Planner Basic only, with delegated permissions per person instead of admin consent and application
+permissions: each person connects their work account (`Tasks.Read`, `User.ReadBasic.All`); refresh
+tokens AES-GCM encrypted by the function (`PLANNER_TOKEN_KEY`) in `private.planner_accounts`;
+`planner_plan_imports` links a project to a plan, synced as the person who linked it; the 15-minute
+job `vpmo-planner-sync` and Sync now pull buckets, tasks and assignees (matched by email) through
+`planner_apply_sync`; assignees missing from People are added as people without an ORMO login
+(GL-30) under their Microsoft name unless an admin switches it off (Settings › Integrations, stored
+in `organisations.settings.planner.create_people`, default on); a trigger keeps Planner-owned task fields read-only for people (hint
+`planner_managed`); unlink keeps the tasks as native tasks. New project's Task source offers "Import
+from Microsoft Planner"; Plan › Tasks has the banner (status, Sync now, Use my Microsoft account,
+Unlink) or "Import from Planner"; Settings › Integrations shows your account and the linked plans.
+The old prototype tables (`ms_connections`, `project_plan_links`, outbox, conflicts, log) are
+untouched. Tests: `supabase/tests/planner_import.sql` (54 checks), `cross_tenant.sql` (eight cases),
+`_shared/planner.test.ts`, `services/planner-import.test.ts`; the function passes `deno check`.
+Setup and manual test checklist: `docs/planner-import.md`. Not covered: write-back (5.4), the
+directory (5.5), Premium plans, descriptions and checklists.
 
 ---
 

@@ -1424,7 +1424,8 @@ Resources › People (search, filters, Add person, Edit, Invite to ORMO, Link to
 Deactivate / Restore, Remove) and a "No ORMO login" chip on project teams.
 ```
 
-**Built (10/12/2026), not applied, draft PR:** migration
+**Done (10/12/2026), applied and merged:** applied to production by Chris on 10/12/2026 (recorded
+`20261210100000`, checked 13/12/2026) and the PR merged to main. Migration
 `20261210100000_gl_30_people_without_login` (`docs/sql/gl-30-people-without-login.sql`, decisions
 D1–D6 at the top). Policies `resources_insert_unlinked` / `resources_update_unlinked` (organisation
 manager and above, `profile_id` must stay null, not placeholders); trigger
@@ -1458,7 +1459,8 @@ managers+, the project's manager); revoke and leave; a "Shared with you" chip on
 "Shared with me" on the Projects page, kept out of the board and its totals.
 ```
 
-**Built (10/12/2026), not applied, draft PR:** migration `20261210110000_gl_31_project_sharing`
+**Done (10/12/2026), applied and merged:** applied to production by Chris on 10/12/2026 (recorded
+`20261210110000`, checked 13/12/2026) and the PR merged to main. Migration `20261210110000_gl_31_project_sharing`
 (`docs/sql/gl-31-project-sharing.sql`, decisions D1–D6 and cost at the top). `public.project_shares`
 (project, then exactly one of `profile_id` / `target_workspace_id`, access `view` | `contribute`;
 composite foreign keys to `organisation_members` and `workspaces` of the same organisation, both
@@ -1567,7 +1569,7 @@ caller itself with `signedIn`).
 - [x] GL-15 Reminders  - [x] GL-16 Pack overflow  - [x] GL-17 Multi-tenant  - [x] GL-17b Refresh under RLS  - [x] GL-18 Bundle  - [x] GL-19 Clean-up 0.2  - [x] GL-20a–d Components  - [x] GL-21a–c Adapters
 - [x] GL-22 Collections
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
-- [ ] GL-30 People without a login (built, not applied)  - [ ] GL-31 Project sharing in the organisation (built, not applied)
+- [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs

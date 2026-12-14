@@ -29,6 +29,14 @@ export const boardAutomations = import.meta.env.VITE_BOARD_AUTOMATIONS === "true
 export const plannerSync = import.meta.env.VITE_PLANNER_SYNC === "true";
 
 /**
+ * Planner import (one-way): link Microsoft Planner Basic plans to projects and pull their tasks
+ * in. Off unless VITE_PLANNER_IMPORT is "true". Needs the planner-sync edge function and its
+ * secrets (docs/planner-import.md). Independent of VITE_PLANNER_SYNC, which still hides the
+ * two-way prototype screens.
+ */
+export const plannerImport = import.meta.env.VITE_PLANNER_IMPORT === "true";
+
+/**
  * Sprint delivery and the evidence-based forecast (build plan Phase 3). Off unless
  * VITE_SPRINT_DELIVERY is "true": the project page hides its Delivery tab, and ?tab=delivery
  * opens Overview. Turn it on once sprints are stored in the database.
