@@ -311,8 +311,8 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                 />
               ) : (
                 <p className="text-sm text-muted-foreground" data-testid="planner-coming-later">
-                  Microsoft Planner sync is coming later. New projects manage their tasks in ORMO
-                  PMO.
+                  Importing from Microsoft Planner is coming soon. New projects manage their tasks
+                  in ORMO PMO.
                 </p>
               )}
               {plannerSync && mode === "planner" && (

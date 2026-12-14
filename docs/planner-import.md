@@ -7,7 +7,7 @@ minutes. Nothing is ever written to Microsoft. Planner Premium, write-back, conf
 directory sync (the old two-way prototype behind `VITE_PLANNER_SYNC`) are out of scope.
 
 Migration `20261212230000_planner_import` (proposal and decisions: `docs/sql/planner-import.sql`),
-edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off by default).
+edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (on since 14/12/2026 in `.env`).
 
 ## How it works
 
@@ -57,12 +57,14 @@ edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (off by def
    `PLANNER_CLIENT_ID`, `PLANNER_CLIENT_SECRET`, `PLANNER_TOKEN_KEY` (run
    `openssl rand -base64 32`; keep a copy somewhere safe: losing it means everyone reconnects),
    optional `PLANNER_ALLOWED_ORIGINS`, `PLANNER_TIME_ZONE`. `APP_URL` already exists.
-3. ~~**Apply the migration**~~ done 14/12/2026 (SQL editor, recorded `20261212230000`). Then
-   deploy `planner-sync` (verify_jwt on, as in `supabase/config.toml`).
+3. ~~**Apply the migration**~~ done 14/12/2026 (SQL editor, recorded `20261212230000`).
+   ~~Deploy `planner-sync`~~ done 14/12/2026 (version 5, verify_jwt on); a scheduled call answers
+   `{"synced":0,"failed":0}`. Secret names are case-sensitive: lower-case names aren't found and
+   the function answers 503 `planner_not_configured`.
 4. ~~**Vault secret**~~ done 14/12/2026. For the 15-minute job:
    `select vault.create_secret('https://xvdlmtkzfmbcegkmampz.supabase.co/functions/v1/planner-sync', 'planner_sync_url');`
    (it reuses `report_notify_service_key`).
-5. **Front end**: set `VITE_PLANNER_IMPORT=true` where the app is built (Lovable / Netlify env).
+5. ~~**Front end**~~ done 14/12/2026: `VITE_PLANNER_IMPORT="true"` in the committed `.env`.
 6. **Test tenant**: your free Entra tenant has no Planner. Add one or two Microsoft 365 Business
    Basic licences, create a plan with a few buckets, tasks, dates and assignees, and run the
    checklist below.

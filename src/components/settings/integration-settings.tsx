@@ -12,9 +12,9 @@ export function IntegrationSettings() {
   if (plannerSync) return <IntegrationsWorkspace />;
   if (plannerImport) return <PlannerImportSettings />;
   return (
-    <SettingsCard title="Microsoft Planner" description="Two-way task sync with Microsoft Planner.">
+    <SettingsCard title="Microsoft Planner" description="Import tasks from Microsoft Planner.">
       <p className="text-sm text-muted-foreground">
-        Planner sync is coming later. For now, projects, tasks and people are managed in ORMO PMO.
+        Planner import is coming soon. For now, projects, tasks and people are managed in ORMO PMO.
       </p>
     </SettingsCard>
   );
