@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HealthUpdating } from "@/components/health-updating";
 import { useHealthComputedAt } from "@/hooks/use-health-refresh";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { BoardWorkspace, type BoardColumn, type BoardRow } from "@/components/board-workspace";
 import { useSampleAdornment } from "@/components/sample-badge";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
 import { BulletChart, SegmentedBar, SortedBars, StatStrip } from "@/components/charts/primitives";
 import { ManagePortfoliosButton, StateBadge } from "@/components/entity-management";
+import { SummarySlideButton } from "@/features/board-slides/SummarySlideButton";
 import { ArchivedWorkspaceBadge } from "@/components/workspace-badge";
 import { SampleBadge } from "@/components/sample-badge";
 import { useWorkspaces } from "@/hooks/use-workspaces";
@@ -75,13 +76,23 @@ export const Route = createFileRoute("/portfolio/")({
   }),
   validateSearch: (
     search: Record<string, unknown>,
-  ): { programme?: string | undefined; open?: string | undefined } => ({
+  ): {
+    programme?: string | undefined;
+    open?: string | undefined;
+    portfolio?: string | undefined;
+  } => ({
     programme:
       typeof search["programme"] === "string" && search["programme"]
         ? search["programme"]
         : undefined,
     // Expanded rows of "Projects by programme", as project codes: ?open=ARB,ACA
     open: typeof search["open"] === "string" && search["open"] ? search["open"] : undefined,
+    // Opens a given portfolio, e.g. from a board slide's "Open portfolio in ORMO" link; it is
+    // remembered as the current portfolio and then dropped from the address.
+    portfolio:
+      typeof search["portfolio"] === "string" && search["portfolio"]
+        ? search["portfolio"]
+        : undefined,
   }),
   component: PortfolioPage,
 });
@@ -98,6 +109,13 @@ const columns: BoardColumn[] = [
 
 function PortfolioPage() {
   const { portfolio, portfolios, select } = useCurrentPortfolio();
+  const { portfolio: portfolioParam } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useEffect(() => {
+    if (!portfolioParam || !portfolios.data) return;
+    if (portfolios.data.some((item) => item.id === portfolioParam)) select(portfolioParam);
+    void navigate({ search: (prev) => ({ ...prev, portfolio: undefined }), replace: true });
+  }, [portfolioParam, portfolios.data, select, navigate]);
   const overview = usePortfolioOverview(portfolio?.id);
   const archivedWorkspaces = new Set(
     (useWorkspaces().data ?? []).filter((item) => item.archivedAt).map((item) => item.id),
@@ -772,6 +790,15 @@ function OverviewBand({
           <div className="flex flex-wrap items-center gap-2">
             {switcher}
             <ManagePortfoliosButton />
+            <SummarySlideButton
+              target={{
+                kind: "portfolio",
+                id: portfolio.id,
+                name: portfolio.name,
+                health: portfolio.health,
+              }}
+              className="border-pmo-line bg-pmo-panel-2 text-pmo-text hover:bg-pmo-line"
+            />
             <StateBadge state={portfolio.state} />
             <ArchivedWorkspaceBadge workspaceId={portfolio.workspaceId} />
             <SampleBadge kind="portfolio" id={portfolio.id} />

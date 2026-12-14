@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  linkTo,
   type PackOptions,
   type ProjectInput,
   type ProgrammeInput,
@@ -304,5 +305,26 @@ describe("deck", () => {
   it("finds the next open milestone", () => {
     expect(nextMilestone(project().milestones)?.title).toBe("Set up New Switches");
     expect(nextMilestone([])).toBeNull();
+  });
+});
+
+describe("links back to ORMO", () => {
+  it("are added only when the deck knows the app's address", () => {
+    const withUrl = linkTo(
+      { ...options, appUrl: "https://pmo.example.com//" },
+      "/portfolio",
+      "Open",
+    );
+    expect(withUrl).toEqual({ url: "https://pmo.example.com/portfolio", label: "Open" });
+    expect(linkTo({ ...options, appUrl: null }, "/portfolio", "Open")).toBeNull();
+    expect(linkTo(options, "/portfolio", "Open")).toBeNull();
+  });
+
+  it("escape project codes in the address", () => {
+    const slide = buildProjectSlide(
+      { ...options, appUrl: "https://pmo.example.com" },
+      project({ code: "AB/1 2" }),
+    );
+    expect(slide.header.link?.url).toBe("https://pmo.example.com/portfolio/projects/AB%2F1%202");
   });
 });

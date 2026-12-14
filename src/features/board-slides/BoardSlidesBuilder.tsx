@@ -127,13 +127,14 @@ function Builder({ scope }: { scope: BoardScope }) {
             meetingDate,
             today: day,
             logo,
+            appUrl: window.location.origin,
           },
           {
             cover: includeCover,
             agenda: includeAgenda ? agenda : null,
             portfolio:
               includePortfolio && portfolio
-                ? { name: portfolio.name, overall: portfolio.overall }
+                ? { id: portfolio.id, name: portfolio.name, overall: portfolio.overall }
                 : null,
             programmeIds: programmes.filter((g) => programmeIds.has(g.id)).map((g) => g.id),
             projectIds: [...projectIds].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0)),
@@ -154,7 +155,10 @@ function Builder({ scope }: { scope: BoardScope }) {
     setDownloading(true);
     try {
       const { renderDeck } = await import("./render-pptx");
-      downloadBlob(fileNameFor(deck.title), await renderDeck(deck, today));
+      downloadBlob(
+        fileNameFor(deck.title),
+        await renderDeck({ ...deck, accent: settings.organisation.brandColour }, today),
+      );
     } catch (error) {
       toast.error(errorMessage(error));
     } finally {

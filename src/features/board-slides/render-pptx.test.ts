@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildDeck, type PackOptions, type ProjectInput } from "./model";
-import { buildPresentation, linesFor } from "./render-pptx";
+import { accentPalette, buildPresentation, linesFor, linkPillWidth } from "./render-pptx";
 
 const options: PackOptions = {
   title: "Programme Report – December 2026",
@@ -93,8 +93,95 @@ describe("renderer", () => {
     expect(Number(cx) / Number(cy)).toBeCloseTo(0.5, 2);
   });
 
+  it("links portfolio, programme and project slides back to ORMO", async () => {
+    const deck = buildDeck(
+      { ...options, appUrl: "https://pmo.example.com/" },
+      {
+        cover: true,
+        agenda: [""],
+        portfolio: { id: "pf-1", name: "Portfolio", overall: "At Risk" },
+        programmeIds: ["g1"],
+        projectIds: ["a"],
+      },
+      [project("a")],
+      [
+        {
+          id: "g1",
+          name: "Programme one",
+          overall: "At Risk",
+          managerName: "",
+          portfolioId: "pf-1",
+        },
+      ],
+    );
+    const zip = await JSZip.loadAsync(
+      (await buildPresentation(deck, options.today).write({
+        outputType: "nodebuffer",
+      })) as Uint8Array,
+    );
+    const xml = async (n: number) =>
+      (await zip.file(`ppt/slides/slide${n}.xml`)?.async("string")) ?? "";
+    const rels = async (n: number) =>
+      (await zip.file(`ppt/slides/_rels/slide${n}.xml.rels`)?.async("string")) ?? "";
+    // Cover and agenda: no link.
+    expect(await xml(1)).not.toContain("hlinkClick");
+    expect(await xml(2)).not.toContain("hlinkClick");
+    // Portfolio, programme, project: the pill, a clickable run in the brand colour, no underline.
+    const expected = [
+      [3, "Open portfolio in ORMO", "https://pmo.example.com/portfolio?portfolio=pf-1"],
+      [4, "Open portfolio in ORMO", "https://pmo.example.com/portfolio?portfolio=pf-1"],
+      [5, "Open project in ORMO", "https://pmo.example.com/portfolio/projects/A"],
+    ] as const;
+    for (const [n, label, url] of expected) {
+      const slide = await xml(n);
+      expect(slide).toContain(label);
+      expect(slide).toContain("hlinkClick");
+      expect(slide).toContain('u="none"');
+      expect(slide).toContain('prstGeom prst="roundRect"');
+      expect(await rels(n)).toContain(url);
+    }
+  });
+
+  it("sizes the link pill to its label and keeps it inside the slide", () => {
+    expect(linkPillWidth("Open project in ORMO")).toBeLessThan(
+      linkPillWidth("Open portfolio in ORMO"),
+    );
+    expect(linkPillWidth("Open portfolio in ORMO")).toBeLessThan(320);
+  });
+
   it("estimates line counts", () => {
     expect(linesFor("short", 1000, 24)).toBe(1);
     expect(linesFor("x".repeat(200), 1000, 24)).toBe(3);
+  });
+});
+
+describe("accent from the brand colour", () => {
+  const contrast = (hex: string) => {
+    const lum = (i: number) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 1.05 / (0.2126 * lum(0) + 0.7152 * lum(2) + 0.0722 * lum(4) + 0.05);
+  };
+
+  it("uses a readable brand colour as it is", () => {
+    expect(accentPalette("#2a4c96").accent).toBe("2A4C96");
+    expect(accentPalette("#036").accent).toBe("003366");
+  });
+
+  it("darkens a pale brand colour until it reads on white", () => {
+    const { accent } = accentPalette("#FFD54F");
+    expect(accent).not.toBe("FFD54F");
+    expect(contrast(accent)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("falls back to ORMO blue for a missing or invalid colour", () => {
+    expect(accentPalette(null).accent).toBe("2251FF");
+    expect(accentPalette("teal").accent).toBe("2251FF");
+  });
+
+  it("gives a pale bar tint of the accent", () => {
+    const { bar } = accentPalette("#2a4c96");
+    expect(contrast(bar)).toBeLessThan(2);
   });
 });

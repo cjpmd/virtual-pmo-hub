@@ -76,6 +76,7 @@ function ProjectSlideDialog({
         meetingDate: today,
         today,
         logo: null,
+        appUrl: typeof window === "undefined" ? null : window.location.origin,
       },
       input,
     );
@@ -97,6 +98,7 @@ function ProjectSlideDialog({
         {
           title: `${project.name} – project update`,
           logo,
+          accent: settings.organisation.brandColour,
           slides: [
             { ...slide, header: { ...slide.header, headline: headline ?? slide.header.headline } },
           ],
