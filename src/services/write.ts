@@ -166,11 +166,31 @@ export function rememberOwnWrite(name: TableName, id: string, updatedAt: string 
 export const versionToSend = (name: TableName, key: RowKey, lastSeen: string | null | undefined) =>
   lastSeen ? latest(lastSeen, ownWrites.get(`${name}:${keyText(name, key)}`)) : lastSeen;
 
+/**
+ * Tables whose select policy can't see a row in the statement that inserts it, so returning it
+ * fails with "new row violates row-level security" (42501). `workspaces` is read through
+ * private.my_workspace_ids(), a stable function that doesn't see the row being inserted, so an
+ * admin's new workspace can't be returned. These are inserted with an id made here and no
+ * returning, then read back once the insert has committed.
+ */
+const READ_BACK_AFTER_INSERT = new Set<TableName>(["workspaces"]);
+
 export async function insertRow<T extends TableName>(
   name: T,
   values: NewRow<T>,
   context: string,
 ): Promise<Written> {
+  if (READ_BACK_AFTER_INSERT.has(name)) {
+    const given = (values as { id?: string }).id;
+    const id = given ?? crypto.randomUUID();
+    const inserted = await table(name).insert(forInsert<T>({ ...values, id } as NewRow<T>));
+    if (inserted.error) throw fromPostgrest(inserted.error, context, inserted.status);
+    const row = unwrapWrite(
+      await table(name).select(returning(name)).eq("id", id).single(),
+      context,
+    );
+    return toWritten(name, row);
+  }
   const row = unwrapWrite(
     await table(name).insert(forInsert<T>(values)).select(returning(name)).single(),
     context,
