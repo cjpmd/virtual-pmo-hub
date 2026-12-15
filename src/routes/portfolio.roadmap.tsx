@@ -1,3 +1,5 @@
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { AutoBreadcrumbs } from "@/components/section-nav";
@@ -31,20 +33,28 @@ export const Route = createFileRoute("/portfolio/roadmap")({
 
 function RoadmapsPage() {
   const query = useRoadmaps();
+  const scope = usePortfolioScope();
   return (
     <QueryState query={query}>
-      {(roadmaps) =>
-        roadmaps.length ? (
-          <Roadmaps roadmaps={roadmaps} />
+      {(all) => {
+        // A roadmap for the whole workspace (no portfolio) shows with each of its portfolios.
+        const roadmaps = all.filter((roadmap) =>
+          roadmap.portfolioId
+            ? scope.inPortfolio(roadmap.portfolioId)
+            : !scope.narrows || roadmap.workspaceId === scope.workspaceId,
+        );
+        return roadmaps.length ? (
+          <Roadmaps key={scope.portfolioId} roadmaps={roadmaps} />
         ) : (
           <div className="space-y-6">
             <AutoBreadcrumbs />
+            <PortfolioScopeBar what="roadmaps" />
             <p className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-              No roadmaps yet.
+              {all.length ? "No roadmaps for this portfolio yet." : "No roadmaps yet."}
             </p>
           </div>
-        )
-      }
+        );
+      }}
     </QueryState>
   );
 }
@@ -82,6 +92,7 @@ function Roadmaps({ roadmaps }: { roadmaps: RoadmapView[] }) {
           </select>
         </label>
       </div>
+      <PortfolioScopeBar what="roadmaps" />
       <RoadmapWorkspace
         key={roadmap.id}
         roadmap={roadmap}

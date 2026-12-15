@@ -1,3 +1,4 @@
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/pmo-ui";
@@ -40,7 +41,8 @@ function TaskOverviewPage() {
           </Button>
         }
       />
-      <PortfolioTaskWorkspace />
+      <PortfolioScopeBar what="tasks" />
+      <PortfolioTaskWorkspace scoped />
     </div>
   );
 }

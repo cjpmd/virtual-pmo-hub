@@ -1,3 +1,4 @@
+import { scopeGovernance, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { formatDate } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { CheckCircle2, CircleAlert, TriangleAlert, X } from "lucide-react";
@@ -40,14 +41,24 @@ type Scope = { projectId?: string; programmeId?: string };
 export function AssumptionsWorkspace({
   scope,
   compact = false,
+  portfolioScoped = false,
 }: {
   scope?: Scope;
   compact?: boolean;
+  /** Only the portfolio selected on Portfolio › Overview (the RAIDD register). */
+  portfolioScoped?: boolean;
 }) {
   const governance = useGovernance();
+  const portfolio = usePortfolioScope();
   return (
     <QueryState query={governance}>
-      {(data) => <Assumptions data={data} {...(scope ? { scope } : {})} compact={compact} />}
+      {(data) => (
+        <Assumptions
+          data={portfolioScoped ? scopeGovernance(data, portfolio) : data}
+          {...(scope ? { scope } : {})}
+          compact={compact}
+        />
+      )}
     </QueryState>
   );
 }

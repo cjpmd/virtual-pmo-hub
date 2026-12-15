@@ -1,3 +1,4 @@
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { createFileRoute } from "@tanstack/react-router";
 import { RealisationWorkspace } from "@/components/realisation-workspace";
@@ -27,6 +28,7 @@ function Realisation() {
         title="Realisation"
         description="Track the cumulative profile, chase measurements, validate evidence and keep hold of benefits after the project closes."
       />
+      <PortfolioScopeBar what="benefits" />
       <RealisationWorkspace />
     </div>
   );

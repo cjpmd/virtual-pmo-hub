@@ -13,6 +13,8 @@ import { CollectionTypesDialog } from "@/components/collections/collection-types
 import { PageHeader } from "@/components/pmo-ui";
 import { QueryState } from "@/components/query-state";
 import { useCollections } from "@/hooks/use-collections";
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { useProjects } from "@/hooks/use-hierarchy";
 import { collectionMetrics } from "@/services/collections";
 
@@ -42,7 +44,14 @@ function CollectionsPage() {
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
-  const archivedCount = (query.data ?? []).filter((collection) => collection.archivedAt).length;
+  const scope = usePortfolioScope();
+  // Collections group projects across a workspace's portfolios, so they follow the selected
+  // portfolio's workspace.
+  const inScope = (collection: { workspaceId: string }) =>
+    !scope.narrows || collection.workspaceId === scope.workspaceId;
+  const archivedCount = (query.data ?? []).filter(
+    (collection) => collection.archivedAt && inScope(collection),
+  ).length;
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -76,6 +85,7 @@ function CollectionsPage() {
           ) : undefined
         }
       />
+      <PortfolioScopeBar what="collections for the workspace of" />
       <CollectionTypesDialog
         open={managingTypes}
         onOpenChange={setManagingTypes}
@@ -100,7 +110,9 @@ function CollectionsPage() {
       />
       <QueryState query={query}>
         {(all) => {
-          const collections = all.filter((collection) => showArchived || !collection.archivedAt);
+          const collections = all.filter(
+            (collection) => inScope(collection) && (showArchived || !collection.archivedAt),
+          );
           return (
             <div className="grid gap-4 lg:grid-cols-3">
               {collections.map((collection) => {

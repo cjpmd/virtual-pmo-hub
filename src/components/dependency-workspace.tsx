@@ -1,3 +1,4 @@
+import { scopeDependencies, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { formatDate } from "@/lib/format";
 import { useState } from "react";
 import {
@@ -47,9 +48,14 @@ interface RaidDraft {
   dependency: ResolvedDependency;
 }
 
-export function DependencyWorkspace() {
+export function DependencyWorkspace({ scoped = false }: { scoped?: boolean }) {
   const dependencies = useDependencies();
-  return <QueryState query={dependencies}>{(data) => <Workspace data={data} />}</QueryState>;
+  const scope = usePortfolioScope();
+  return (
+    <QueryState query={dependencies}>
+      {(data) => <Workspace data={scoped ? scopeDependencies(data, scope) : data} />}
+    </QueryState>
+  );
 }
 
 function Workspace({ data }: { data: DependenciesData }) {

@@ -1,3 +1,5 @@
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 // Impact assessments (NHS-3 part 2): the register (Governance › Impact assessments). Every
 // assessment the person can see, with status, screening score, sign-off progress, negative impacts
 // and review dates, plus the projects already past the delivery gate without an approved
@@ -26,6 +28,8 @@ export function ImpactAssessmentRegister() {
   const enabled = useModule("impact_assessment");
   const term = useModuleTerm();
   const register = useAssessmentRegister();
+  // Efficiency schemes belong to the organisation's programme, not a portfolio: always listed.
+  const scope = usePortfolioScope();
   if (!enabled) {
     return (
       <div className="space-y-6">
@@ -38,7 +42,21 @@ export function ImpactAssessmentRegister() {
       </div>
     );
   }
-  return <QueryState query={register}>{(rows) => <Register rows={rows} />}</QueryState>;
+  return (
+    <QueryState query={register}>
+      {(rows) => (
+        <Register
+          rows={rows.filter((row) =>
+            row.entityType === "project"
+              ? scope.hasProject(row.entityId)
+              : row.entityType === "programme"
+                ? scope.hasProgramme(row.entityId)
+                : true,
+          )}
+        />
+      )}
+    </QueryState>
+  );
 }
 
 function Register({ rows }: { rows: AssessmentRegisterRow[] }) {
@@ -172,6 +190,7 @@ function Register({ rows }: { rows: AssessmentRegisterRow[] }) {
         title={term("impactAssessment.name")}
         description="Quality and equality impact assessments of projects and programmes: where each one is, who has signed it off, and which reviews are due. Start or edit an assessment on the project's Plan › Gates tab or the programme's Status tab."
       />
+      <PortfolioScopeBar what="assessments" />
       <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="Awaiting sign-off"

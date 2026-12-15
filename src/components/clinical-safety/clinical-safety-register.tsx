@@ -1,3 +1,5 @@
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 // Clinical safety (NHS-6): the register (Governance › Clinical safety). Every project the person can
 // see where clinical safety is set up: standard, CSO, safety case and CRMP status, hazards above
 // the acceptable rating and go-live readiness, plus the projects already past the gate without
@@ -32,6 +34,7 @@ const docText = (d: DocumentVersionSummary | undefined) =>
 export function ClinicalSafetyRegister() {
   const enabled = useModule("clinical_safety");
   const register = useClinicalSafetyRegister();
+  const scope = usePortfolioScope();
   if (!enabled) {
     return (
       <div className="space-y-6">
@@ -44,7 +47,11 @@ export function ClinicalSafetyRegister() {
       </div>
     );
   }
-  return <QueryState query={register}>{(rows) => <Register rows={rows} />}</QueryState>;
+  return (
+    <QueryState query={register}>
+      {(rows) => <Register rows={rows.filter((row) => scope.hasProject(row.projectId))} />}
+    </QueryState>
+  );
 }
 
 function Register({ rows }: { rows: ClinicalSafetyProject[] }) {
@@ -163,6 +170,7 @@ function Register({ rows }: { rows: ClinicalSafetyProject[] }) {
         title={moduleName("clinical_safety")}
         description="Digital projects where clinical safety applies: their hazard logs, safety documents, CSO sign-off and go-live readiness. Keep the hazard log and documents on the project's Plan › Clinical safety tab."
       />
+      <PortfolioScopeBar what="projects" />
       <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Projects" value={applying.length} />
         <Stat
@@ -209,6 +217,7 @@ function Register({ rows }: { rows: ClinicalSafetyProject[] }) {
 /** Projects past the gate (phase or go-live recorded) without sign-off. Never blocked. */
 function GapsList() {
   const gaps = useClinicalSafetyGaps();
+  const scope = usePortfolioScope();
   return (
     <section aria-labelledby="clinical-gaps-heading" className="space-y-3">
       <h2 id="clinical-gaps-heading" className="font-display text-lg font-semibold">
@@ -219,8 +228,9 @@ function GapsList() {
         hazard changed. They aren't blocked; the PMO and CSO follow them up.
       </p>
       <QueryState query={gaps}>
-        {(rows) =>
-          rows.length ? (
+        {(all) => {
+          const rows = all.filter((gap) => scope.hasProject(gap.projectId));
+          return rows.length ? (
             <ul className="divide-y rounded-lg border">
               {rows.map((gap) => (
                 <li key={gap.projectId} className="space-y-1 p-3 text-sm">
@@ -246,8 +256,8 @@ function GapsList() {
             <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
               Every project past the gate is signed off.
             </p>
-          )
-        }
+          );
+        }}
       </QueryState>
     </section>
   );

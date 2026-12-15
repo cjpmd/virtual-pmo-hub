@@ -1,3 +1,4 @@
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { DependencyMap } from "@/components/dependency-map";
@@ -37,7 +38,9 @@ function Page() {
         description="Programmes are containers, projects and milestones sit inside them, and arrows are coloured by health and styled by type. Click a node to follow its chain."
       />
       <DependencyViewTabs />
+      <PortfolioScopeBar what="dependencies" />
       <DependencyMap
+        scoped
         focusId={focus}
         onFocus={(id) =>
           navigate({

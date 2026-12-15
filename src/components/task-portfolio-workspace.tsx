@@ -1,4 +1,5 @@
 import { formatDate } from "@/lib/format";
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -525,14 +526,34 @@ export function TaskGantt({
 export function PortfolioTaskWorkspace({
   personal = false,
   showCharts = true,
+  scoped = false,
 }: {
   personal?: boolean;
   showCharts?: boolean;
+  /** Only the selected portfolio's tasks (Delivery › Tasks); personal views show everything. */
+  scoped?: boolean;
 }) {
   const query = usePortfolioTasks();
+  const scope = usePortfolioScope();
   return (
     <QueryState query={query}>
-      {(data) => <PortfolioTasks data={data} personal={personal} showCharts={showCharts} />}
+      {(data) => (
+        <PortfolioTasks
+          data={
+            scoped
+              ? {
+                  tasks: data.tasks.filter((task) => scope.hasProject(task.projectId)),
+                  projects: data.projects.filter((project) => scope.hasProject(project.id)),
+                  programmes: data.programmes.filter((programme) =>
+                    scope.hasProgramme(programme.id),
+                  ),
+                }
+              : data
+          }
+          personal={personal}
+          showCharts={showCharts}
+        />
+      )}
     </QueryState>
   );
 }

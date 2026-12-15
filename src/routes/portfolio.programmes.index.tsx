@@ -5,7 +5,9 @@ import { PageHeader } from "@/components/pmo-ui";
 import { NewProgrammeButton } from "@/components/entity-management";
 import { QueryError, QueryState } from "@/components/query-state";
 import { AutoBreadcrumbs } from "@/components/section-nav";
-import { usePortfolioNames, useProgrammes, useProjects } from "@/hooks/use-hierarchy";
+import { useProgrammes, useProjects } from "@/hooks/use-hierarchy";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
 
 export const Route = createFileRoute("/portfolio/programmes/")({
   head: () => ({
@@ -22,10 +24,10 @@ export const Route = createFileRoute("/portfolio/programmes/")({
 });
 
 function Programmes() {
-  const portfolios = usePortfolioNames();
   const programmes = useProgrammes();
   const projects = useProjects();
-  const portfolioName = portfolios.data?.map((item) => item.name).join(", ");
+  const scope = usePortfolioScope();
+  const portfolioName = scope.portfolioName;
 
   return (
     <div className="space-y-6">
@@ -40,12 +42,14 @@ function Programmes() {
         }
         actions={<NewProgrammeButton />}
       />
+      <PortfolioScopeBar what="programmes" />
       {projects.isError && (
         <QueryError error={projects.error} retry={() => void projects.refetch()} />
       )}
       <QueryState query={programmes}>
-        {(items) =>
-          items.length ? (
+        {(all) => {
+          const items = all.filter((programme) => scope.inPortfolio(programme.portfolioId));
+          return items.length ? (
             <div className="grid gap-4 xl:grid-cols-2">
               {items.map((programme) => {
                 const active = projects.data?.filter(
@@ -82,10 +86,10 @@ function Programmes() {
             </div>
           ) : (
             <p className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-              No programmes yet.
+              {all.length ? "No programmes in this portfolio yet." : "No programmes yet."}
             </p>
-          )
-        }
+          );
+        }}
       </QueryState>
     </div>
   );

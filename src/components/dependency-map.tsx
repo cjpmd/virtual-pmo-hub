@@ -1,3 +1,4 @@
+import { scopeDependencies, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import {
   Crosshair,
   Maximize2,
@@ -115,13 +116,21 @@ const LEGACY_LAYOUT_KEY = "virtual-pmo-dependency-layout";
 /** Wait this long after the last drag before saving the shared layout. */
 const LAYOUT_SAVE_DELAY = 800;
 
-export function DependencyMap(props: {
+export function DependencyMap({
+  scoped = false,
+  ...props
+}: {
   focusId?: string | undefined;
   onFocus: (id: string | undefined) => void;
+  /** Only dependencies touching the selected portfolio. The saved layout stays organisation-wide. */
+  scoped?: boolean;
 }) {
   const dependencies = useDependencies();
+  const scope = usePortfolioScope();
   return (
-    <QueryState query={dependencies}>{(data) => <MapBody data={data} {...props} />}</QueryState>
+    <QueryState query={dependencies}>
+      {(data) => <MapBody data={scoped ? scopeDependencies(data, scope) : data} {...props} />}
+    </QueryState>
   );
 }
 

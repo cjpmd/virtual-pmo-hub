@@ -28,6 +28,8 @@ import { toast } from "sonner";
 import { QueryState } from "@/components/query-state";
 import { useBoardRecordSync } from "@/hooks/use-board-record-sync";
 import { useCurrentPortfolio } from "@/hooks/use-current-portfolio";
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { useCan } from "@/hooks/use-permissions";
 import { usePhases, usePeople, useProgrammes } from "@/hooks/use-hierarchy";
 import { useRequestMutations, useRequests } from "@/hooks/use-requests";
@@ -134,6 +136,7 @@ function requestInputFromBoard(
 
 function RequestsPage() {
   const query = useRequests();
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -142,8 +145,14 @@ function RequestsPage() {
         title="Requests"
         description="Benefits are captured as draft benefit profiles, not a single number. Prioritisation uses the optimism-bias adjusted benefit value alongside strategic alignment."
       />
+      <PortfolioScopeBar what="requests" />
       <QueryState query={query}>
-        {(data) => <Requests requests={data.requests} people={data.people} />}
+        {(data) => (
+          <Requests
+            requests={data.requests.filter((request) => scope.inPortfolio(request.portfolioId))}
+            people={data.people}
+          />
+        )}
       </QueryState>
     </div>
   );

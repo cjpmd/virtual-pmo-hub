@@ -337,12 +337,16 @@ export async function deleteIssues(ids: string[]) {
 
 export interface ScopedRisk extends RiskItem {
   projectId: string | null;
+  programmeId: string | null;
+  workspaceId: string;
   projectCode: string | null;
   projectName: string;
   programmeName: string;
 }
 export interface ScopedIssue extends IssueItem {
   projectId: string | null;
+  programmeId: string | null;
+  workspaceId: string;
   projectCode: string | null;
   projectName: string;
   programmeName: string;
@@ -354,14 +358,14 @@ export async function listOrgRaid(orgId: string) {
     supabase
       .from("risks")
       .select(
-        "id, ref, title, description, owner_id, probability, impact, score, response, status, review_date, updated_at, project_id, programme_id",
+        "id, ref, title, description, owner_id, probability, impact, score, response, status, review_date, updated_at, project_id, programme_id, workspace_id",
       )
       .eq("organisation_id", orgId)
       .order("score", { ascending: false }),
     supabase
       .from("issues")
       .select(
-        "id, ref, title, description, owner_id, severity, status, due_date, updated_at, project_id, programme_id",
+        "id, ref, title, description, owner_id, severity, status, due_date, updated_at, project_id, programme_id, workspace_id",
       )
       .eq("organisation_id", orgId)
       .order("ref"),
@@ -379,6 +383,7 @@ export async function listOrgRaid(orgId: string) {
     const programme = programmeId ?? project?.programme_id ?? null;
     return {
       projectId,
+      programmeId: programme,
       projectCode: project?.code ?? null,
       projectName: project?.name ?? (programme && programmeName.get(programme)) ?? "Portfolio",
       programmeName: (programme && programmeName.get(programme)) || "Portfolio",
@@ -398,6 +403,7 @@ export async function listOrgRaid(orgId: string) {
       status: openClosedLabel[row.status],
       reviewDate: row.review_date,
       updatedAt: row.updated_at,
+      workspaceId: row.workspace_id,
       ...where(row.project_id, row.programme_id),
     })),
     issues: unwrap(issues, "Loading issues").map((row): ScopedIssue => ({
@@ -410,6 +416,7 @@ export async function listOrgRaid(orgId: string) {
       status: openClosedLabel[row.status],
       dueDate: row.due_date,
       updatedAt: row.updated_at,
+      workspaceId: row.workspace_id,
       ...where(row.project_id, row.programme_id),
     })),
   };
