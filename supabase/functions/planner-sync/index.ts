@@ -20,6 +20,7 @@ import { isServiceRoleRequest } from "../_shared/service-role.ts";
 import {
   AUTHORITY,
   GRAPH,
+  GRAPH_BETA,
   allowedRedirect,
   assigneeIds,
   authorizeUrl,
@@ -160,6 +161,20 @@ async function plannerUsers(accessToken: string, ids: string[]): Promise<Record<
   return result;
 }
 
+/**
+ * One plan's details. Personal (roster) plans aren't always served by v1.0, so a 404 there is
+ * asked again of the preview API before it counts as missing.
+ */
+async function planById(accessToken: string, planId: string): Promise<GraphPlan> {
+  const path = `/planner/plans/${encodeURIComponent(planId)}?$select=id,title,container,owner`;
+  try {
+    return await graph<GraphPlan>(accessToken, path);
+  } catch (err) {
+    if (err instanceof GraphError && err.status === 404) return graph<GraphPlan>(accessToken, `${GRAPH_BETA}${path}`);
+    throw err;
+  }
+}
+
 // --- Sync ------------------------------------------------------------------------------------------
 
 type Target = { project_id: string; organisation_id: string; plan_id: string; sync_as_profile_id: string };
@@ -168,7 +183,7 @@ async function syncTarget(admin: Admin, target: Target) {
   try {
     const token = await accessTokenFor(admin, target.sync_as_profile_id);
     const planId = encodeURIComponent(target.plan_id);
-    const plan = await graph<{ title?: string }>(token, `/planner/plans/${planId}?$select=id,title`);
+    const plan = await planById(token, target.plan_id);
     const buckets = await graphAll<GraphBucket>(token, `/planner/plans/${planId}/buckets?$select=id,name,orderHint`);
     const tasks = mapTasks(await graphAll<GraphTask>(token, `/planner/plans/${planId}/tasks`), TIME_ZONE);
     const users = await plannerUsers(token, assigneeIds(tasks));
@@ -288,7 +303,16 @@ serve("planner-sync", async (req) => {
     try {
       const token = await accessTokenFor(admin, profileId);
       const plans = await graphAll<GraphPlan>(token, "/me/planner/plans?$select=id,title,container,owner");
-      return json({ plans: mapPlans(plans) });
+      // Personal plans made without a group come from a separate list that only the preview API
+      // has. Best effort: if Microsoft refuses it, the main list still shows.
+      const personal = await graphAll<GraphPlan>(
+        token,
+        `${GRAPH_BETA}/me/planner/rosterPlans?$select=id,title,container,owner`,
+      ).catch((err) => {
+        console.warn("planner-sync: roster plans", err instanceof GraphError ? err.status : err);
+        return [] as GraphPlan[];
+      });
+      return json({ plans: mapPlans([...plans, ...personal]) });
     } catch (err) {
       if (err instanceof ReconnectError) return json({ error: err.message, code: "planner_reconnect" }, 400);
       if (err instanceof GraphError) return json({ error: err.message, code: "planner_graph" }, 502);
@@ -315,7 +339,7 @@ serve("planner-sync", async (req) => {
       let groupId: string | null = null;
       try {
         const token = await accessTokenFor(admin, profileId);
-        const plan = await graph<GraphPlan>(token, `/planner/plans/${encodeURIComponent(planId)}?$select=id,title,container,owner`);
+        const plan = await planById(token, planId);
         const mapped = mapPlans([plan])[0];
         if (!mapped) return json({ error: "Only Planner Basic plans can be imported.", code: "planner_plan_kind" }, 400);
         ({ title, groupId } = mapped);

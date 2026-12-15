@@ -86,3 +86,15 @@ edge function `planner-sync`, front end behind `VITE_PLANNER_IMPORT` (on since 1
 - Disconnect in Settings → the project banner says it needs a connected account → Use my
   Microsoft account (as someone else who can edit it) → syncing again.
 - Wait 15 minutes after a Planner change without pressing Sync now → it arrives.
+
+## Which plans are listed (15/12/2026)
+
+The picker lists Planner Basic plans from `/me/planner/plans` plus personal (roster) plans from the
+preview API's `/me/planner/rosterPlans` (best effort; ignored if Microsoft refuses it). Kept
+containers: group, roster, user (personal plans made in the new Planner without a group) and
+teamsChannel; left out: project (Premium), driveItem and plannerTask (Loop / OneDrive / sub-plans).
+Microsoft's lists can miss plans (brand-new ones, some personal plans), so the picker also takes a
+pasted plan link (`src/lib/planner-link.ts`: new Planner, tasks.office.com and Teams links, or a bare
+id); `link` still checks access and the plan kind. Plan details fall back to the preview API on a
+v1.0 404. The app runs on `ormo-pmo.originoverthrow.com`: `PLANNER_ALLOWED_ORIGINS` and the Entra
+redirect URIs must include it.

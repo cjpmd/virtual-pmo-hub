@@ -166,8 +166,24 @@ describe("mapping Planner to ORMO", () => {
         { id: "3", title: "Premium", container: { containerId: "x", type: "project" } },
       ]),
     ).toEqual([
-      { id: "1", title: "alpha", groupId: "r1" },
+      { id: "1", title: "alpha", groupId: null },
       { id: "2", title: "Zeta", groupId: "g2" },
+    ]);
+  });
+  it("keeps personal and Teams channel plans, drops Loop and Premium ones, once each", () => {
+    expect(
+      mapPlans([
+        { id: "p", title: "Personal", container: { containerId: "u1", type: "user" } },
+        { id: "c", title: "Channel", container: { containerId: "ch", type: "teamsChannel" } },
+        { id: "l", title: "Loop", container: { containerId: "d", type: "driveItem" } },
+        { id: "t", title: "Sub", container: { containerId: "t1", type: "plannerTask" } },
+        { id: "o", title: "Old group plan", owner: "g9" },
+        { id: "p", title: "Personal", container: { containerId: "u1", type: "user" } },
+      ]),
+    ).toEqual([
+      { id: "c", title: "Channel", groupId: null },
+      { id: "o", title: "Old group plan", groupId: "g9" },
+      { id: "p", title: "Personal", groupId: null },
     ]);
   });
   it("chunks $batch requests by 20", () => {

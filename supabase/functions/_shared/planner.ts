@@ -7,6 +7,8 @@
 /** Delegated scopes. Tasks.Read and User.ReadBasic.All don't need admin consent by default. */
 export const PLANNER_SCOPES = ["offline_access", "openid", "profile", "email", "Tasks.Read", "User.ReadBasic.All"];
 export const GRAPH = "https://graph.microsoft.com/v1.0";
+/** Microsoft's preview API: only for the personal (roster) plan list, which v1.0 doesn't have. */
+export const GRAPH_BETA = "https://graph.microsoft.com/beta";
 /** Work and school accounts only: Planner isn't available to personal Microsoft accounts. */
 export const AUTHORITY = "https://login.microsoftonline.com/organizations/oauth2/v2.0";
 
@@ -238,10 +240,24 @@ export function allowedRedirect(redirectUri: string | undefined, allowedOrigins:
 }
 
 export type GraphPlan = { id: string; title?: string; container?: { containerId?: string; type?: string } | null; owner?: string };
+/**
+ * Planner Basic plan containers: a Microsoft 365 group or Team, a roster, a person (personal plans
+ * made in the new Planner without a group) and a Teams channel. Left out: "project" (Planner
+ * Premium) and plans that live in a Loop or OneDrive file or inside a task ("driveItem",
+ * "plannerTask"), which this import can't read reliably. No container at all: an older group plan.
+ */
+export const BASIC_PLAN_CONTAINERS = new Set(["group", "roster", "user", "teamsChannel"]);
+
+/** Only a group's id is kept as the plan's group (rosters, people and channels have none). */
 export function mapPlans(plans: GraphPlan[]) {
+  const seen = new Set<string>();
   return plans
-    // Group plans and roster plans are Planner Basic; anything else isn't read here.
-    .filter((p) => !p.container?.type || p.container.type === "group" || p.container.type === "roster")
-    .map((p) => ({ id: p.id, title: (p.title ?? "").trim() || "Untitled plan", groupId: p.container?.containerId ?? p.owner ?? null }))
+    .filter((p) => !p.container?.type || BASIC_PLAN_CONTAINERS.has(p.container.type))
+    .filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true)))
+    .map((p) => ({
+      id: p.id,
+      title: (p.title ?? "").trim() || "Untitled plan",
+      groupId: !p.container?.type || p.container.type === "group" ? (p.container?.containerId ?? p.owner ?? null) : null,
+    }))
     .sort((a, b) => a.title.localeCompare(b.title, "en-GB"));
 }
