@@ -10,6 +10,7 @@ import {
   idTokenClaims,
   mapBuckets,
   mapPlans,
+  GRAPH_HEADERS,
   mapTasks,
   needsReconnect,
   pkceChallenge,
@@ -185,6 +186,10 @@ describe("mapping Planner to ORMO", () => {
       { id: "o", title: "Old group plan", groupId: "g9" },
       { id: "p", title: "Personal", groupId: null },
     ]);
+  });
+  it("asks Graph for the real plan types, not unknownFutureValue", () => {
+    expect(GRAPH_HEADERS.Prefer).toBe("include-unknown-enum-members");
+    expect(mapPlans([{ id: "x", title: "Hidden", container: { containerId: "c", type: "unknownFutureValue" } }])).toEqual([]);
   });
   it("chunks $batch requests by 20", () => {
     expect(chunk(Array.from({ length: 45 }, (_, i) => i)).map((c) => c.length)).toEqual([20, 20, 5]);

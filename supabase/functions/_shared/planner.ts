@@ -9,6 +9,12 @@ export const PLANNER_SCOPES = ["offline_access", "openid", "profile", "email", "
 export const GRAPH = "https://graph.microsoft.com/v1.0";
 /** Microsoft's preview API: only for the personal (roster) plan list, which v1.0 doesn't have. */
 export const GRAPH_BETA = "https://graph.microsoft.com/beta";
+/**
+ * Graph v1.0 reports newer enum values (a plan container's "roster", "user", "teamsChannel",
+ * "project", …) as "unknownFutureValue" unless asked for them with this header, which hid every
+ * Basic plan that isn't a group plan. Sent on every Graph request.
+ */
+export const GRAPH_HEADERS = { Prefer: "include-unknown-enum-members" } as const;
 /** Work and school accounts only: Planner isn't available to personal Microsoft accounts. */
 export const AUTHORITY = "https://login.microsoftonline.com/organizations/oauth2/v2.0";
 
