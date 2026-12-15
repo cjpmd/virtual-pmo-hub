@@ -1,3 +1,5 @@
+import { scopeBenefits, usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { formatCurrency } from "@/lib/format";
 import { formatCompactCurrency } from "@/lib/format";
@@ -73,6 +75,7 @@ function Panel({
 
 function Dashboard() {
   const benefits = useBenefits();
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -81,7 +84,10 @@ function Dashboard() {
         title="Value Dashboard"
         description="What the portfolio is expected to deliver, what it has actually delivered, and how well we forecast."
       />
-      <QueryState query={benefits}>{(data) => <DashboardBody data={data} />}</QueryState>
+      <PortfolioScopeBar what="benefits" />
+      <QueryState query={benefits}>
+        {(data) => <DashboardBody data={scopeBenefits(data, scope)} />}
+      </QueryState>
     </div>
   );
 }

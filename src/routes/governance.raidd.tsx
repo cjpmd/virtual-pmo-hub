@@ -1,3 +1,5 @@
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -63,10 +65,13 @@ function Page() {
     [people.data],
   );
   const ownerName = ownerNameFrom(names);
-  const risks = raid.data?.risks ?? [];
-  const issues = raid.data?.issues ?? [];
-  const assumptions = governance.data?.assumptions ?? [];
-  const decisions = governance.data?.decisions ?? [];
+  const scope = usePortfolioScope();
+  const risks = (raid.data?.risks ?? []).filter(scope.covers);
+  const issues = (raid.data?.issues ?? []).filter(scope.covers);
+  const assumptions = (governance.data?.assumptions ?? []).filter((item) =>
+    scope.covers(item.scope),
+  );
+  const decisions = (governance.data?.decisions ?? []).filter((item) => scope.covers(item.scope));
   const assumptionMetrics = getAssumptionMetrics(assumptions);
   const decisionMetrics = getDecisionMetrics(decisions);
   const bands = settings.risk.bands;
@@ -90,6 +95,7 @@ function Page() {
         title="RAIDD"
         description="One register for risks, assumptions, issues and decisions. Matrix size, score bands and option lists are configured in Settings → Risk & RAIDD."
       />
+      <PortfolioScopeBar what="the register" />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
@@ -197,7 +203,7 @@ function Page() {
         </div>
       )}
 
-      {active === "assumptions" && <AssumptionsWorkspace />}
+      {active === "assumptions" && <AssumptionsWorkspace portfolioScoped />}
 
       {active === "issues" && (
         <div className="space-y-5">
@@ -236,7 +242,7 @@ function Page() {
               <Link to="/governance/forum">Open the decision forum</Link>
             </Button>
           </div>
-          <DecisionsWorkspace />
+          <DecisionsWorkspace portfolioScoped />
         </div>
       )}
     </div>

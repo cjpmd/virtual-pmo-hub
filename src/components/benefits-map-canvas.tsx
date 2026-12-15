@@ -1,3 +1,4 @@
+import { scopeBenefits, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { formatCompactCurrency } from "@/lib/format";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -94,7 +95,12 @@ function Edge({
 
 export function BenefitsMapCanvas() {
   const benefits = useBenefits();
-  return <QueryState query={benefits}>{(data) => <MapCanvas data={data} />}</QueryState>;
+  const scope = usePortfolioScope();
+  return (
+    <QueryState query={benefits}>
+      {(data) => <MapCanvas key={scope.portfolioId} data={scopeBenefits(data, scope)} />}
+    </QueryState>
+  );
 }
 
 function MapCanvas({ data }: { data: BenefitsData }) {

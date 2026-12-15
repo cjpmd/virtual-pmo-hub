@@ -1,3 +1,4 @@
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { createFileRoute } from "@tanstack/react-router";
 import { BenefitsMapCanvas } from "@/components/benefits-map-canvas";
@@ -27,6 +28,7 @@ function BenefitsMap() {
         title="Benefits Map"
         description="Projects deliver capabilities, capabilities enable outcomes, outcomes produce benefits, and benefits move strategic objectives. Disbenefits are shown in red."
       />
+      <PortfolioScopeBar what="benefits" />
       <BenefitsMapCanvas />
     </div>
   );

@@ -1,3 +1,5 @@
+import { scopeBenefits, usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { formatCompactCurrency } from "@/lib/format";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/benefits/register")({
 const money = formatCompactCurrency;
 function BenefitsRegister() {
   const benefits = useBenefits();
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -49,7 +52,10 @@ function BenefitsRegister() {
         title="Benefits Register"
         description="Own, evidence and realise portfolio outcomes using MSP and Green Book-aligned controls."
       />
-      <QueryState query={benefits}>{(data) => <Register data={data} />}</QueryState>
+      <PortfolioScopeBar what="benefits" />
+      <QueryState query={benefits}>
+        {(data) => <Register data={scopeBenefits(data, scope)} />}
+      </QueryState>
     </div>
   );
 }

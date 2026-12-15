@@ -2,6 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, ListPlus, Plus } from "lucide-react";
 import { NewProjectSheet } from "@/components/new-project-sheet";
 import { useCurrentPortfolio } from "@/hooks/use-current-portfolio";
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { useCan } from "@/hooks/use-permissions";
 import { useMemo, useState } from "react";
 import { BoardWorkspace, type SavedView } from "@/components/board-workspace";
@@ -109,6 +111,7 @@ const seededViews: SavedView[] = [
 function ProjectsPage() {
   const projects = useProjects();
   const shared = useSharedWithMe().data ?? [];
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -116,7 +119,13 @@ function ProjectsPage() {
         {(items) => {
           // GL-31: projects seen only through a share are listed on their own, below.
           const sharedIds = new Set(shared.map((project) => project.projectId));
-          return <ProjectsBody items={items.filter((item) => !sharedIds.has(item.id))} />;
+          return (
+            <ProjectsBody
+              items={items.filter(
+                (item) => !sharedIds.has(item.id) && scope.inPortfolio(item.portfolioId),
+              )}
+            />
+          );
         }}
       </QueryState>
       <SharedWithMe projects={shared} />
@@ -201,6 +210,7 @@ function ProjectsBody({ items }: { items: ProjectSummary[] }) {
           </div>
         }
       />
+      <PortfolioScopeBar what="projects" />
       <NewProjectSheet
         open={creating}
         onOpenChange={setCreating}

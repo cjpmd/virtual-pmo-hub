@@ -1,3 +1,5 @@
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -188,6 +190,7 @@ const views: SavedView[] = [
 function MilestonesPage() {
   const projects = useProjects();
   const programmes = useProgrammes();
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -196,10 +199,18 @@ function MilestonesPage() {
         title="Milestones"
         description="Track critical dates, stage gates and movement against baseline across the portfolio."
       />
+      <PortfolioScopeBar what="milestones" />
       <QueryState query={projects}>
         {(items) => (
           <QueryState query={programmes}>
-            {(programmeItems) => <Milestones projects={items} programmes={programmeItems} />}
+            {(programmeItems) => (
+              <Milestones
+                projects={items.filter((project) => scope.inPortfolio(project.portfolioId))}
+                programmes={programmeItems.filter((programme) =>
+                  scope.inPortfolio(programme.portfolioId),
+                )}
+              />
+            )}
           </QueryState>
         )}
       </QueryState>

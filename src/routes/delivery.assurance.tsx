@@ -1,3 +1,5 @@
+import { usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle } from "lucide-react";
 import { AutoBreadcrumbs } from "@/components/section-nav";
@@ -36,7 +38,12 @@ export const Route = createFileRoute("/delivery/assurance")({
 
 function AssurancePage() {
   const query = useAssurance();
-  return <QueryState query={query}>{(rows) => <Assurance rows={rows} />}</QueryState>;
+  const scope = usePortfolioScope();
+  return (
+    <QueryState query={query}>
+      {(rows) => <Assurance rows={rows.filter((row) => scope.hasProject(row.projectId))} />}
+    </QueryState>
+  );
 }
 
 const ragOrder: Health[] = ["Off Track", "At Risk", "On Track", "Not Set"];
@@ -81,6 +88,7 @@ function Assurance({ rows }: { rows: AssuranceRow[] }) {
         title="Portfolio assurance"
         description="What the latest status reports declare, next to what the delivery data shows."
       />
+      <PortfolioScopeBar what="projects" />
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Evidenced RAG"

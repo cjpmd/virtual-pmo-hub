@@ -1,3 +1,4 @@
+import { scopeBenefits, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { formatCurrency, formatDate, displayUnit } from "@/lib/format";
 import { formatCompactCurrency } from "@/lib/format";
 import { useMemo, useState } from "react";
@@ -54,7 +55,12 @@ const classifications: BenefitClassification[] = [
 
 export function RealisationWorkspace() {
   const benefits = useBenefits();
-  return <QueryState query={benefits}>{(data) => <Realisation data={data} />}</QueryState>;
+  const scope = usePortfolioScope();
+  return (
+    <QueryState query={benefits}>
+      {(data) => <Realisation data={scopeBenefits(data, scope)} />}
+    </QueryState>
+  );
 }
 
 function Realisation({ data }: { data: BenefitsData }) {

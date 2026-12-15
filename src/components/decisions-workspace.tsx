@@ -1,3 +1,4 @@
+import { scopeGovernance, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -39,9 +40,14 @@ const statuses: DecisionStatus[] = ["Pending", "Made", "Superseded", "Reversed",
 const selectClass =
   "h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-export function DecisionsWorkspace() {
+export function DecisionsWorkspace({ portfolioScoped = false }: { portfolioScoped?: boolean }) {
   const governance = useGovernance();
-  return <QueryState query={governance}>{(data) => <Decisions data={data} />}</QueryState>;
+  const scope = usePortfolioScope();
+  return (
+    <QueryState query={governance}>
+      {(data) => <Decisions data={portfolioScoped ? scopeGovernance(data, scope) : data} />}
+    </QueryState>
+  );
 }
 
 function Decisions({ data }: { data: GovernanceData }) {

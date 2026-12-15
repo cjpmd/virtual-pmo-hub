@@ -1,3 +1,4 @@
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { createFileRoute } from "@tanstack/react-router";
 import { DependencyWorkspace } from "@/components/dependency-workspace";
@@ -28,7 +29,8 @@ function Page() {
         description="Who needs what from whom, by when, and whether both sides have agreed. Boundaries are calculated from the project managers assigned to each programme."
       />
       <DependencyViewTabs />
-      <DependencyWorkspace />
+      <PortfolioScopeBar what="dependencies" />
+      <DependencyWorkspace scoped />
     </div>
   );
 }

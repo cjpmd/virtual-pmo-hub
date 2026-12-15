@@ -1,3 +1,5 @@
+import { scopePathway, usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { PageHeader } from "@/components/pmo-ui";
@@ -29,6 +31,7 @@ function Pathway() {
   const { programme } = useSearch({ from: "/benefits/pathway" });
   const navigate = useNavigate();
   const query = usePathway();
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -37,10 +40,11 @@ function Pathway() {
         title="Pathway"
         description="Projects deliver capabilities, capabilities enable outcomes, outcomes produce benefits. Hover or focus a RAG chip for the reason; open a capability or outcome to edit it."
       />
+      <PortfolioScopeBar what="benefits" />
       <QueryState query={query}>
         {(data) => (
           <PathwayBoard
-            data={data}
+            data={scopePathway(data, scope)}
             programmeId={programme}
             onProgrammeChange={(id) =>
               navigate({

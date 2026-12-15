@@ -1,3 +1,5 @@
+import { scopeGovernance, usePortfolioScope } from "@/hooks/use-portfolio-scope";
+import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { toast } from "sonner";
@@ -35,6 +37,7 @@ const statuses: ChangeRequest["status"][] = ["Proposed", "Approved", "Rejected"]
 
 function Page() {
   const governance = useGovernance();
+  const scope = usePortfolioScope();
   return (
     <div className="space-y-6">
       <AutoBreadcrumbs />
@@ -43,7 +46,10 @@ function Page() {
         title="Changes"
         description="Every change request raised against a project, with its approved cost and schedule impact. Change types are configured in Settings → Risk & RAIDD."
       />
-      <QueryState query={governance}>{(data) => <Changes data={data} />}</QueryState>
+      <PortfolioScopeBar what="changes" />
+      <QueryState query={governance}>
+        {(data) => <Changes data={scopeGovernance(data, scope)} />}
+      </QueryState>
     </div>
   );
 }
