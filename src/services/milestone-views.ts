@@ -2,6 +2,7 @@
  * Which milestones the portfolio overview's Milestones card lists in each view. Status and slip
  * come from v_milestones (the database); this only picks and orders rows for display.
  */
+import { milestoneState } from "./milestone-status";
 import type { MilestoneItem } from "./project-records";
 
 export type MilestoneView = "coming" | "recent" | "slipped";
@@ -18,7 +19,7 @@ const isOpen = (item: MilestoneItem) => item.status !== "Completed" && !item.act
 
 /** Open and past its forecast date (or marked overdue by the database). */
 export function isMissed(item: MilestoneItem, today: string): boolean {
-  return isOpen(item) && (item.status === "Overdue" || item.forecastDate < today);
+  return milestoneState(item, today).kind === "overdue";
 }
 
 function withinHorizon(item: MilestoneItem, today: string, horizon: MilestoneHorizon) {
@@ -83,5 +84,5 @@ export function defaultMilestoneView(
 
 /** Days a missed milestone is past its forecast date (0 when it isn't missed). */
 export function daysOverdue(item: MilestoneItem, today: string): number {
-  return isMissed(item, today) ? Math.max(0, dayOf(today) - dayOf(item.forecastDate)) : 0;
+  return milestoneState(item, today).overdueDays;
 }

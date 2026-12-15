@@ -9,6 +9,7 @@
 //   reforecast     not delivered and forecast ≠ baseline
 //   forecast range early = forecast date; late = forecast date + the average slip (at least 7 days)
 import type { Health } from "@/data/types";
+import { isMilestoneOverdue, milestoneState } from "./milestone-status";
 import { isMilestoneDueWithin30 } from "./overview";
 import type {
   HealthDimension,
@@ -43,8 +44,7 @@ type Milestone = Pick<
 const slipOf = (m: Milestone) =>
   m.slipDays ?? (dayOf(m.actualDate ?? m.forecastDate) - dayOf(m.baselineDate)) / DAY;
 
-export const isOverdue = (m: Milestone, today: string) =>
-  !m.actualDate && dayOf(m.forecastDate) < dayOf(today);
+export const isOverdue = (m: Milestone, today: string) => isMilestoneOverdue(m, today);
 
 export interface ScheduleStats {
   total: number;
@@ -102,6 +102,11 @@ export interface SlipRow {
   delivered: boolean;
   slip: number;
   band: SlipBand;
+  /** Not delivered and past its forecast date: days overdue, else 0 (milestone-status.ts). */
+  overdueDays: number;
+  overdue: boolean;
+  /** "Overdue 4d", "+9d" or "On time". */
+  valueLabel: string;
 }
 
 const dayMonth = (iso: string) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 7) - 1] ?? ""}`;
@@ -116,10 +121,11 @@ export function slipRows(
   sort: "date" | "slip",
 ): SlipRow[] {
   const rows = milestones.map((m) => {
+    const state = milestoneState(m, today);
     const where = m.phaseName ?? typeLabel(m.type);
     const when = m.actualDate
       ? `Delivered ${dayMonth(m.actualDate)}`
-      : isOverdue(m, today)
+      : state.kind === "overdue"
         ? `Overdue, forecast ${dayMonth(m.forecastDate)}`
         : m.baselineDate < today
           ? `Past baseline, forecast ${dayMonth(m.forecastDate)}`
@@ -133,6 +139,9 @@ export function slipRows(
       delivered: !!m.actualDate,
       slip: Math.round(slipOf(m)),
       band: bandOf(m),
+      overdueDays: state.overdueDays,
+      overdue: state.kind === "overdue",
+      valueLabel: state.label,
     };
   });
   return rows.sort((a, b) =>

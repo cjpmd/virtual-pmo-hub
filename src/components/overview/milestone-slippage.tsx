@@ -16,7 +16,6 @@ import {
 } from "@/services/analytics";
 import {
   comingUp,
-  daysOverdue,
   defaultMilestoneView,
   isMissed,
   recent,
@@ -25,6 +24,7 @@ import {
   type MilestoneHorizon,
   type MilestoneView,
 } from "@/services/milestone-views";
+import { milestoneState } from "@/services/milestone-status";
 import type { ProjectOverviewMilestone } from "@/services/project-overview";
 import { scheduleStats, slipRows, type SlipBand } from "@/services/project-schedule";
 
@@ -82,6 +82,8 @@ const scoreText = (percent: number) =>
     : percent >= 60
       ? "var(--health-warn-foreground)"
       : "var(--health-bad-foreground)";
+/** Value column wide enough for "Overdue 99d", so every row's track lines up with the axis. */
+const VALUE_WIDTH = 76;
 const sorts = [
   { value: "date", label: "By date" },
   { value: "slip", label: "By slip" },
@@ -112,7 +114,7 @@ function ProjectSlippage({
       .reverse();
     const open = all.filter((row) => !row.delivered);
     const next = new Set(open.slice(0, compactLimit).map((row) => row.id));
-    return [...delivered, ...open.filter((row) => next.has(row.id) || row.slip > 0)];
+    return [...delivered, ...open.filter((row) => next.has(row.id) || row.slip > 0 || row.overdue)];
   }, [milestones, today, sort, compact, compactLimit]);
   const data: DumbbellDatum[] = rows.map((row) => ({
     key: row.id,
@@ -120,11 +122,11 @@ function ProjectSlippage({
     sublabel: row.subtitle,
     from: dayNumber(row.baselineDate),
     to: dayNumber(row.date),
-    colour: BAND_COLOUR[row.band],
-    textColour: BAND_TEXT[row.band],
+    colour: row.overdue ? "var(--viz-critical)" : BAND_COLOUR[row.band],
+    textColour: row.overdue ? "var(--health-bad-foreground)" : BAND_TEXT[row.band],
     fromLabel: format.date(row.baselineDate),
     toLabel: format.date(row.date),
-    valueLabel: row.slip > 0 ? `+${row.slip}d` : "On time",
+    valueLabel: row.valueLabel,
     dashed: !row.delivered,
     toKind: row.delivered ? "Delivered" : "Forecast",
     note: row.subtitle,
@@ -141,7 +143,7 @@ function ProjectSlippage({
           ? `Last delivered, next ${compactLimit} open and any that have slipped`
           : "Every milestone on this project, baseline against actual or forecast"
       }
-      info="The hollow dot is the baselined date and the filled dot is the actual date for delivered milestones, or the current forecast for the rest. Solid connectors are delivered, dashed are not yet delivered; the colour is the slip band. The dashed vertical line is today."
+      info="The hollow dot is the baselined date and the filled dot is the actual date for delivered milestones, or the current forecast for the rest. Solid connectors are delivered, dashed are not yet delivered; the colour is the slip band. Overdue milestones are past their forecast date and not yet delivered. The dashed vertical line is today."
       {...(compact
         ? {}
         : {
@@ -157,19 +159,27 @@ function ProjectSlippage({
           <LegendItem colour="var(--viz-good)" label="On time" shape="dot" />
           <LegendItem colour="var(--viz-warning)" label="Up to 14 days" shape="dot" />
           <LegendItem colour="var(--viz-serious)" label="15–30 days" shape="dot" />
-          <LegendItem colour="var(--viz-critical)" label="Over 30 days" shape="dot" />
+          <LegendItem colour="var(--viz-critical)" label="Over 30 days or overdue" shape="dot" />
           <LegendItem colour="var(--viz-ink-muted)" label="Not yet delivered" shape="dashed" />
         </>
       }
       csv={{
         name: "project-milestone-slippage",
-        columns: ["Milestone", "Status", "Baseline", "Actual or forecast", "Slip days"],
+        columns: [
+          "Milestone",
+          "Status",
+          "Baseline",
+          "Actual or forecast",
+          "Slip days",
+          "Days overdue",
+        ],
         rows: rows.map((row) => [
           row.title,
           row.subtitle,
           format.date(row.baselineDate),
           format.date(row.date),
           row.slip,
+          row.overdueDays,
         ]),
       }}
       footer={
@@ -214,6 +224,7 @@ function ProjectSlippage({
     >
       <Dumbbell
         rows={data}
+        valueWidth={VALUE_WIDTH}
         {...(compact ? { labelWidth: 140 } : {})}
         {...(span.length === 2 ? { min: span[0], max: span[1] } : {})}
         marker={closed ? undefined : { value: todayDay, label: `Today, ${format.date(today)}` }}
@@ -221,6 +232,7 @@ function ProjectSlippage({
       {span.length === 2 ? (
         <AxisStrip
           labelWidth={compact ? 140 : 190}
+          trailingWidth={VALUE_WIDTH}
           ticks={span.map((day) => format.shortDate(new Date((day as number) * 86400000)))}
         />
       ) : null}
@@ -286,7 +298,8 @@ function PortfolioSlippage({
           ? `Reforecast to ${format.date(item.forecastDate)}`
           : `Due ${format.date(item.forecastDate)}`;
   const rows: DumbbellDatum[] = items.map((item) => {
-    const missed = isMissed(item, today);
+    const state = milestoneState(item, today);
+    const missed = state.kind === "overdue";
     const severity = slipSeverity(item.slipDays);
     const date = item.actualDate ?? item.forecastDate;
     return {
@@ -299,11 +312,7 @@ function PortfolioSlippage({
       textColour: missed ? "var(--health-bad-foreground)" : slipTextColour[severity],
       fromLabel: format.date(item.baselineDate),
       toLabel: format.date(date),
-      valueLabel: missed
-        ? `Overdue ${daysOverdue(item, today)}d`
-        : item.slipDays > 0
-          ? `+${item.slipDays}d`
-          : "On time",
+      valueLabel: state.label,
       dashed: !item.actualDate,
       toKind: item.actualDate ? "Delivered" : "Forecast",
       note: status(item),
@@ -403,12 +412,14 @@ function PortfolioSlippage({
     >
       <Dumbbell
         rows={rows}
+        valueWidth={VALUE_WIDTH}
         {...(span.length === 2 ? { min: span[0], max: span[1] } : {})}
         marker={marked ? { value: todayDay, label: `Today, ${format.date(today)}` } : undefined}
       />
       {span.length === 2 ? (
         <AxisStrip
           labelWidth={190}
+          trailingWidth={VALUE_WIDTH}
           ticks={span.map((day) => format.shortDate(new Date((day as number) * 86400000)))}
         />
       ) : null}
