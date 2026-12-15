@@ -21,6 +21,7 @@ import {
   AUTHORITY,
   GRAPH,
   GRAPH_BETA,
+  GRAPH_HEADERS,
   allowedRedirect,
   assigneeIds,
   authorizeUrl,
@@ -107,7 +108,12 @@ async function accessTokenFor(admin: Admin, profileId: string): Promise<string> 
 async function graph<T>(accessToken: string, path: string, init: RequestInit = {}, retried = false): Promise<T> {
   const res = await fetch(path.startsWith("http") ? path : `${GRAPH}${path}`, {
     ...init,
-    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      ...GRAPH_HEADERS,
+      ...(init.headers ?? {}),
+    },
   });
   if (res.status === 429 || res.status === 503) {
     const wait = Math.min(Number(res.headers.get("Retry-After") ?? "5") || 5, 20);
@@ -341,7 +347,10 @@ serve("planner-sync", async (req) => {
         const token = await accessTokenFor(admin, profileId);
         const plan = await planById(token, planId);
         const mapped = mapPlans([plan])[0];
-        if (!mapped) return json({ error: "Only Planner Basic plans can be imported.", code: "planner_plan_kind" }, 400);
+        if (!mapped) {
+          console.warn("planner-sync: plan kind refused", plan.container?.type ?? "none");
+          return json({ error: "Only Planner Basic plans can be imported. This one looks like a Planner Premium plan or a plan kept in a Loop or OneDrive file.", code: "planner_plan_kind" }, 400);
+        }
         ({ title, groupId } = mapped);
       } catch (err) {
         if (err instanceof ReconnectError) return json({ error: err.message, code: "planner_reconnect" }, 400);
