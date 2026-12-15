@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { planIdFromLink } from "@/lib/planner-link";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -297,36 +299,118 @@ export function PlannerPlanPicker({
       </div>
     );
   const available = unlinkedPlans(plans.data ?? [], links.data ?? []);
+  const pasted = value && !available.some((plan) => plan.id === value) ? value : null;
   if (!available.length)
     return (
-      <p className="text-sm text-muted-foreground">
-        {plans.data?.length
-          ? "Every plan you can see in Planner is already linked to a project."
-          : "You don't have any Planner Basic plans. Planner Premium plans can't be imported yet."}
-      </p>
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          {plans.data?.length
+            ? "Every plan Microsoft lists for you is already linked to a project."
+            : "Microsoft doesn't list any Planner Basic plans for you. Planner Premium plans can't be imported yet."}
+        </p>
+        <PastePlanLink
+          selected={pasted}
+          linkedIds={(links.data ?? []).map((link) => link.planId)}
+          onChange={onChange}
+        />
+      </div>
     );
   return (
-    <div
-      role="radiogroup"
-      aria-label="Planner plans"
-      className="max-h-72 space-y-1.5 overflow-y-auto"
-    >
-      {available.map((plan) => (
-        <button
-          key={plan.id}
-          type="button"
-          role="radio"
-          aria-checked={value === plan.id}
-          onClick={() => onChange(plan.id, plan.title)}
-          className={cn(
-            "flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-accent/30",
-            value === plan.id && "border-primary bg-primary/5",
-          )}
-        >
-          <span className="font-medium">{plan.title}</span>
-          {value === plan.id && <CheckCircle2 className="size-4 text-primary" aria-hidden />}
-        </button>
-      ))}
+    <div className="space-y-3">
+      <div
+        role="radiogroup"
+        aria-label="Planner plans"
+        className="max-h-72 space-y-1.5 overflow-y-auto"
+      >
+        {available.map((plan) => (
+          <button
+            key={plan.id}
+            type="button"
+            role="radio"
+            aria-checked={value === plan.id}
+            onClick={() => onChange(plan.id, plan.title)}
+            className={cn(
+              "flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-accent/30",
+              value === plan.id && "border-primary bg-primary/5",
+            )}
+          >
+            <span className="font-medium">{plan.title}</span>
+            {value === plan.id && <CheckCircle2 className="size-4 text-primary" aria-hidden />}
+          </button>
+        ))}
+      </div>
+      <PastePlanLink
+        selected={pasted}
+        linkedIds={(links.data ?? []).map((link) => link.planId)}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+/**
+ * For a plan Microsoft's list doesn't show (some personal plans, brand-new ones): paste its link.
+ * The id is read in the browser; planner-sync checks access when the plan is imported.
+ */
+function PastePlanLink({
+  selected,
+  linkedIds,
+  onChange,
+}: {
+  selected: string | null;
+  linkedIds: string[];
+  onChange: (planId: string | null, title: string) => void;
+}) {
+  const [text, setText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const use = () => {
+    const id = planIdFromLink(text);
+    if (!id)
+      return setError(
+        "That doesn't look like a Planner plan link. Copy the address while the plan is open.",
+      );
+    if (linkedIds.includes(id)) return setError("That plan is already linked to a project.");
+    setError(null);
+    onChange(id, "Plan from your link");
+  };
+  return (
+    <div className="space-y-1.5 border-t pt-3">
+      <label htmlFor="planner-plan-link" className="text-sm font-medium">
+        Plan not listed?
+      </label>
+      <p className="text-xs text-muted-foreground">
+        Open the plan in Planner, copy the address from your browser and paste it here.
+      </p>
+      <div className="flex gap-2">
+        <Input
+          id="planner-plan-link"
+          value={text}
+          placeholder="https://planner.cloud.microsoft/…"
+          onChange={(event) => {
+            setText(event.target.value);
+            setError(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              use();
+            }
+          }}
+        />
+        <Button type="button" variant="outline" onClick={use} disabled={!text.trim()}>
+          Use this plan
+        </Button>
+      </div>
+      {error ? (
+        <p className="text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      ) : selected ? (
+        <p className="flex items-center gap-1.5 text-xs text-primary">
+          <CheckCircle2 className="size-3.5" aria-hidden /> Plan from your link selected. ORMO
+          checks you can open it when you import.
+        </p>
+      ) : null}
     </div>
   );
 }
