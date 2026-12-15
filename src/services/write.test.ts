@@ -4,19 +4,35 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const db = new Map<string, Record<string, string> & { updated_at: string }>();
 const sent: (string | undefined)[] = [];
 const lastFilters: Record<string, unknown> = {};
+/** Inserts the fake saw: the row sent and whether it asked for the row back in the same call. */
+const inserts: { table: string; row: Record<string, string>; returning: boolean }[] = [];
 let clock = 0;
 const stamp = () => `2026-10-06T10:00:00.${String(++clock).padStart(6, "0")}+00:00`;
 
 vi.mock("@/integrations/supabase/client", () => {
   const from = (table: string) => {
     const filters: Record<string, unknown> = {};
-    let op: "update" | "select" = "select";
+    let op: "update" | "select" | "insert" = "select";
+    let insertRow: Record<string, string> | null = null;
+    let returning = false;
     const builder = {
       update: () => ((op = "update"), builder),
-      select: () => builder,
+      insert: (row: Record<string, string>) => ((op = "insert"), (insertRow = row), builder),
+      select: () => (op === "insert" && (returning = true), builder),
+      single: async () => {
+        const row = db.get(table);
+        return row && (!filters["id"] || filters["id"] === row["id"])
+          ? { data: { ...row }, error: null }
+          : { data: null, error: null };
+      },
       eq: (column: string, value: unknown) => ((filters[column] = value), builder),
       maybeSingle: async () => ({ data: db.get(table) ?? null, error: null }),
       then: (resolve: (value: unknown) => void) => {
+        if (op === "insert" && insertRow) {
+          inserts.push({ table, row: insertRow, returning });
+          db.set(table, { ...insertRow, updated_at: stamp() });
+          return resolve({ data: null, error: null });
+        }
         Object.assign(lastFilters, filters);
         const row = db.get(table);
         if (op === "update") sent.push(filters["updated_at"] as string | undefined);
@@ -30,7 +46,7 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from } };
 });
 
-const { latest, sameInstant, updateRow } = await import("./write");
+const { insertRow, latest, sameInstant, updateRow } = await import("./write");
 const save = (lastSeen: string) =>
   updateRow("risks", "r1", { title: "x" }, { context: "Saving", lastSeen });
 
@@ -83,6 +99,23 @@ describe("composite keys", () => {
     await expect(
       updateRow("workspace_members", "p1", { role: "viewer" }, { context: "Changing the role" }),
     ).rejects.toThrow(/workspace_id, profile_id/);
+  });
+});
+
+describe("insert read back", () => {
+  it("inserts a workspace without asking for it back, then reads it by its new id", async () => {
+    inserts.length = 0;
+    db.delete("workspaces");
+    const written = await insertRow(
+      "workspaces",
+      { organisation_id: "o1", name: "Team" } as never,
+      "Creating the workspace",
+    );
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]!.returning).toBe(false);
+    expect(inserts[0]!.row["id"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(written.id).toBe(inserts[0]!.row["id"]);
+    expect(written.updatedAt).toBeTruthy();
   });
 });
 
