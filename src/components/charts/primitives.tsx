@@ -357,10 +357,13 @@ export function Dumbbell({
   max,
   onSelect,
   marker,
+  valueWidth,
   className,
 }: {
   rows: DumbbellDatum[];
   labelWidth?: number;
+  /** Fixed width for the value column, so every row's track is the same length (match AxisStrip's trailingWidth). */
+  valueWidth?: number;
   min?: number;
   max?: number;
   onSelect?: (key: string) => void;
@@ -446,7 +449,10 @@ export function Dumbbell({
             </span>
             <span
               className="tabular shrink-0 text-right text-xs font-semibold"
-              style={{ minWidth: 58, color: row.textColour ?? row.colour }}
+              style={{
+                ...(valueWidth ? { width: valueWidth } : { minWidth: 58 }),
+                color: row.textColour ?? row.colour,
+              }}
             >
               {row.valueLabel ?? row.toLabel}
             </span>
