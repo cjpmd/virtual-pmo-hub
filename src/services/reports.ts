@@ -505,7 +505,7 @@ export async function saveNarrative(input: {
   source?: NarrativeRow["source"];
   existing?: { id: string; updatedAt: string } | null;
 }) {
-  const body = { format: "markdown", text: input.text } as unknown as Json;
+  const body = { format: "markdown", text: input.text };
   if (input.existing)
     return updateRow(
       "report_narratives",

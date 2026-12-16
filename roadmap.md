@@ -1,11 +1,11 @@
 # ORMO PMO prototype
 
-## Homepage LCP — awaiting plan approval
+## Homepage LCP
 - [x] Measure visitor LCP and identify the homepage screenshot and session-loading delay.
-- [ ] Show public content early only with no saved sign-in; retain the splash for saved or uncertain sessions.
-- [ ] Preload the main screenshot and defer lower-page tour images without restyling.
-- [ ] Verify first-paint behaviour, session presentation rules, desktop/mobile, tests, lint and build.
-- [ ] Compare production LCP after publication and at least 30 fresh homepage readings.
+- [x] Show public content early only with no saved sign-in; retain the splash for saved or uncertain sessions.
+- [x] Preload the main screenshot and defer lower-page tour images without restyling.
+- [x] Verify first-paint behaviour, session presentation rules, desktop/mobile, 1,056 tests, lint (no errors), scripts typecheck and production build. Real-account signed-in end-to-end checking remains unavailable; redirect regression and saved-session presentation checks passed.
+- [ ] Compare production LCP — waits on publication and at least 30 fresh homepage readings.
 
 ## SEO findings — approved scope
 - [x] Replace generic workspace fallback metadata; public page metadata stays unchanged (the leftover Twitter account tag was already absent).

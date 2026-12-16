@@ -82,7 +82,7 @@ export function saveOrganisationLayout(
     ? updateRow(
         "dependency_map_layouts",
         saved.id,
-        { positions: positions as Json },
+        { positions },
         { context: "Saving the map layout", lastSeen: saved.updatedAt },
       )
     : insertRow(

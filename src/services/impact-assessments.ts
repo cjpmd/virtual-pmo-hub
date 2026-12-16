@@ -182,13 +182,13 @@ export function cleanAnswers(
 }
 
 /** Drops undefined fields so the stored jsonb stays tidy. Pure. */
-export function answersToJson(answers: Record<string, object>): Json {
+export function answersToJson(answers: Record<string, object>): NonNullable<Json> {
   return Object.fromEntries(
     Object.entries(answers).map(([key, value]) => [
       key,
       Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined && v !== "")),
     ]),
-  ) as Json;
+  ) as NonNullable<Json>;
 }
 
 export function toAssessment(row: Row<"impact_assessments">): ImpactAssessment {

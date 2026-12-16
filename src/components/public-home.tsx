@@ -15,6 +15,7 @@ import { SiteHeroEyebrow } from "@/components/marketing/site-page-parts";
 import { sprintDelivery } from "@/lib/features";
 import { seatPrice, trialDays } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { homepageScreenshot } from "@/lib/homepage-presentation";
 
 const iconProps = {
   fill: "none",
@@ -299,7 +300,7 @@ export function PublicHome() {
           </div>
           <div className="mt-12 rounded-t-2xl border border-b-0 border-white/22 bg-white/12 px-2.5 pt-2.5 shadow-[0_-20px_80px_-20px_rgba(3,12,40,0.6)] sm:mt-[72px]">
             <img
-              src="/brand/site/shot-project-dark.png"
+              src={homepageScreenshot}
               alt="ORMO project view showing declared amber against evidenced red, with progress against plan"
               width={1377}
               height={819}
@@ -786,8 +787,7 @@ function ProductTour() {
           </Link>
         </div>
         <div className="min-w-0 flex-[2_1_560px] rounded-2xl p-2 shadow-[0_30px_60px_-30px_rgba(10,42,107,0.45)] site-brand-frame">
-          {/* Every screenshot loads with the page and stays mounted, so switching tabs shows
-              an image that is already decoded instead of an empty frame while it downloads. */}
+          {/* Defer the below-the-fold tour images so they do not compete with the main shot. */}
           {shots.map((item, index) => (
             <img
               key={item.src}
@@ -795,6 +795,7 @@ function ProductTour() {
               alt={item.title}
               width={item.width}
               height={item.height}
+              loading="lazy"
               hidden={index !== active}
               className="block h-auto w-full rounded-[10px] bg-white"
             />

@@ -47,7 +47,7 @@ export function parseDashboardLayout(raw: unknown): DashboardWidget[] {
   });
 }
 
-export const dashboardLayoutJson = (widgets: DashboardWidget[]): Json => ({
+export const dashboardLayoutJson = (widgets: DashboardWidget[]): NonNullable<Json> => ({
   version: 1,
   widgets: widgets.map((type) => ({ type })),
 });

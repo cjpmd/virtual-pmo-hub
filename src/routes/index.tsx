@@ -1,8 +1,12 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { Splash } from "@/components/auth/splash";
-import { useSession } from "@/components/auth/session-provider";
+import { createFileRoute } from "@tanstack/react-router";
 import { siteFontLinks } from "@/components/marketing/site-fonts";
-import { PublicHome } from "@/components/public-home";
+import { HomepageLanding } from "@/components/homepage-landing";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  homepagePresentationScript,
+  homepageSessionKey,
+  homepageScreenshot,
+} from "@/lib/homepage-presentation";
 
 const title = "ORMO PMO — know which projects are really on track";
 const description =
@@ -19,14 +23,13 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: siteFontLinks,
+    links: [
+      ...siteFontLinks,
+      { rel: "preload", as: "image", href: homepageScreenshot, fetchPriority: "high" },
+    ],
+    scripts: [
+      { children: homepagePresentationScript(homepageSessionKey(supabase.realtime.endPoint)) },
+    ],
   }),
-  component: Landing,
+  component: HomepageLanding,
 });
-
-function Landing() {
-  const session = useSession();
-  if (session.status === "loading") return <Splash label="Loading…" />;
-  if (session.status === "signed_in") return <Navigate to="/portfolio" replace />;
-  return <PublicHome />;
-}

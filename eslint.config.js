@@ -13,6 +13,7 @@ export default tseslint.config(
       "dist",
       ".output",
       ".vinxi",
+      ".oj-cache",
       // Local e2e output (gitignored); the report's minified bundles make Prettier take minutes.
       "playwright-report",
       "test-results",

@@ -147,7 +147,7 @@ function NoOrganisation({ email }: { email: string }) {
 }
 
 export function SignOutButton() {
-  const out = useMutation({ mutationFn: signOut });
+  const out = useMutation({ mutationFn: () => signOut() });
   return (
     <Button variant="ghost" onClick={() => out.mutate()} disabled={out.isPending}>
       <LogOut />

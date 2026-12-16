@@ -583,7 +583,7 @@ async function saveJsonb(
       ...after,
       benefits: { ...after.benefits, optimismBias: storedBenefits["optimismBias"] },
     }),
-  ) as Json;
+  ) as NonNullable<Json>;
   const written = await updateRow(
     "organisations",
     orgId,

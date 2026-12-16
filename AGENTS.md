@@ -11,6 +11,9 @@
 
 ## Project rules
 
+- Homepage session hints affect public-content presentation only: keep identical initial markup, detect saved or uncertain sessions before paint, and let Supabase resolve the authoritative redirect; this avoids a marketing flash without delaying new visitors. Derive the hint key from the configured client's endpoint and never edit generated auth integration files.
+- Keep homepage presentation in `homepage-landing.tsx` and the standalone hint in `homepage-presentation.ts` so routing/session rules can be tested without importing a router-split route module.
+
 - Keep the public marketing and legal URL inventory in `public/sitemap.xml` and its discovery link in `public/robots.txt`; review the static list when adding public content so private app and account pages remain excluded, and omit dates without authoritative page-specific change timestamps.
 
 - Demo entry uses the public `/auth/demo` route and `joinDemoAsViewer` service backed only by the approved RPC, and refreshes organisation caches before opening the portfolio. A signed-out visitor needs no account: `/auth/demo` signs them in as an anonymous guest (`signInAsGuest`) first. Guests are only ever demo viewers: the database refuses them anything else (hint `guest_account`; migration `20261209092555_demo_guest_access`), they see only themselves among people, and `vpmo-prune-demo-guests` removes guests idle for 7 days. `/login` and `/signup` end a guest session first (`EndGuestSession`), so real accounts are always fresh; guests are never linked to accounts.

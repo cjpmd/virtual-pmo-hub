@@ -1,5 +1,15 @@
 # Performance notes
 
+## Homepage LCP (16 December 2026)
+
+Visitor baseline for 9–16 December: sitewide LCP p75 5,000 ms (172 readings); `/` LCP p75 5,616 ms and FCP p75 2,714 ms (44 readings each). Good targets are LCP ≤2,500 ms and FCP ≤1,800 ms. Other pages had fewer than 30 LCP readings, so cannot be reliably ranked.
+
+The initial homepage previously contained only a session-loading splash; a local browser check identified the main product screenshot as its LCP candidate after JavaScript. Public content now ships in initial HTML, with a homepage-only head script retaining the splash before paint for a saved session, blocked storage or a potentially brokered frame session. The hint is not authentication. Confirmed sign-ins still redirect to `/portfolio`; invalid saved sessions show the homepage once Supabase resolves them. JavaScript-disabled visitors see public content, as a browser-only session cannot be detected or redirected without JavaScript.
+
+The main screenshot has an explicit route preload matching its high-priority image URL and reserved dimensions. Below-page tour images are lazy-loaded with dimensions retained; an uncached tab image may download when first opened. No database, access rules, fonts or visual design were changed for this optimisation.
+
+Production improvement remains unmeasured until publication and at least 30 fresh homepage readings. Local checks verify the presentation and loading path, not a production speed gain. Readings do not distinguish new visitors from returning signed-in visitors.
+
 ## Rule: measure as a signed-in user, through RLS
 
 Performance is always measured the way the app runs: `set role authenticated` with `request.jwt.claims` (and `request.jwt.claim.sub`) set to a real member, never as `postgres`. RLS is part of the cost; bypassing it hid an 8 s query behind a 190 ms one. `supabase/tests/health_timings.sql` does this:

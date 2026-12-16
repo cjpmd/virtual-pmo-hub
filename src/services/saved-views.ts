@@ -85,8 +85,8 @@ export function parseViewConfig(raw: unknown, fallback: ViewConfig): ViewConfig 
 }
 
 /** The config as stored (versioned, so the shape can change later). */
-export const viewConfigJson = (config: ViewConfig): Json =>
-  ({ version: 1, ...config }) as unknown as Json;
+export const viewConfigJson = (config: ViewConfig): NonNullable<Json> =>
+  ({ version: 1, ...config }) as unknown as NonNullable<Json>;
 
 /**
  * Which view a board opens on: my private default, else the shared (board) default, else the

@@ -4,6 +4,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The homepage head script sets this presentation hint before the first paint.
+   Without JavaScript, public content remains visible. No private content is gated here. */
+.home-session-splash {
+  display: none;
+}
+html[data-home-session="check"] .home-session-loading > .home-session-splash {
+  display: block;
+}
+html[data-home-session="check"] .home-session-loading > .home-session-public {
+  display: none;
+}
+
 /*
  * Design system definition.
  *

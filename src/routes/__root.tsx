@@ -144,7 +144,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The homepage-only head script adds a non-authentication presentation hint before paint.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

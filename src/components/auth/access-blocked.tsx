@@ -18,7 +18,7 @@ export function AccessBlocked({ blocks }: { blocks: AccessBlock[] }) {
     void queryClient.invalidateQueries({
       predicate: (query) => query.queryKey[0] === "me" && query.queryKey[2] === "memberships",
     });
-  const out = useMutation({ mutationFn: signOut });
+  const out = useMutation({ mutationFn: () => signOut() });
   const by = (reason: AccessBlockReason) => blocks.filter((block) => block.reason === reason);
   const microsoft = by("microsoft_signin_required");
   const twoStep = by("two_step_required");
