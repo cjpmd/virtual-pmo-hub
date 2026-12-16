@@ -12,7 +12,7 @@ The screenshot already has dimensions and high fetch priority. The five lower-pa
 
 Improve the homepage's initial content and image discovery without changing its appearance, authentication rules, records or database.
 
-1. **Show the public homepage immediately.** Render public marketing content during session loading as well as when signed out, so it is present in the initial HTML. Keep the existing redirect to the portfolio once a signed-in session is confirmed. Protected pages and their guards remain unchanged.
+1. **Show the public homepage immediately only when no saved sign-in is detected.** Include the public content in the initial HTML, but use a small homepage-only, before-paint check to keep it hidden behind the splash when the browser already holds the configured saved-session entry. This is a presentation hint, never proof of authentication: Supabase still resolves the session, and the existing signed-in redirect remains authoritative. If storage cannot be checked, or the editor preview may restore a session through its broker, conservatively retain the splash until the session resolves. Keep initial server/client markup identical; do not read browser storage in React render. Verify this approach under the app's script policy before implementation and stop if it cannot prevent a visible flash. Protected pages and their guards remain unchanged.
 2. **Discover the main screenshot earlier.** Add a homepage-only image preload matching the existing high-priority screenshot. Keep its dimensions and reserve its space. Do not assign high priority to other images.
 3. **Reduce competing image downloads.** Lazy-load the lower-page product-tour screenshots, preserving their dimensions, keyboard navigation and tab content. Inactive screenshots should not compete with the main screenshot at initial load; a first visit to an uncached tab may require an image download.
 
@@ -20,9 +20,10 @@ Font delivery and private-page loading are excluded from this first package to k
 
 ## Verification
 
-- Check the homepage with JavaScript disabled: heading and main screenshot must be in the initial page instead of the splash.
+- Check the homepage with JavaScript disabled: public heading and main screenshot must be in the initial HTML. Without JavaScript, a browser-only saved sign-in cannot be detected or redirected.
+- Check a fresh browser with no saved sign-in: public content appears before session resolution. Check a browser with a saved-session entry: the splash remains visible and marketing content stays hidden until resolution. Cover confirmed sign-in, stale/invalid entries, blocked storage and the preview broker path. Use controlled session responses for these presentation tests without claiming they verify real account authentication.
 - Check fresh-browser loading at 1280×1800 and 375px wide; verify the main image, navigation, demo link and product-tour tabs.
-- Add a small regression test for showing public content during session loading and retaining the signed-in redirect, following the existing test setup.
+- Add small regression tests for the no-saved-session, saved-session and unknown-storage presentation rules and retaining the signed-in redirect, following the existing test setup.
 - Check the automatic typecheck result, scripts typecheck where configured, existing tests with capped workers, lint and production build. Use the platform-supported typechecker rather than tsc.
 - Keep an evidence note in the performance documentation and record the homepage rendering decision in AGENTS.md.
 - No credentials will be requested. Signed-in end-to-end checking depends on an available authorised session; if unavailable, report that limitation separately from the regression test.
@@ -30,4 +31,6 @@ Font delivery and private-page loading are excluded from this first package to k
 
 ## Technical scope
 
-Focused edits to `src/routes/index.tsx` and the image-loading attributes in `src/components/public-home.tsx`, plus a test alongside the existing tests and short documentation updates. Read the current test configuration and relevant specifications before implementation. No new packages, schema changes, authentication-provider changes or restyling.
+Focused edits to `src/routes/index.tsx`, a client-safe homepage presentation helper and minimal early-page script/style integration, and the image-loading attributes in `src/components/public-home.tsx`, plus tests and short documentation updates. Use the configured Supabase session storage key, not a hard-coded production project identifier; do not edit generated integration files or create another session store. Read the current test configuration and relevant specifications before implementation. No new packages, schema changes, authentication-provider changes or restyling.
+
+The visitor readings do not distinguish new visitors from returning signed-in visitors; the proposed optimisation targets the no-saved-sign-in path rather than assuming all readings came from it.
