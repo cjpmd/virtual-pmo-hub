@@ -123,7 +123,14 @@ export const decisionViews: SavedView[] = [
 
 export const assumptionColumns: BoardColumn[] = [
   { key: "reference", label: "Reference", type: "text", width: 110 },
-  { key: "title", label: "Assumption", type: "text", summary: "count", width: 380 },
+  {
+    key: "title",
+    label: "Assumption",
+    type: "text",
+    panelEditable: true,
+    summary: "count",
+    width: 380,
+  },
   { key: "scope", label: "Project / programme", type: "text", width: 230 },
   { key: "people", label: "Owner", type: "people" },
   { key: "rationale", label: "Rationale", type: "text", width: 320 },

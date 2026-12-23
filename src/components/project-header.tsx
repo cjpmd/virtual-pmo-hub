@@ -168,7 +168,7 @@ export function ProjectHeader({
           </Button>
           <ProjectShareButton project={project} className={bandButton} />
           <ProjectSlidesMenu project={project} phases={phases} className={bandButton} />
-          {showIssueTask && (
+          {showIssueTask && canEdit && (
             <Button
               size="sm"
               className="bg-pmo-accent text-pmo-bg hover:bg-pmo-accent/90"

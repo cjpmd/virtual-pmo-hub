@@ -19,6 +19,7 @@ import {
   weekStarts,
   type ResourceData,
 } from "@/services/resources";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 export function ProjectResources({ projectId }: { projectId: string }) {
   const query = useResourceData();
@@ -195,8 +196,11 @@ function Resources({ data, projectId }: { data: ResourceData; projectId: string 
         </div>
       </section>
       {open && (
-        <aside
-          role="dialog"
+        <DialogPanel
+          onClose={() => setOpen(false)}
+          modal={false}
+          focusField
+
           aria-label="Book a resource"
           className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
         >
@@ -298,7 +302,7 @@ function Resources({ data, projectId }: { data: ResourceData; projectId: string 
               </div>
             ))}
           </div>
-        </aside>
+        </DialogPanel>
       )}
     </div>
   );

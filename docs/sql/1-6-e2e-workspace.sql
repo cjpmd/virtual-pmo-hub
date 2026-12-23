@@ -65,13 +65,23 @@ join public.organisations o on o.id = w.organisation_id and o.is_demo
 where pf.name = 'E2E Portfolio B'
   and not exists (select 1 from public.programmes x where x.portfolio_id = pf.id and x.name = 'E2E Programme B');
 
-insert into public.projects (workspace_id, organisation_id, programme_id, name, code)
-select g.workspace_id, g.organisation_id, g.id, 'E2E Project B', 'E2EB-001'
+insert into public.projects (workspace_id, organisation_id, programme_id, name, code, state)
+select g.workspace_id, g.organisation_id, g.id, 'E2E Project B', 'E2EB', 'active'  -- the lists show active projects
 from public.programmes g
 join public.workspaces w on w.id = g.workspace_id and w.name = 'E2E Workspace B'
 join public.organisations o on o.id = w.organisation_id and o.is_demo
 where g.name = 'E2E Programme B'
   and not exists (select 1 from public.projects x where x.programme_id = g.id and x.name = 'E2E Project B');
+
+-- A board of the demo workspace, for e2e/boards.e2e.ts (its meeting, and a forum the PMO can edit).
+insert into public.forums (organisation_id, workspace_id, name, level)
+select w.organisation_id, w.id, 'E2E Test Board (automated)', 'project'
+from public.workspaces w
+join public.organisations o on o.id = w.organisation_id and o.is_demo
+where w.name <> 'E2E Workspace B'
+  and not exists (select 1 from public.forums f where f.organisation_id = o.id and f.name = 'E2E Test Board (automated)')
+order by o.created_at, w.created_at
+limit 1;
 
 -- Check: one row per login, and the Workspace B records.
 select p.email, om.role as org_role, wm.role as workspace_b_role

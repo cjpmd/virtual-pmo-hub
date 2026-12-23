@@ -20,7 +20,14 @@ const statuses: BenefitStatus[] = [
 ];
 export const benefitColumns: BoardColumn[] = [
   { key: "reference", label: "Reference", type: "text", width: 110 },
-  { key: "title", label: "Benefit", type: "text", summary: "count", width: 280 },
+  {
+    key: "title",
+    label: "Benefit",
+    type: "text",
+    summary: "count",
+    width: 280,
+    panelEditable: true,
+  },
   {
     key: "type",
     label: "Type",
@@ -35,7 +42,7 @@ export const benefitColumns: BoardColumn[] = [
     editable: true,
     options: ["Cash-releasing", "Non-cash-releasing", "Qualitative", "Societal"],
   },
-  { key: "people", label: "Benefit owner", type: "people" },
+  { key: "people", label: "Benefit owner", type: "people", panelEditable: true },
   { key: "projects", label: "Enabling projects", type: "tags", width: 260 },
   {
     key: "planned",
@@ -43,6 +50,8 @@ export const benefitColumns: BoardColumn[] = [
     type: "number",
     unit: "currency",
     summary: "sum",
+    panelEditable: true,
+    min: 0,
   },
   { key: "realised", label: "Realised to date", type: "number", unit: "currency", summary: "sum" },
   { key: "progress", label: "% realised", type: "progress", summary: "average", unit: "%" },
@@ -52,6 +61,7 @@ export const benefitColumns: BoardColumn[] = [
     type: "status",
     editable: true,
     options: ["High", "Medium", "Low"],
+    createDefault: "Medium",
   },
   { key: "finish", label: "Next measurement due", type: "date" },
   { key: "status", label: "Status", type: "status", editable: true, options: statuses },
@@ -165,7 +175,7 @@ export function benefitInputFromBoard(
       input.ownerId = person.id;
     }
   }
-  if (patch["planned"] !== undefined) {
+  if (patch["planned"] !== undefined && patch["planned"] !== null) {
     const value = Number(patch["planned"]);
     if (!Number.isFinite(value)) return undefined;
     input.plannedTotalValue = value;

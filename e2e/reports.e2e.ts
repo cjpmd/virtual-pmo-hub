@@ -251,12 +251,12 @@ test("the next pack shows the decision taken and the changes", async ({ browser,
 });
 
 // RB-54: ad hoc report creation (no forum, no template) must succeed.
+// Reports can't be deleted, so the draft stays on the test branch.
 // This exercises the client fix (blocks omitted from payload) and the dialog at desktop width.
 test("PMO creates an ad hoc project report with no forum and no template", async ({
   browser,
   baseURL,
 }) => {
-  let adHocId = "";
   await as(browser, baseURL!, "pmo", async (page) => {
     await page.goto("/governance/reports");
     await settle(page);
@@ -278,13 +278,6 @@ test("PMO creates an ad hoc project report with no forum and no template", async
 
     await dialog.getByRole("button", { name: "Create" }).click();
     await page.waitForURL(/\/edit$/);
-    adHocId = /reports\/([0-9a-f-]+)\/edit/.exec(page.url())![1]!;
-    expect(adHocId).toBeTruthy();
     await expectNoErrorBoundary(page);
   });
-
-  // Clean up: delete the ad hoc report via the REST API as PMO.
-  if (adHocId) {
-    await restAs("pmo", `reports?id=eq.${adHocId}`, { method: "DELETE" });
-  }
 });

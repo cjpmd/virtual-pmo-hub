@@ -39,6 +39,15 @@ export interface BoardColumn {
   label: string;
   type: BoardColumnType;
   editable?: boolean;
+  /** Saved from the New form and the item window, but shown as text in the grid. */
+  panelEditable?: boolean;
+  /** Number and progress columns: the range the database accepts. */
+  min?: number;
+  max?: number;
+  /** The New form won't submit without it (the title always is). */
+  required?: boolean;
+  /** Preselected in the New form; otherwise the first option. */
+  createDefault?: string;
   unit?: string;
   options?: string[];
   summary?: "sum" | "average" | "count" | "rag";
@@ -88,7 +97,8 @@ export interface BoardProps {
   boardKey?: string;
   itemLabel?: string;
   manage?: boolean;
-  onRecordChange?: (change: BoardRecordChange) => void;
+  /** Return false for a create that was refused, to keep the New form open. */
+  onRecordChange?: (change: BoardRecordChange) => boolean | void;
   /** False hides Delete (e.g. the user may edit but not delete). Defaults to true. */ canDelete?: boolean;
   /** False hides New (records created elsewhere). Defaults to true. */ canCreate?: boolean;
   /** Open a row in the caller's own detail view instead of the built-in item panel. */

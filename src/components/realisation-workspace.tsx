@@ -44,6 +44,7 @@ import { useMyResourceId } from "@/hooks/use-hierarchy";
 import { useCan } from "@/hooks/use-permissions";
 import { todayIso } from "@/lib/today";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const money = formatCompactCurrency;
 const classifications: BenefitClassification[] = [
@@ -511,8 +512,9 @@ function Realisation({ data }: { data: BenefitsData }) {
             className="fixed inset-0 z-40 bg-overlay"
             onClick={() => setPreview(null)}
           />
-          <aside
-            role="dialog"
+          <DialogPanel
+            onClose={() => setPreview(null)}
+
             aria-label="Evidence preview"
             className="fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto border-l bg-background p-6 shadow-xl"
           >
@@ -554,7 +556,7 @@ function Realisation({ data }: { data: BenefitsData }) {
             <Button className="mt-5" variant="outline" onClick={() => setPreview(null)}>
               Close preview
             </Button>
-          </aside>
+          </DialogPanel>
         </>
       )}
     </div>

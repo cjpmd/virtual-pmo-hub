@@ -46,6 +46,7 @@ import type {
   StatusReportInput,
   StatusReportView as StatusReport,
 } from "@/services/status-reports";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const healthOptions: Health[] = ["On Track", "At Risk", "Off Track", "Not Set"];
 const healthValues: Record<Health, number> = {
@@ -278,10 +279,11 @@ function ReportPanel({
 
   if (!open) return null;
   return (
-    <div
+    <DialogPanel
+      as="div"
+      onClose={onClose}
       className="fixed inset-0 z-50"
-      role="dialog"
-      aria-modal="true"
+
       aria-labelledby="new-report-title"
     >
       <button
@@ -501,7 +503,7 @@ function ReportPanel({
           }}
         />
       )}
-    </div>
+    </DialogPanel>
   );
 }
 

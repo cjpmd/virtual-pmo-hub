@@ -22,6 +22,7 @@ import { HealthPill } from "@/components/health-pill";
 import { Fact, KpiCard } from "@/components/pmo-ui";
 import { MeasureUnitFacts } from "@/components/benefits/measure-unit-editor";
 import { BenefitSchemesPanel } from "@/components/efficiency/benefit-schemes";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 const lifecycle = ["Identified", "Validated", "Planned", "In realisation", "Realised", "Closed"];
 const money = (value: number) => formatCurrency(Math.abs(value));
 export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: BenefitsData }) {
@@ -394,8 +395,10 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
             className="fixed inset-0 z-40 bg-overlay"
             onClick={() => setOpen(false)}
           />
-          <aside
-            role="dialog"
+          <DialogPanel
+            onClose={() => setOpen(false)}
+            focusField
+
             aria-label="Record measurement"
             className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
           >
@@ -467,7 +470,7 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
                 Submit for validation
               </Button>
             </div>
-          </aside>
+          </DialogPanel>
         </>
       )}
     </div>

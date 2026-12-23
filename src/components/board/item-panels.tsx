@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Settings2, Trash2, RotateCcw, Archive, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { type BoardRow, type BoardColumn } from "./types";
-import { editableField } from "./board-helpers";
+import { editableField, numberRange } from "./board-helpers";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 export function FieldInput({
   column,
@@ -48,15 +49,7 @@ export function FieldInput({
       />
     );
   if (column.type === "number" || column.type === "progress")
-    return (
-      <input
-        aria-label={column.label}
-        type="number"
-        value={Number(value ?? 0)}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={cls}
-      />
-    );
+    return <NumberInput column={column} value={value} onChange={onChange} className={cls} />;
   return (
     <input
       aria-label={column.label}
@@ -65,6 +58,62 @@ export function FieldInput({
       onChange={(e) => onChange(e.target.value)}
       className={cls}
     />
+  );
+}
+/**
+ * A number that starts blank and reports only values the database accepts, so an out-of-range one
+ * is never saved as something else. The message says what is allowed; in the New form the
+ * browser's own validation also stops the submit.
+ */
+function NumberInput({
+  column,
+  value,
+  onChange,
+  className,
+}: {
+  column: BoardColumn;
+  value: unknown;
+  onChange: (v: unknown) => void;
+  className: string;
+}) {
+  const id = useId();
+  const [text, setText] = useState(value === undefined || value === null ? "" : String(value));
+  const [invalid, setInvalid] = useState(false);
+  const whole = column.unit !== "currency";
+  const range = numberRange(column);
+  return (
+    <>
+      <input
+        aria-label={column.label}
+        aria-invalid={invalid || undefined}
+        aria-describedby={range ? id : undefined}
+        type="number"
+        min={column.min}
+        max={column.max}
+        step={whole ? 1 : 0.01}
+        required={column.required}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          const ok = e.target.validity.valid;
+          setInvalid(!ok);
+          if (ok) onChange(e.target.value === "" ? null : Number(e.target.value));
+        }}
+        className={className}
+      />
+      {range && (
+        <span
+          id={id}
+          role={invalid ? "alert" : undefined}
+          className={cn(
+            "block text-xs",
+            invalid ? "text-health-bad-foreground" : "text-muted-foreground",
+          )}
+        >
+          {invalid ? `Not saved. Enter ${range}.` : `Enter ${range}.`}
+        </span>
+      )}
+    </>
   );
 }
 export function CreatePanel({
@@ -83,7 +132,7 @@ export function CreatePanel({
     id: "",
     title: "",
     ...Object.fromEntries(
-      fields.filter((c) => c.options?.length).map((c) => [c.key, c.options![0]]),
+      fields.filter((c) => c.options?.length).map((c) => [c.key, c.createDefault ?? c.options![0]]),
     ),
   }));
   const titleKey = fields.find((c) => c.key === "title") ? "title" : (fields[0]?.key ?? "title");
@@ -95,8 +144,10 @@ export function CreatePanel({
         className="fixed inset-0 z-40 bg-overlay"
         onClick={onCancel}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={onCancel}
+        focusField
+
         aria-label={`New ${itemLabel}`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -121,7 +172,7 @@ export function CreatePanel({
             <label key={column.key} className="block space-y-1 text-sm">
               <span className="font-medium">
                 {column.label}
-                {column.key === titleKey && " *"}
+                {(column.key === titleKey || column.required) && " *"}
               </span>
               <FieldInput
                 column={column}
@@ -139,7 +190,7 @@ export function CreatePanel({
             </Button>
           </div>
         </form>
-      </aside>
+      </DialogPanel>
     </>
   );
 }
@@ -175,8 +226,9 @@ export function ItemPanel({
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label={`${item.title} details`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -185,7 +237,7 @@ export function ItemPanel({
             <p className="text-xs font-semibold uppercase text-primary">Item</p>
             <h2 className="mt-2 text-2xl font-semibold">{item.title}</h2>
           </div>
-          <Button size="icon" variant="ghost" onClick={close}>
+          <Button size="icon" variant="ghost" onClick={close} aria-label="Close">
             <X />
           </Button>
         </div>
@@ -265,7 +317,7 @@ export function ItemPanel({
             })}
           </div>
         )}
-      </aside>
+      </DialogPanel>
     </>
   );
 }

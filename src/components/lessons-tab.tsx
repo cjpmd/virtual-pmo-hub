@@ -25,6 +25,7 @@ import {
   type ReviewLessonInput,
 } from "@/services/lessons";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 interface ReviewAnswers {
   wentWell: string;
@@ -289,8 +290,9 @@ function Lessons({ data, project }: { data: LessonsData; project: ProjectDetail 
             className="fixed inset-0 z-40 bg-overlay"
             onClick={() => setReviewPhase(null)}
           />
-          <aside
-            role="dialog"
+          <DialogPanel
+            onClose={() => setReviewPhase(null)}
+
             aria-label="Phase lessons review"
             className="fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto border-l bg-background p-6 shadow-xl"
           >
@@ -389,7 +391,7 @@ function Lessons({ data, project }: { data: LessonsData; project: ProjectDetail 
                 Cancel
               </Button>
             </div>
-          </aside>
+          </DialogPanel>
         </>
       )}
 
@@ -400,8 +402,9 @@ function Lessons({ data, project }: { data: LessonsData; project: ProjectDetail 
             className="fixed inset-0 z-40 bg-overlay"
             onClick={() => setClosure(false)}
           />
-          <aside
-            role="dialog"
+          <DialogPanel
+            onClose={() => setClosure(false)}
+
             aria-label="Closure retrospective"
             className="fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto border-l bg-background p-6 shadow-xl"
           >
@@ -453,7 +456,7 @@ function Lessons({ data, project }: { data: LessonsData; project: ProjectDetail 
               <CheckCircle2 />
               Done
             </Button>
-          </aside>
+          </DialogPanel>
         </>
       )}
     </div>

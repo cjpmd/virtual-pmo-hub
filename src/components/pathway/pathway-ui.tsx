@@ -6,6 +6,7 @@ import type { Health } from "@/data/types";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const tone: Record<Health, string> = {
   "On Track": "bg-health-good/15 text-health-good-foreground border-health-good/25",
@@ -81,8 +82,9 @@ export function SideSheet({
   return (
     <>
       <div className="fixed inset-0 z-40 bg-overlay" onClick={onClose} />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={onClose}
+
         aria-label={title}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -97,7 +99,7 @@ export function SideSheet({
           </Button>
         </div>
         <div className="mt-6 space-y-6">{children}</div>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

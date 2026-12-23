@@ -11,6 +11,7 @@ import {
   shareProject,
   type ShareAccess,
 } from "@/services/project-sharing";
+import { useCan } from "@/hooks/use-permissions";
 
 export function useProjectSharing(projectId: string | undefined) {
   const orgId = useOrgId();
@@ -38,6 +39,13 @@ export function useSharedWithMe() {
     queryFn: () => listSharedWithMe(orgId),
     staleTime: 60_000,
   });
+}
+
+/** Whether the user can add tasks to any project: a contributor somewhere, or by a contribute share. */
+export function useCanIssueTasks() {
+  const contributor = useCan("contributor");
+  const shared = useSharedWithMe().data;
+  return contributor || Boolean(shared?.some((project) => project.access === "contribute"));
 }
 
 export function useSharingMutations(projectId: string) {

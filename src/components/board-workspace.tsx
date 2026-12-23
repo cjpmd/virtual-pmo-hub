@@ -193,8 +193,8 @@ export function BoardWorkspace({
     window.setTimeout(() => setNotice((current) => (current === text ? "" : current)), 4000);
   };
   const createItem = (values: BoardRow) => {
-    onRecordChange?.({ kind: "create", values });
-    setCreating(false);
+    // False: it couldn't be added as entered, so the form stays open to correct.
+    if (onRecordChange?.({ kind: "create", values }) !== false) setCreating(false);
   };
   const deleteItems = (ids: string[]) => {
     if (

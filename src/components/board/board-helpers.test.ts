@@ -95,8 +95,15 @@ describe("small helpers", () => {
     expect(statusTone("At Risk")).toContain("health-warn");
     expect(statusTone("Whatever")).toContain("bg-muted");
   });
-  it("lets formula, timeline and link columns be read-only in forms", () => {
-    const col = (type: BoardColumn["type"]): BoardColumn => ({ key: "k", label: "K", type });
+  it("offers form inputs only for columns that are saved", () => {
+    expect(editableField({ key: "k", label: "K", type: "number" })).toBe(false);
+    expect(editableField({ key: "k", label: "K", type: "number", panelEditable: true })).toBe(true);
+    const col = (type: BoardColumn["type"]): BoardColumn => ({
+      editable: true,
+      key: "k",
+      label: "K",
+      type,
+    });
     expect(editableField(col("text"))).toBe(true);
     expect(editableField(col("formula"))).toBe(false);
     expect(editableField(col("timeline"))).toBe(false);

@@ -117,7 +117,17 @@ export interface RequestInput {
   priority?: Priority;
   requesterId?: string | null;
   sponsorId?: string | null;
+  wholeLifeCost?: number | null;
+  /** 0 to 100. */
+  alignment?: number | null;
+  themes?: string[];
 }
+
+const appraisalFields = (input: RequestInput) => ({
+  ...(input.wholeLifeCost !== undefined && { whole_life_cost: input.wholeLifeCost }),
+  ...(input.alignment !== undefined && { alignment: input.alignment }),
+  ...(input.themes !== undefined && { themes: input.themes }),
+});
 
 /** Managers only (RLS). */
 export async function updateRequest(id: string, input: RequestInput, lastSeen?: string | null) {
@@ -127,6 +137,7 @@ export async function updateRequest(id: string, input: RequestInput, lastSeen?: 
     ...(input.priority !== undefined && { priority: priorityValue[input.priority] }),
     ...(input.requesterId !== undefined && { requester_id: input.requesterId }),
     ...(input.sponsorId !== undefined && { sponsor_id: input.sponsorId }),
+    ...appraisalFields(input),
   };
   if (!Object.keys(fields).length) return;
   return updateRow("project_requests", id, fields, { context: "Saving the request", lastSeen });
@@ -143,6 +154,7 @@ export async function createRequest(input: RequestInput & { title: string; portf
       ...(input.priority && { priority: priorityValue[input.priority] }),
       requester_id: input.requesterId ?? null,
       sponsor_id: input.sponsorId ?? null,
+      ...appraisalFields(input),
     },
     "Adding the request",
   );

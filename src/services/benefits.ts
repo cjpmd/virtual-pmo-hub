@@ -726,6 +726,10 @@ export async function createBenefit(input: {
   projectIds?: string[];
   categoryId: string;
   classification: BenefitClassification;
+  type?: BenefitType;
+  status?: BenefitStatus;
+  confidence?: BenefitConfidence;
+  plannedTotalValue?: number;
 }) {
   if (!input.title.trim()) throw new ServiceError("invalid", "Give the benefit a title.");
   const written = await insertRow(
@@ -737,6 +741,14 @@ export async function createBenefit(input: {
       owner_id: input.ownerId ?? null,
       category_id: input.categoryId,
       classification: classificationValue[input.classification],
+      ...(input.type && {
+        type: input.type === "Disbenefit" ? ("disbenefit" as const) : ("benefit" as const),
+      }),
+      ...(input.status && { status: benefitStatusValue[input.status] }),
+      ...(input.confidence && { confidence: confidenceValue[input.confidence] }),
+      ...(input.plannedTotalValue !== undefined && {
+        planned_total_value: input.plannedTotalValue,
+      }),
     },
     "Adding the benefit",
   );

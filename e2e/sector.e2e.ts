@@ -111,7 +111,14 @@ test("a General organisation has no university wording in Settings", async ({ pa
     await settle(page);
     await expectNoErrorBoundary(page);
     const main = page.locator("main");
-    await expect(main).not.toHaveText(universityWords);
+    // Without the unselected choices: "University" is one of the sectors to pick from.
+    const wording = await main.evaluate((node) => {
+      const copy = node.cloneNode(true) as HTMLElement;
+      const chosen = [...node.querySelectorAll("option")].map((option) => option.selected);
+      copy.querySelectorAll("option").forEach((option, i) => chosen[i] || option.remove());
+      return copy.textContent ?? "";
+    });
+    expect(wording).not.toMatch(universityWords);
     if (section === "organisation") await expect(main.getByLabel("Sector")).toHaveValue("general");
     if (section === "benefits") await expect(main).toContainText("Customer experience");
     if (section === "lifecycle") await expect(main).toContainText("organisation-wide impact");

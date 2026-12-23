@@ -26,7 +26,7 @@ import { ChartCard } from "@/components/charts/chart-card";
 import { KpiCard } from "@/components/pmo-ui";
 import { Button } from "@/components/ui/button";
 import type { MilestoneStatus } from "@/data/types";
-import { openIssueTask } from "@/components/issue-task-sheet";
+import { IssueTaskButton } from "@/components/issue-task-button";
 import { QueryState } from "@/components/query-state";
 import { useMyResourceId } from "@/hooks/use-hierarchy";
 import { usePortfolioTasks } from "@/hooks/use-work-items";
@@ -589,10 +589,7 @@ function PortfolioTasks({
             </h2>
             <p className="text-xs text-muted-foreground">{shown.length} tasks in this view</p>
           </div>
-          <Button onClick={() => openIssueTask()}>
-            <ListPlus />
-            Issue task
-          </Button>
+          <IssueTaskButton />
         </div>
         <BoardWorkspace
           title={personal ? "My tasks" : "Portfolio tasks"}

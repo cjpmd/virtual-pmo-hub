@@ -18,6 +18,7 @@ import { QueryState } from "@/components/query-state";
 import { useBenefits } from "@/hooks/use-benefits";
 import type { BenefitMapNodeType } from "@/data/types";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const COLUMN_WIDTH = 270,
   NODE_WIDTH = 222,
@@ -522,8 +523,9 @@ function NodePanel({
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label={`${node.type} detail`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -606,7 +608,7 @@ function NodePanel({
             Open the project →
           </Link>
         )}
-      </aside>
+      </DialogPanel>
     </>
   );
 }

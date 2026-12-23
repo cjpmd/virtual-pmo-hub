@@ -9,7 +9,14 @@ import type {
 
 export const dependencyColumns: BoardColumn[] = [
   { key: "reference", label: "Reference", type: "text", width: 110 },
-  { key: "title", label: "Dependency", type: "text", summary: "count", width: 300 },
+  {
+    key: "title",
+    label: "Dependency",
+    type: "text",
+    panelEditable: true,
+    summary: "count",
+    width: 300,
+  },
   { key: "giver", label: "Giving side", type: "text", width: 250 },
   { key: "giverOwner", label: "Giving owner", type: "text", width: 170 },
   { key: "receiver", label: "Receiving side", type: "text", width: 250 },

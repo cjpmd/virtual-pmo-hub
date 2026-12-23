@@ -27,6 +27,7 @@ import { useGovernance, useGovernanceMutations } from "@/hooks/use-governance";
 import { useCan } from "@/hooks/use-permissions";
 import { addDaysIso } from "@/lib/today";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 interface IssueDraft {
   assumption: ResolvedAssumption;
@@ -243,8 +244,10 @@ function Assumptions({
             className="fixed inset-0 z-40 bg-overlay"
             onClick={() => setDraft(null)}
           />
-          <aside
-            role="dialog"
+          <DialogPanel
+            onClose={() => setDraft(null)}
+            focusField
+
             aria-label="Raise issue from invalidated assumption"
             className="fixed inset-y-0 right-0 z-50 w-full max-w-lg overflow-y-auto border-l bg-background p-6 shadow-xl"
           >
@@ -331,7 +334,7 @@ function Assumptions({
                 Invalidate without an issue
               </Button>
             </div>
-          </aside>
+          </DialogPanel>
         </>
       )}
     </div>

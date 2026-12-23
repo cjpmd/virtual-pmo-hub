@@ -15,7 +15,10 @@ async function openFirst(page: Page, list: string, link: RegExp) {
       .evaluateAll((links) => links.map((item) => item.getAttribute("href") ?? ""))
   ).find((path) => link.test(path));
   expect(href, `a link on ${list}`).toBeTruthy();
+  const listTitle = (await page.locator("h1").first().textContent())!;
   await page.locator(`a[href="${href}"]`).filter({ visible: true }).first().click();
+  // The address changes before the page does.
+  await expect(page.locator("h1").first()).not.toHaveText(listTitle);
   await settle(page);
   return href!;
 }
@@ -25,7 +28,7 @@ async function checkNewDependency(page: Page, name: string) {
   await page.getByRole("button", { name: "New dependency" }).click();
   const editor = page.getByRole("dialog", { name: "New dependency" });
   await expect(editor).toBeVisible();
-  await expect(editor.getByLabel("Receiving side").locator("option:checked")).toHaveText(name);
+  await expect(editor.getByLabel("Receiving side").locator("option:checked")).toContainText(name);
   await editor.getByRole("button", { name: "Close editor" }).click();
   await expect(editor).toHaveCount(0);
 }

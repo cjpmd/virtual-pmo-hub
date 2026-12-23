@@ -142,7 +142,9 @@ test.describe("Collection management", () => {
 
     // Remove it from the project page.
     await chips.getByRole("button", { name: "Manage collections" }).click();
-    await page.getByRole("checkbox", { name }).uncheck();
+    // Clicked, not unchecked: the tick clears once the removal has been saved.
+    await page.getByRole("checkbox", { name }).click();
+    await expect(page.getByRole("checkbox", { name })).not.toBeChecked();
     await expect(page.getByText(`Removed from ${name}`)).toBeVisible();
     await expect(chips.getByRole("link", { name })).toHaveCount(0);
     await page.keyboard.press("Escape");

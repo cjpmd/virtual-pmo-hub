@@ -21,6 +21,7 @@ import {
 import { useLessonMutations } from "@/hooks/use-lessons";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const targetFields = [
   "Ignore",
@@ -134,8 +135,9 @@ export function LessonsImport({ data, close }: { data: LessonsData; close: () =>
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label="Import lessons"
         className="fixed inset-y-0 right-0 z-50 w-full max-w-3xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -349,7 +351,7 @@ export function LessonsImport({ data, close }: { data: LessonsData; close: () =>
           <CheckCircle2 className="size-3.5" />
           Export uses the same columns: {lessonCsvColumns.join(", ")}.
         </p>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

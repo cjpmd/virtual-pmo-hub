@@ -141,6 +141,7 @@ function Scenarios({ data, requests }: { data: ResourceData; requests: RequestVi
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Remove role"
                   onClick={() =>
                     setDemands((items) => items.filter((item) => item.id !== demand.id))
                   }

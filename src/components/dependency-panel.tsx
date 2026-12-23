@@ -17,6 +17,7 @@ import { useDependencyMutations } from "@/hooks/use-dependencies";
 import { useOrgRaid, usePeople } from "@/hooks/use-hierarchy";
 import { useCan } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 export const typeLegend: Array<{ type: DependencyType; line: string; note: string }> = [
   { type: "Sequencing", line: "solid", note: "One side must finish before the other can start" },
@@ -77,8 +78,9 @@ export function DependencyPanel({
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label={`${dependency.reference} detail`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -266,7 +268,7 @@ export function DependencyPanel({
             </div>
           </div>
         )}
-      </aside>
+      </DialogPanel>
     </>
   );
 }

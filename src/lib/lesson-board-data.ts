@@ -18,7 +18,14 @@ import {
 
 export const lessonColumnsFor = (data: LessonsData): BoardColumn[] => [
   { key: "reference", label: "Reference", type: "text", width: 120 },
-  { key: "title", label: "Summary", type: "text", summary: "count", width: 340 },
+  {
+    key: "title",
+    label: "Summary",
+    type: "text",
+    panelEditable: true,
+    summary: "count",
+    width: 340,
+  },
   { key: "project", label: "Project", type: "text", width: 230 },
   { key: "phase", label: "Phase", type: "status", width: 120 },
   { key: "sprint", label: "Sprint", type: "text", width: 110 },
@@ -185,7 +192,14 @@ export const lessonViews: SavedView[] = [
 
 export const improvementActionColumns: BoardColumn[] = [
   { key: "reference", label: "Reference", type: "text", width: 110 },
-  { key: "title", label: "Improvement action", type: "text", summary: "count", width: 420 },
+  {
+    key: "title",
+    label: "Improvement action",
+    type: "text",
+    panelEditable: true,
+    summary: "count",
+    width: 420,
+  },
   { key: "lesson", label: "From lesson", type: "text", width: 300 },
   { key: "people", label: "Owner", type: "people" },
   { key: "finish", label: "Due", type: "date", editable: true },

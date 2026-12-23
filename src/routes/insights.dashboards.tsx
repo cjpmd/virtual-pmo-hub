@@ -35,6 +35,7 @@ import {
 } from "@/services/dashboards";
 import { errorMessage } from "@/services/service-error";
 import { orgDisplayNames, useSettings } from "@/services/settings";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 export const Route = createFileRoute("/insights/dashboards")({
   head: () => ({
     meta: [
@@ -276,13 +277,20 @@ function DashboardPage() {
       </div>
       {picker && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-overlay p-4">
-          <div
-            role="dialog"
+          <DialogPanel
+            as="div"
+            onClose={() => setPicker(false)}
+            aria-label="Widget picker"
             className="w-full max-w-lg rounded-md border bg-background p-6 shadow-xl"
           >
             <div className="flex justify-between">
               <h2 className="text-xl font-semibold">Widget picker</h2>
-              <Button size="icon" variant="ghost" onClick={() => setPicker(false)}>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="Close"
+                onClick={() => setPicker(false)}
+              >
                 <X />
               </Button>
             </div>
@@ -302,7 +310,7 @@ function DashboardPage() {
                 </Button>
               ))}
             </div>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </div>

@@ -82,6 +82,7 @@ function Register({ data }: { data: BenefitsData }) {
       if (!portfolio || !category)
         return void toast.error("Set up a portfolio and benefit categories first.");
       mutations.create.mutate({
+        ...input,
         title: input.title,
         portfolioId: portfolio.id,
         ownerId: input.ownerId ?? null,

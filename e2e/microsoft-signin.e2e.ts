@@ -21,6 +21,7 @@ test.describe("Require Microsoft sign-in (GL-23)", () => {
           {
             organisation_id: "00000000-0000-4000-8000-000000000023",
             organisation_name: "Acme Health",
+            reason: "microsoft_signin_required",
           },
         ],
       }),

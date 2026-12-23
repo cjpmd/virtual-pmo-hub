@@ -103,8 +103,8 @@ test.describe("Programme notes and map layout", () => {
           response.url().includes("/rest/v1/dependency_map_layouts") &&
           ["POST", "PATCH"].includes(response.request().method()),
       );
+      await node.hover({ position: { x: 20, y: 10 } }); // scrolls it into view
       const box = (await node.boundingBox())!;
-      await page.mouse.move(box.x + 20, box.y + 10);
       await page.mouse.down();
       await page.mouse.move(box.x + 20 + dx, box.y + 30, { steps: 5 });
       await page.mouse.up();
