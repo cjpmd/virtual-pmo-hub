@@ -19,6 +19,7 @@ import {
   type RoadmapRow,
   type SlideDeck,
   type SlipBand,
+  clip,
   dayMonth,
   fraction,
   roadmapWindow,
@@ -26,19 +27,19 @@ import {
 } from "./model";
 
 const SCALE = 13.333 / 1920;
-const px = (n: number) => Math.round(n * SCALE * 1000) / 1000;
+export const px = (n: number) => Math.round(n * SCALE * 1000) / 1000;
 const pt = (n: number) => Math.round(n * 5) / 10;
 
-const NAVY = "0B1F33";
+export const NAVY = "0B1F33";
 const DEFAULT_ACCENT = "2251FF";
 // The accent follows the organisation's brand colour; set at the start of each (synchronous)
 // buildPresentation call. Status colours (RAG) never change.
-let BLUE = DEFAULT_ACCENT;
-const GREY = "51606F";
-const LIGHT = "EEF1F5";
-const BORDER = "DDE2E8";
+export let BLUE = DEFAULT_ACCENT;
+export const GREY = "51606F";
+export const LIGHT = "EEF1F5";
+export const BORDER = "DDE2E8";
 const PAPER = "FBFBF9";
-let BAR = "B3C5FF";
+export let BAR = "B3C5FF";
 
 const luminance = (hex: string) => {
   const channel = (i: number) => {
@@ -72,35 +73,35 @@ export function accentPalette(brand: string | null | undefined): { accent: strin
     accent = mix(accent, 0, 0.1);
   return { accent, bar: mix(accent, 255, 0.65) };
 }
-const SERIF = "Georgia";
-const SANS = "Arial";
-const RAG: Record<Rag, string> = {
+export const SERIF = "Georgia";
+export const SANS = "Arial";
+export const RAG: Record<Rag, string> = {
   green: "1E8E3E",
   amber: "E8A317",
   red: "C62828",
   none: "9AA7B6",
 };
-const SLIP: Record<SlipBand, string> = {
+export const SLIP: Record<SlipBand, string> = {
   on_time: "1E8E3E",
   minor: "E8A317",
   material: "E07B39",
   severe: "C62828",
 };
 
-const L = 128;
-const R = 1792;
-const W = R - L;
+export const L = 128;
+export const R = 1792;
+export const W = R - L;
 
-type Slide = PptxGenJS.Slide;
+export type Slide = PptxGenJS.Slide;
 type TextOpts = PptxGenJS.TextPropsOptions;
 
-interface Ctx {
+export interface Ctx {
   pptx: PptxGenJS;
-  deck: SlideDeck;
+  deck: Pick<SlideDeck, "title" | "logo" | "accent">;
   today: string;
 }
 
-function text(
+export function text(
   slide: Slide,
   value: string | PptxGenJS.TextProps[],
   x: number,
@@ -124,7 +125,7 @@ function text(
   });
 }
 
-function rect(
+export function rect(
   slide: Slide,
   x: number,
   y: number,
@@ -143,7 +144,7 @@ function rect(
   });
 }
 
-function hline(
+export function hline(
   slide: Slide,
   x: number,
   y: number,
@@ -161,7 +162,7 @@ function hline(
   });
 }
 
-function vline(
+export function vline(
   slide: Slide,
   x: number,
   y: number,
@@ -179,7 +180,7 @@ function vline(
   });
 }
 
-function dot(slide: Slide, rag: Rag, x: number, y: number, size = 20) {
+export function dot(slide: Slide, rag: Rag, x: number, y: number, size = 20) {
   slide.addShape("ellipse", {
     x: px(x),
     y: px(y),
@@ -190,7 +191,7 @@ function dot(slide: Slide, rag: Rag, x: number, y: number, size = 20) {
   });
 }
 
-function diamond(slide: Slide, x: number, y: number, size: number, color: string) {
+export function diamond(slide: Slide, x: number, y: number, size: number, color: string) {
   slide.addShape("diamond", {
     x: px(x - size / 2),
     y: px(y - size / 2),
@@ -201,7 +202,7 @@ function diamond(slide: Slide, x: number, y: number, size: number, color: string
   });
 }
 
-const sectionLabel = (slide: Slide, label: string, x: number, y: number, w: number) => {
+export const sectionLabel = (slide: Slide, label: string, x: number, y: number, w: number) => {
   text(slide, label.toUpperCase(), x, y, w, 32, {
     fontSize: 12,
     bold: true,
@@ -278,7 +279,7 @@ function linkPill(slide: Slide, label: string, url: string) {
 
 // ---- Shared header ------------------------------------------------------------------------
 
-function header(ctx: Ctx, slide: Slide, h: Header): number {
+export function header(ctx: Ctx, slide: Slide, h: Header): number {
   slide.background = { color: PAPER };
   addLogo(ctx, slide, L, 32, 72, 80);
   if (h.link) linkPill(slide, h.link.label, h.link.url);
@@ -337,7 +338,11 @@ function decisionsBand(slide: Slide, decisions: string[], y = 900) {
     color: GREY,
     charSpacing: 1,
   });
-  const shown = decisions.slice(0, 2).join("  ·  ");
+  // The band holds two lines, so two long decisions share them.
+  const shown = decisions
+    .slice(0, 2)
+    .map((d) => clip(d, decisions.length > 1 ? 90 : 190))
+    .join("  ·  ");
   const more = decisions.length > 2 ? `  (+${decisions.length - 2} more)` : "";
   text(slide, has ? `${shown}${more}` : "None this period", L + 320, y + 10, W - 340, 48, {
     fontSize: 12,
@@ -627,10 +632,18 @@ function project(ctx: Ctx, s: ProjectSlide) {
     hline(slide, L, axisY, mainW, "C9D1DA", 1.5);
     const tx = L + fraction(ctx.today, win) * mainW;
     vline(slide, tx, axisY - 26, 52, BLUE, 1, true);
-    text(slide, "Today", Math.max(L, tx - 40), axisY + 30, 100, 28, {
-      fontSize: 12,
-      bold: true,
-      color: BLUE,
+    // Labels alternate above and below; each gives way to its neighbour in the same lane.
+    const spans = pts.map((p) => {
+      const x = L + fraction(p.date, win) * mainW;
+      const right = x + 300 > L + mainW;
+      return { from: right ? x - 290 : x - 10, to: right ? x + 10 : x + 290, right };
+    });
+    spans.forEach((a, i) => {
+      const b = spans[i + 2];
+      if (!b || a.to <= b.from - 12) return;
+      if (b.right) b.from = Math.min(b.to - 110, Math.max(b.from, (a.from + b.to) / 2));
+      if (!a.right) a.to = Math.max(a.from + 70, Math.min(a.to, b.from - 12));
+      else if (b.right) b.from = Math.min(b.to - 70, Math.max(b.from, a.to + 12));
     });
     pts.forEach((p, i) => {
       const x = L + fraction(p.date, win) * mainW;
@@ -643,9 +656,8 @@ function project(ctx: Ctx, s: ProjectSlide) {
         line: { color: p.delivered ? RAG.green : SLIP[p.band], width: 1.5 },
       });
       const above = i % 2 === 0;
-      const lw = 300;
-      const right = x + lw > L + mainW;
-      const lx = right ? x - lw + 10 : x - 10;
+      const { from: lx, to, right } = spans[i] as (typeof spans)[number];
+      const lw = to - lx;
       text(
         slide,
         [
@@ -653,7 +665,7 @@ function project(ctx: Ctx, s: ProjectSlide) {
             text: `${dayMonth(p.date)}${p.delivered ? " ✓" : ""}`,
             options: { bold: true, breakLine: true },
           },
-          { text: p.label },
+          { text: clip(p.label, Math.max(6, Math.floor(lw / 12))) },
         ],
         lx,
         above ? my : axisY + 26,
@@ -662,6 +674,16 @@ function project(ctx: Ctx, s: ProjectSlide) {
         { fontSize: 12, align: right ? "right" : "left", valign: above ? "bottom" : "top" },
       );
     });
+    // "Today" goes below or above its line, wherever no milestone label is in the way.
+    const free = (lane: number) =>
+      spans.every((s, i) => i % 2 !== lane || s.to < tx - 40 || s.from > tx + 40);
+    if (free(1) || free(0))
+      text(slide, "Today", Math.max(L, tx - 40), free(1) ? axisY + 30 : axisY - 56, 80, 28, {
+        fontSize: 12,
+        bold: true,
+        color: BLUE,
+        align: "center",
+      });
     my = axisY + 100;
   }
 
@@ -687,11 +709,20 @@ function project(ctx: Ctx, s: ProjectSlide) {
   ry = sectionLabel(slide, "Risks & issues", railX + 28, ry, railW - 56);
   if (s.risks.length === 0)
     text(slide, "No open risks or issues", railX + 28, ry, railW - 56, 30, { color: GREY });
-  s.risks.forEach((r, i) =>
-    text(slide, r, railX + 28, ry + i * 44, railW - 56, 42, { fontSize: 12 }),
+  // Two lines a risk when the panel has room, else one.
+  const riskRoom = 882 - ry - (s.moreRisks ? 30 : 0);
+  const riskLines = riskRoom >= s.risks.length * 66 ? 2 : 1;
+  const riskH = riskLines === 2 ? 66 : 30;
+  const fits = Math.max(0, Math.min(s.risks.length, Math.floor(riskRoom / riskH)));
+  const perLine = Math.floor((railW - 56) / 12.4);
+  s.risks.slice(0, fits).forEach((r, i) =>
+    text(slide, clip(r, perLine * riskLines), railX + 28, ry + i * riskH, railW - 56, riskH, {
+      fontSize: 12,
+    }),
   );
-  if (s.moreRisks)
-    text(slide, `+${s.moreRisks} more`, railX + 28, ry + s.risks.length * 44, railW - 56, 28, {
+  const unseen = s.moreRisks + s.risks.length - fits;
+  if (unseen)
+    text(slide, `+${unseen} more`, railX + 28, ry + fits * riskH, railW - 56, 28, {
       fontSize: 12,
       color: GREY,
     });
@@ -699,7 +730,7 @@ function project(ctx: Ctx, s: ProjectSlide) {
   decisionsBand(slide, s.decisions);
 }
 
-function draw(ctx: Ctx, s: BoardSlide) {
+export function draw(ctx: Ctx, s: BoardSlide) {
   switch (s.kind) {
     case "cover":
       return cover(ctx, s);
@@ -714,16 +745,21 @@ function draw(ctx: Ctx, s: BoardSlide) {
   }
 }
 
-/** Builds the presentation object (exported for tests). */
-export function buildPresentation(deck: SlideDeck, today: string) {
+/** A new widescreen presentation in the organisation's accent colour. */
+export function startPresentation(deck: Ctx["deck"], today: string): Ctx {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
   ({ accent: BLUE, bar: BAR } = accentPalette(deck.accent));
   pptx.title = deck.title;
   pptx.company = "ORMO PMO";
-  const ctx: Ctx = { pptx, deck, today };
+  return { pptx, deck, today };
+}
+
+/** Builds the presentation object (exported for tests). */
+export function buildPresentation(deck: SlideDeck, today: string) {
+  const ctx = startPresentation(deck, today);
   deck.slides.forEach((s) => draw(ctx, s));
-  return pptx;
+  return ctx.pptx;
 }
 
 /** Renders the deck and returns the file as a Blob. */

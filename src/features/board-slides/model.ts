@@ -1,5 +1,5 @@
 // Board slides: the view models behind Governance › Board slides and the project page's
-// "Project slide" button. Pure functions only: the data comes in already loaded through
+// one-page summary (Slides). Pure functions only: the data comes in already loaded through
 // src/services (stored health from the database views, never worked out here), and
 // render-pptx.ts draws whatever these functions return.
 //
@@ -343,7 +343,7 @@ export const slipOf = (band: string | null | undefined): { band: SlipBand; label
 
 const statusWord = (mark: StatusMark) => (mark.rag === "none" ? "not yet rated" : mark.label);
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 // ---- Milestone helpers ------------------------------------------------------------------------
 
@@ -421,7 +421,7 @@ export function linkTo(options: PackOptions, path: string, label: string): Slide
 const portfolioPath = (portfolioId: string | null | undefined) =>
   portfolioId ? `/portfolio?portfolio=${encodeURIComponent(portfolioId)}` : "/portfolio";
 
-const trackerFor = (options: PackOptions, what: string) =>
+export const trackerFor = (options: PackOptions, what: string) =>
   `${options.forumName ?? "Programme Board"}  |  ${what}`;
 
 export function buildPortfolioSlide(

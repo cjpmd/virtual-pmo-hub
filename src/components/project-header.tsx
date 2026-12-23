@@ -15,7 +15,7 @@ import { effectiveTaskSourceValue } from "@/services/work-items";
 import { SampleBadge } from "@/components/sample-badge";
 import { ProjectCollections } from "@/components/collections/project-collections";
 import { openIssueTask } from "@/components/issue-task-sheet";
-import { ProjectSlideButton } from "@/features/board-slides/ProjectSlideButton";
+import { ProjectSlidesMenu } from "@/features/board-slides/ProjectSlidesMenu";
 import { ProjectShareButton, SharedWithYouBadge } from "@/components/project-sharing";
 import { HealthMark } from "@/components/overview/project-watchlist";
 import { Button } from "@/components/ui/button";
@@ -167,7 +167,7 @@ export function ProjectHeader({
             </Link>
           </Button>
           <ProjectShareButton project={project} className={bandButton} />
-          <ProjectSlideButton project={project} phases={phases} className={bandButton} />
+          <ProjectSlidesMenu project={project} phases={phases} className={bandButton} />
           {showIssueTask && (
             <Button
               size="sm"
