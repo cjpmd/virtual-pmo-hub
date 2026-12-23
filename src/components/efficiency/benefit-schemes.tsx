@@ -10,6 +10,7 @@ import { useEfficiencySchemes } from "@/hooks/use-efficiency";
 import { useFormat } from "@/lib/format";
 import { useModule, useModuleTerm } from "@/lib/modules";
 import type { EfficiencyScheme } from "@/services/efficiency";
+import { midSentence } from "@/data/sector-packs";
 
 export function BenefitSchemesPanel({ benefitId }: { benefitId: string }) {
   const enabled = useModule("efficiency");
@@ -28,7 +29,7 @@ export function BenefitSchemesPanel({ benefitId }: { benefitId: string }) {
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Savings for {financialYearLabel(year, startMonth)}. They are counted in the{" "}
-        {term("efficiency.programme").toLowerCase()}, not added to this benefit's realisation, so
+        {midSentence(term("efficiency.programme"))}, not added to this benefit's realisation, so
         nothing is counted twice.
       </p>
       <div className="mt-4 overflow-x-auto rounded-md border">

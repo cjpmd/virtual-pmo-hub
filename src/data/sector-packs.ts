@@ -122,6 +122,13 @@ export function resolveModuleTerm(terms: Record<string, string> | undefined, key
   return own ? own : neutralModuleTerms[key];
 }
 
+/**
+ * A term for the middle of a sentence. Initialisms keep their capitals: "Savings scheme" becomes
+ * "savings scheme", but "CIP scheme" and "QIA / EqIA" stay as they are.
+ */
+export const midSentence = (term: string) =>
+  term.replace(/\p{L}+/gu, (word) => (/\p{Lu}.*\p{Lu}/u.test(word) ? word : word.toLowerCase()));
+
 /** Terms a pack would add: only those the organisation hasn't set, or left blank (mirrors the SQL). */
 export function packTermsToAdd(pack: SectorPack, terms: Record<string, string> | undefined) {
   if (pack !== "nhs") return {};

@@ -31,6 +31,7 @@ import { useFormat } from "@/lib/format";
 import { useModuleTerm } from "@/lib/modules";
 import { atLeast } from "@/services/auth";
 import type { EfficiencyScheme, SchemeEdit, SchemeOptions } from "@/services/efficiency";
+import { midSentence } from "@/data/sector-packs";
 
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
@@ -129,7 +130,7 @@ export function SchemeFormSheet({
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>
-            {scheme ? `Edit ${scheme.ref}` : `New ${term("efficiency.scheme").toLowerCase()}`}
+            {scheme ? `Edit ${scheme.ref}` : `New ${midSentence(term("efficiency.scheme"))}`}
           </SheetTitle>
           <SheetDescription>
             {scheme

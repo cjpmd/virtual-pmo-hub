@@ -1,5 +1,6 @@
 import { currencySymbol, formatCurrency, formatDate } from "@/lib/format";
 import { useMemo, useState, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Check, ChevronLeft, ChevronRight, ListChecks, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,9 @@ interface NewProjectSheetProps {
 const steps = ["Basics", "Business case", "Dates & budget", "Task source", "Collections", "Review"];
 
 export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectSheetProps) {
-  const { portfolio } = useCurrentPortfolio();
+  const { portfolio, portfolios } = useCurrentPortfolio();
+  // Every project belongs to a portfolio: say so up front rather than refusing at the first step.
+  const noPortfolio = portfolios.isSuccess && !portfolio;
   const programmes = (useProgrammesLight().data ?? []).filter(
       (item) => item.portfolioId === portfolio?.id && item.state === "Active",
     ),
@@ -85,7 +88,15 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
   );
   const next = () => {
     if (!canContinue) {
-      setError("Complete all required fields before continuing.");
+      setError(
+        step === 0 && !name.trim()
+          ? "Enter a project name to continue."
+          : step === 3
+            ? "Choose a Planner plan to continue."
+            : noPortfolio
+              ? "Create a portfolio first, then add the project."
+              : "Your portfolio is still loading. Try again in a moment.",
+      );
       return;
     }
     setError("");
@@ -150,6 +161,25 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
             </div>
           ))}
         </div>
+        {noPortfolio && (
+          <div
+            role="status"
+            className="mb-5 rounded-md border border-health-warn/40 bg-health-warn/10 p-3 text-sm"
+          >
+            <p className="font-semibold">Create a portfolio first</p>
+            <p className="mt-1 text-muted-foreground">
+              Every project belongs to a portfolio, and there isn't one here yet. The PMO or an
+              admin can add one from Portfolio › Overview.
+            </p>
+            <Link
+              to="/portfolio"
+              onClick={() => onOpenChange(false)}
+              className="mt-2 inline-flex font-semibold text-primary hover:underline"
+            >
+              Go to Portfolio
+            </Link>
+          </div>
+        )}
         <div className="min-h-[410px]">
           {step === 0 && (
             <div className="grid gap-5 sm:grid-cols-2">
@@ -274,8 +304,12 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                 />
               </Field>
               <div className="rounded-md border bg-muted/30 p-4">
-                <p className="text-xs text-muted-foreground">Initial forecast</p>
+                <p className="text-xs text-muted-foreground">Budget baseline</p>
                 <p className="mt-1 text-xl font-semibold">{formatCurrency(Number(budget || 0))}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  The forecast starts at {formatCurrency(0)}. Build it from cost lines on the
+                  project's Financials tab.
+                </p>
               </div>
             </div>
           )}

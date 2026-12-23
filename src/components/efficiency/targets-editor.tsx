@@ -17,6 +17,7 @@ import { useOrgWritable } from "@/hooks/use-org-access";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { useFormat } from "@/lib/format";
 import { useModuleTerm } from "@/lib/modules";
+import { midSentence } from "@/data/sector-packs";
 
 const WHOLE = "";
 
@@ -255,8 +256,8 @@ export function EfficiencyTargetsEditor({
       )}
       <p className="text-xs text-muted-foreground">
         A workspace's target is its whole-workspace target, else the sum of its{" "}
-        {term("orgUnitPlural").toLowerCase()}' targets. Setting a target that already exists
-        replaces it.
+        {midSentence(term("orgUnitPlural"))}' targets. Setting a target that already exists replaces
+        it.
       </p>
     </section>
   );

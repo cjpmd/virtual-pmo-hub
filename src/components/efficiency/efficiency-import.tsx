@@ -44,6 +44,7 @@ import {
   type ValueImportScheme,
 } from "@/services/efficiency-import";
 import { DialogPanel } from "@/components/ui/dialog-panel";
+import { midSentence } from "@/data/sector-packs";
 
 export type ImportMode = "schemes" | "values";
 
@@ -181,7 +182,7 @@ export function EfficiencyImport({ schemes, financialYear, close }: Props) {
       <DialogPanel
         onClose={close}
 
-        aria-label={`Import ${term("efficiency.schemePlural").toLowerCase()}`}
+        aria-label={`Import ${midSentence(term("efficiency.schemePlural"))}`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-3xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
@@ -189,13 +190,11 @@ export function EfficiencyImport({ schemes, financialYear, close }: Props) {
             <p className="text-xs font-semibold uppercase text-primary">Step {step} of 3</p>
             <h2 className="mt-2 font-display text-xl font-semibold">
               Import{" "}
-              {mode === "schemes"
-                ? term("efficiency.schemePlural").toLowerCase()
-                : "monthly values"}
+              {mode === "schemes" ? midSentence(term("efficiency.schemePlural")) : "monthly values"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {mode === "schemes"
-                ? `New ${term("efficiency.schemePlural").toLowerCase()} from a CSV or Excel file, up to ${MAX_SCHEME_IMPORT_ROWS} rows. Existing schemes are not changed.`
+                ? `New ${midSentence(term("efficiency.schemePlural"))} from a CSV or Excel file, up to ${MAX_SCHEME_IMPORT_ROWS} rows. Existing schemes are not changed.`
                 : `Plan, forecast or actual values for existing schemes, found by ref or exact title, up to ${MAX_VALUE_IMPORT_VALUES} values. Months that already have a value are left alone.`}{" "}
               Do not enter patient-identifiable information.
             </p>
@@ -234,7 +233,7 @@ export function EfficiencyImport({ schemes, financialYear, close }: Props) {
                       }}
                     />
                     {m === "schemes"
-                      ? `New ${term("efficiency.schemePlural").toLowerCase()}`
+                      ? `New ${midSentence(term("efficiency.schemePlural"))}`
                       : "Monthly values"}
                   </label>
                 ))}

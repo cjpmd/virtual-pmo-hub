@@ -219,11 +219,12 @@ function ReportPanel({
   onSaveDraft: (report: Omit<StatusReportInput, "projectId" | "submitterId">) => void;
   savingDraft: boolean;
 }) {
-  const [health, setHealth] = useState<HealthSet>(
-    draft
-      ? (Object.fromEntries(dimensions.map(({ key }) => [key, draft[key]])) as HealthSet)
-      : calculated,
+  // Only what the person chose is held: untouched ratings follow the calculated health, which can
+  // land a few seconds after the form opens (e.g. a risk was just added).
+  const [chosen, setChosen] = useState<Partial<HealthSet>>(
+    draft ? (Object.fromEntries(dimensions.map(({ key }) => [key, draft[key]])) as HealthSet) : {},
   );
+  const health: HealthSet = { ...calculated, ...chosen };
   const [reasons, setReasons] = useState<Reasons>(draft?.overrideReasons ?? {});
   const [accomplished, setAccomplished] = useState(draft?.accomplished ?? "");
   const [planned, setPlanned] = useState(draft?.planned ?? "");
@@ -321,7 +322,7 @@ function ReportPanel({
                 calculated={calculated[dimension.key]}
                 reason={reasons[dimension.key]}
                 onChange={(value) =>
-                  setHealth((current) => ({ ...current, [dimension.key]: value }))
+                  setChosen((current) => ({ ...current, [dimension.key]: value }))
                 }
                 onReasonChange={(value) =>
                   setReasons((current) => ({ ...current, [dimension.key]: value }))

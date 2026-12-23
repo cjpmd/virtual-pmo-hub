@@ -20,7 +20,10 @@ export function useIssuedTaskMutations() {
   const orgId = useOrgId();
   const queryClient = useQueryClient();
   // Issued tasks are work items, so task counts and health refresh too (issuedTasks sits under projects).
-  const onSettled = () => invalidateRollups(queryClient, orgId);
+  // Not awaited: the write is done, so the form shouldn't stay open while every list reloads.
+  const onSettled = () => {
+    void invalidateRollups(queryClient, orgId);
+  };
   return {
     issue: useMutation({ mutationFn: issueTasks, onSettled }),
     respond: useMutation({
