@@ -217,19 +217,45 @@ export const sectionLabel = (slide: Slide, label: string, x: number, y: number, 
 export const linesFor = (value: string, widthPx: number, fontPx: number, em = 0.52) =>
   Math.max(1, Math.ceil((value.length * fontPx * em) / widthPx));
 
-/** Places the logo inside a box, keeping its proportions (left and top aligned). */
-function addLogo(ctx: Ctx, slide: Slide, x: number, y: number, boxW: number, boxH: number) {
+/**
+ * Places the logo inside a box, keeping its proportions (left and top aligned). Where it wouldn't
+ * show, it sits on a tile: white for a dark logo on the navy cover, navy for a white one on paper.
+ */
+function addLogo(
+  ctx: Ctx,
+  slide: Slide,
+  box: { x: number; y: number; w: number; h: number },
+  on: "navy" | "paper",
+) {
   const logo = ctx.deck.logo;
   if (!logo || !logo.width || !logo.height) return;
-  const scale = Math.min(boxW / logo.width, boxH / logo.height);
+  const tile = on === "navy" ? !logo.light : !!logo.light;
+  const pad = tile ? Math.round(box.h * 0.12) : 0;
+  const scale = Math.min((box.w - pad * 2) / logo.width, (box.h - pad * 2) / logo.height);
+  const w = logo.width * scale;
+  const h = logo.height * scale;
+  if (tile)
+    slide.addShape("roundRect", {
+      x: px(box.x),
+      y: px(box.y),
+      w: px(w + pad * 2),
+      h: px(h + pad * 2),
+      rectRadius: px(Math.round(box.h * 0.06)),
+      fill: { color: on === "navy" ? "FFFFFF" : NAVY },
+      line: { type: "none" },
+    });
   slide.addImage({
     data: logo.data,
-    x: px(x),
-    y: px(y),
-    w: px(logo.width * scale),
-    h: px(logo.height * scale),
+    x: px(box.x + pad),
+    y: px(box.y + pad),
+    w: px(w),
+    h: px(h),
+    altText: "Organisation logo",
   });
 }
+
+const COVER_LOGO = { x: L, y: 104, w: 520, h: 210 };
+const SLIDE_LOGO = { x: L, y: 30, w: 260, h: 82 };
 
 /** Width of the "Open … in ORMO" pill for a label (9 pt bold Arial, plus the arrow and padding). */
 export const linkPillWidth = (label: string) => Math.round((label.length + 3) * 18 * 0.56 + 40);
@@ -281,7 +307,7 @@ function linkPill(slide: Slide, label: string, url: string) {
 
 export function header(ctx: Ctx, slide: Slide, h: Header): number {
   slide.background = { color: PAPER };
-  addLogo(ctx, slide, L, 32, 72, 80);
+  addLogo(ctx, slide, SLIDE_LOGO, "paper");
   if (h.link) linkPill(slide, h.link.label, h.link.url);
   text(slide, h.tracker.toUpperCase(), L, 128, 1300, 32, {
     fontSize: 12,
@@ -429,7 +455,7 @@ function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 6
 function cover(ctx: Ctx, s: CoverSlide) {
   const slide = ctx.pptx.addSlide();
   slide.background = { color: NAVY };
-  addLogo(ctx, slide, L, 128, 140, 170);
+  addLogo(ctx, slide, COVER_LOGO, "navy");
   const lines = Math.min(3, linesFor(s.title, 1600, 96, 0.48));
   const titleTop = 740 - lines * 112;
   rect(slide, L, titleTop - 40, 120, 6, BLUE);
@@ -449,7 +475,7 @@ function cover(ctx: Ctx, s: CoverSlide) {
 function agenda(ctx: Ctx, s: AgendaSlide) {
   const slide = ctx.pptx.addSlide();
   slide.background = { color: PAPER };
-  addLogo(ctx, slide, L, 32, 72, 80);
+  addLogo(ctx, slide, SLIDE_LOGO, "paper");
   text(slide, s.tracker.toUpperCase(), L, 128, 1300, 32, {
     fontSize: 12,
     bold: true,

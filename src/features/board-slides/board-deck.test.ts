@@ -13,6 +13,7 @@ import {
   type SectionKey,
   type SectionSlide,
 } from "./board-deck";
+import { isLightLogo } from "./model";
 import { renderBoardDeck } from "./render-board-deck";
 
 const ALL = new Set(SECTIONS.map((s) => s.key));
@@ -162,6 +163,36 @@ describe("hoursInMonth", () => {
     const booking = { start: "15/12/2026", end: "15/01/2027", hoursPerWeek: 10 };
     expect(hoursInMonth(booking, "2027-01")).toBe(22);
     expect(hoursInMonth(booking, "2027-02")).toBe(0);
+  });
+});
+
+describe("the logo", () => {
+  const pixels = (n: number, rgba: number[]) => Array.from({ length: n }, () => rgba).flat();
+
+  it("spots a white logo on a transparent background, and only that", () => {
+    const clear = pixels(50, [0, 0, 0, 0]);
+    expect(isLightLogo([...clear, ...pixels(50, [255, 255, 255, 255])])).toBe(true);
+    expect(isLightLogo([...clear, ...pixels(50, [20, 40, 90, 255])])).toBe(false);
+    expect(isLightLogo(pixels(100, [255, 255, 255, 255]))).toBe(false);
+    expect(isLightLogo(clear)).toBe(false);
+  });
+
+  it("is on every slide of the deck", async () => {
+    const png =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    const deck = buildBoardDeck(
+      { ...options, logo: { data: png, width: 300, height: 100 } },
+      project,
+      data,
+      { sections: ALL, appendix: true, taskList: true, headlines: {} },
+    );
+    const zip = await JSZip.loadAsync(
+      await (await renderBoardDeck(deck, options.today)).arrayBuffer(),
+    );
+    const slides = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
+    expect(slides).toHaveLength(deck.slides.length);
+    for (const path of slides)
+      expect((await zip.file(path)?.async("string"))?.match(/<p:pic>/g)).toHaveLength(1);
   });
 });
 

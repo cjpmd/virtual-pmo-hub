@@ -123,6 +123,24 @@ export interface LogoImage {
   data: string;
   width: number;
   height: number;
+  /** A mostly white logo on a transparent background: it needs a dark backing, not a white one. */
+  light?: boolean;
+}
+
+/**
+ * Whether a logo is mostly white on a transparent background, from its RGBA pixels. A logo with
+ * its own background (hardly any transparent pixels) is not: it shows on anything.
+ */
+export function isLightLogo(rgba: ArrayLike<number>): boolean {
+  let solid = 0;
+  let white = 0;
+  const total = rgba.length / 4;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if ((rgba[i + 3] ?? 0) < 128) continue;
+    solid++;
+    if (Math.min(rgba[i] ?? 0, rgba[i + 1] ?? 0, rgba[i + 2] ?? 0) > 215) white++;
+  }
+  return solid > 0 && solid < total * 0.98 && white > solid / 2;
 }
 
 // ---- Outputs ------------------------------------------------------------------------------

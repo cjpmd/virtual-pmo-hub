@@ -856,7 +856,9 @@ database ones; counts, sums and booked hours are worked out from the records. Ca
 non-cash benefits are never added together. Amounts are always short (£1.2m), whatever the
 organisation's setting, so none is cut off. People a project is shared with get only what RLS shows
 them (no benefits). `TaskView.undated` marks tasks with no stored dates, which the plan leaves out and
-counts. The one-page slide's crowded milestone labels, risks and decisions no longer overlap. Tests:
+counts. The organisation's logo (Settings › Organisation) is on the
+cover and, smaller, top left of every other slide; one that wouldn't show gets a tile (white on the
+navy cover, navy behind a white logo on paper). The one-page slide's crowded milestone labels, risks and decisions no longer overlap. Tests:
 `board-deck.test.ts` with the made-up project in `__fixtures__/board-project.ts`.
 
 ## Progress
