@@ -44,7 +44,9 @@ describe("NHS sample trust (NHS-8)", () => {
   });
 
   describe("adding it", () => {
-    beforeEach(() => db.rpc.mockReset().mockResolvedValue({ data: {}, error: null }));
+    beforeEach(() => {
+      db.rpc.mockReset().mockResolvedValue({ data: {}, error: null });
+    });
     const calls = () => db.rpc.mock.calls.map(([name]) => name);
     it("adds the sample portfolio in its own request first on a new organisation", async () => {
       const { seedNhsSampleData } = await import("./sample-data");
