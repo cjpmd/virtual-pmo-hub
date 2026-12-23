@@ -27,9 +27,11 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCaseAction } from "@/hooks/use-business-case";
+import { useOrgWritable } from "@/hooks/use-org-access";
+import { useCan } from "@/hooks/use-permissions";
 import { useFormat } from "@/lib/format";
 import { decideApprovalStep } from "@/services/approvals";
-import type { CaseOwner, CaseVersion } from "@/services/business-cases";
+import { decideBusinessCase, type CaseOwner, type CaseVersion } from "@/services/business-cases";
 import {
   addObjective,
   appraiseOption,
@@ -547,7 +549,69 @@ function YearsGrid({
 
 // ---- Approval route ----
 
-export function ApprovalRoutePanel({ owner, version }: { owner: CaseOwner; version: CaseVersion }) {
+/** A submitted version with no approval steps: the PMO or an admin decides it. */
+function DirectDecisionPanel({
+  owner,
+  version,
+  workspaceId,
+}: {
+  owner: CaseOwner;
+  version: CaseVersion;
+  workspaceId: string;
+}) {
+  const canDecide = useCan("pmo", workspaceId);
+  const writable = useOrgWritable();
+  const [comment, setComment] = useState("");
+  const decide = useCaseAction(
+    owner,
+    (decision: "approved" | "rejected") => decideBusinessCase(version.id, decision, comment),
+    "Decision recorded",
+  );
+  if (!canDecide || !writable)
+    return (
+      <Panel title="Approval">
+        <p className="px-4 py-3 text-xs text-pmo-muted">
+          Waiting for the PMO or an admin to approve or reject this version.
+        </p>
+      </Panel>
+    );
+  return (
+    <Panel title="Approval" subtitle="No approval route covers this version, so you can decide it">
+      <div className="grid gap-2 px-4 py-3">
+        <Textarea
+          rows={2}
+          aria-label="Comment or conditions"
+          placeholder="Comment or conditions (optional)"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+        />
+        <div className="flex gap-2">
+          <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate("approved")}>
+            Approve
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={decide.isPending}
+            onClick={() => decide.mutate("rejected")}
+          >
+            Reject
+          </Button>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+export function ApprovalRoutePanel({
+  owner,
+  version,
+  workspaceId,
+}: {
+  owner: CaseOwner;
+  version: CaseVersion;
+  workspaceId: string;
+}) {
   const format = useFormat();
   const user = useUser();
   const { organisation } = useOrganisation();
@@ -569,14 +633,7 @@ export function ApprovalRoutePanel({ owner, version }: { owner: CaseOwner; versi
   const approval = version.approval;
   if (!approval) {
     if (version.status !== "submitted") return null;
-    return (
-      <Panel title="Approval">
-        <p className="px-4 py-3 text-xs text-pmo-muted">
-          No approval route applies to this stage, so no approval steps were opened. An admin can
-          set the routes in Settings › Modules.
-        </p>
-      </Panel>
-    );
+    return <DirectDecisionPanel owner={owner} version={version} workspaceId={workspaceId} />;
   }
   const roleLabel = (key: string | null) =>
     key ? (roles.data?.roles.find((r) => r.value === key)?.label ?? key) : null;

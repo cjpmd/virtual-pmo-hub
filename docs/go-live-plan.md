@@ -1545,6 +1545,25 @@ Applied to production 11/12/2026 by Chris through `docs/sql/gl-32-run-in-sql-edi
 version 11 and `notify-join-approved` version 1, both verify_jwt off like `send-invite` (each checks the
 caller itself with `signedIn`).
 
+### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
+
+**Built, not applied:** migration `20261223213000_full_test_fixes` (`docs/sql/full-test-fixes.sql`; Chris
+runs it **before** the front end merges). (1) Two-step: `AuthGate` asks for the authenticator code after
+a password sign-in when the person has a verified factor (`needsTwoStepCode`, `services/mfa.ts`), and
+so does the password reset page; Microsoft sessions aren't asked. The app enforces this, not the
+database: only an organisation's own "Require two-step" rule stops an `aal1` session reading data
+through the API. (2) `private.document_defaults` clears `project_id` on a business case's document, so
+documents can be uploaded to a project's case. (3) `decide_business_case(version, decision, comment)`:
+PMO / admins decide a submitted version no approval route covers, recorded as a one-step approval gate
+(hint `business_case_gate` when a route exists). (4) Benefits › a benefit: Add measure and Edit
+(`components/benefits/measure-dialog.tsx`), with targets per period, blanks stepped evenly
+(`lib/measure-targets.ts`). (5) Tasks can't be issued to a member who can't open the project (hint
+`assignee_no_access`; `people_without_project_access(project)` greys them out in the form); people without
+a login are unaffected. Tests: `supabase/tests/full_test_fixes.sql`, `cross_tenant.sql` (two cases),
+`services/mfa.test.ts`, `lib/measure-targets.test.ts`. Found, not changed: benefit periods are created
+only when an organisation is set up (one year) and nothing adds later ones;
+`supabase/tests/benefits_pathway.sql` fails at set-up (its second organisation has no subscription row).
+
 ---
 
 ## Not for Claude Code (me)
