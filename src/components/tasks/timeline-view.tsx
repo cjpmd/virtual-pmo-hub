@@ -91,7 +91,7 @@ export function TimelineView({ rows, a, all }: { rows: Row[]; a: Actions; all: T
                 <span className="w-5 text-right text-xs text-muted-foreground">{i + 1}</span>
                 <Tick task={t} a={a} />
                 <TitleCell row={rows[i]!} a={a} className="flex-1" />
-                <Avatars names={t.assignees} />
+                <Avatars names={t.assignees} awaiting={t.awaiting} />
               </div>
             </RowMenu>
           ))}

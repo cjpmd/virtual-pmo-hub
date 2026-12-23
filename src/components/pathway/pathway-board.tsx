@@ -10,6 +10,7 @@ import { usePathwayMutations } from "@/hooks/use-pathway";
 import { useCan } from "@/hooks/use-permissions";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { benefitStatusLabel } from "@/services/benefits";
 import {
   capabilityStatusLabel,
   linkedIds,
@@ -360,9 +361,9 @@ function BenefitCard({
         <RagChip rag={benefit.rag} reason={benefit.reason} />
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        {benefit.phase === "realisation" ? "In realisation" : "Readiness"}
+        {benefitStatusLabel[benefit.status]}
         {benefit.realisationStartDate
-          ? ` · realisation from ${formatDate(benefit.realisationStartDate)}`
+          ? ` · realisation ${benefit.phase === "realisation" ? "started" : "starts"} ${formatDate(benefit.realisationStartDate)}`
           : ""}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">

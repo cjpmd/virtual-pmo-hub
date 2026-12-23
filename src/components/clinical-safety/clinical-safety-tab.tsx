@@ -133,6 +133,12 @@ function SetUp({ projectId, canEdit }: { projectId: string; canEdit: boolean }) 
   );
 }
 
+/** Why nothing is blocked: sample projects are exempt whatever the project's own setting says. */
+const ungatedReason = (settings: ClinicalSafetyProject) =>
+  settings.isSample && settings.gateEnabled
+    ? "Go-live isn't blocked here because this is a sample project."
+    : "The go-live gate is switched off for this project.";
+
 function ReadinessBanner({
   readiness,
   settings,
@@ -158,7 +164,7 @@ function ReadinessBanner({
         <span>
           <strong>Ready for go-live.</strong> The safety case is approved and no open hazard is
           above the acceptable rating ({settings.acceptableRating}).
-          {!readiness.gated && " The gate is switched off for this project."}
+          {!readiness.gated && ` ${ungatedReason(settings)}`}
         </span>
       </div>
     );
@@ -175,8 +181,11 @@ function ReadinessBanner({
             ? "Live without clinical safety sign-off."
             : readiness.gated
               ? "Go-live is blocked until clinical safety is signed off."
-              : "Not ready for go-live (the gate is switched off for this project)."}
+              : "Not ready for go-live."}
         </strong>
+        {!live && !readiness.gated && (
+          <p className="mt-1 text-muted-foreground">{ungatedReason(settings)}</p>
+        )}
         <ul className="mt-1 list-disc pl-5">
           {readiness.blockers.map((b) => (
             <li key={b}>{b}</li>

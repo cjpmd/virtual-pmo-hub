@@ -311,7 +311,7 @@ function IssueForm({
         </Button>
         <Button onClick={submit} disabled={mutations.issue.isPending || query.isPending}>
           <Send />
-          Issue to {recipients.length || 1}
+          {recipients.length ? `Issue to ${recipients.length}` : "Issue task"}
         </Button>
       </SheetFooter>
     </>

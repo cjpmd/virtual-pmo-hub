@@ -24,6 +24,7 @@ import { useEfficiencySummary, useSchemesAtRisk } from "@/hooks/use-efficiency";
 import { useFormat } from "@/lib/format";
 import { useModuleTerm } from "@/lib/modules";
 import { monthLabel, reasonText } from "@/features/reports/blocks/catalogue/efficiency";
+import { midSentence } from "@/data/sector-packs";
 
 export function EfficiencyDashboard({
   year,
@@ -169,11 +170,11 @@ function DashboardBody({
 
       <div className="grid gap-4 xl:grid-cols-2">
         <MeasureTable
-          caption={`By ${term("orgUnit").toLowerCase()}`}
+          caption={`By ${midSentence(term("orgUnit"))}`}
           firstHeader={term("orgUnit")}
           rows={summary.byUnit.map((u) => ({
             key: u.key ?? "",
-            name: u.key ?? `No ${term("orgUnit").toLowerCase()}`,
+            name: u.key ?? `No ${midSentence(term("orgUnit"))}`,
             schemes: u.schemes,
             target: u.target,
             plan: u.plan,
@@ -215,7 +216,7 @@ function DashboardBody({
           ))}
           {!summary.byStage.length && (
             <li className="text-sm text-muted-foreground">
-              No {term("efficiency.schemePlural").toLowerCase()} yet.
+              No {midSentence(term("efficiency.schemePlural"))} yet.
             </li>
           )}
         </ul>

@@ -118,6 +118,11 @@ export function TaskPanel({
               </button>
             </span>
           ))}
+          {!task.assignees.length && task.awaiting && (
+            <span className="text-xs text-muted-foreground">
+              Issued to {task.awaiting}, waiting to accept
+            </span>
+          )}
           <select
             aria-label="Add assignee"
             value=""

@@ -41,6 +41,7 @@ export function RaidWorkspace({
   const size = settings.risk.matrixSize;
   const riskChip = useSampleAdornment("risk");
   const issueChip = useSampleAdornment("issue");
+  const aboveAppetite = risks.filter((r) => r.score >= settings.risk.appetiteThreshold).length;
   const bandFor = (score: number) =>
     [...settings.risk.bands]
       .sort((a, b) => b.minScore - a.minScore)
@@ -120,8 +121,8 @@ export function RaidWorkspace({
           <div className="flex gap-3">
             <AlertTriangle className="size-5 text-health-warn-foreground" />
             <p className="text-sm">
-              {risks.filter((r) => r.score >= settings.risk.appetiteThreshold).length} risks sit at
-              or above the risk appetite threshold of {settings.risk.appetiteThreshold}.
+              {aboveAppetite === 1 ? "1 risk sits" : `${aboveAppetite} risks sit`} at or above the
+              risk appetite threshold of {settings.risk.appetiteThreshold}.
             </p>
           </div>
           {selected && (

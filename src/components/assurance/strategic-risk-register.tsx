@@ -25,6 +25,7 @@ import {
 } from "@/services/strategic-risks";
 import { ScoreChip, TrendMark } from "./assurance-ui";
 import { StrategicRiskSheet } from "./strategic-risk-sheet";
+import { midSentence } from "@/data/sector-packs";
 
 export function StrategicRiskRegister() {
   const enabled = useModule("assurance");
@@ -191,7 +192,7 @@ function Register({ rows, options }: { rows: StrategicRiskView[]; options: Assur
           canEdit && (
             <ReadOnlyTip readOnly={!writable}>
               <Button disabled={!writable} onClick={() => setOpen("new")}>
-                <Plus className="size-4" /> New {term("assurance.strategicRisk").toLowerCase()}
+                <Plus className="size-4" /> New {midSentence(term("assurance.strategicRisk"))}
               </Button>
             </ReadOnlyTip>
           )
@@ -221,7 +222,7 @@ function Register({ rows, options }: { rows: StrategicRiskView[]; options: Assur
         <DataTable rows={visible} columns={columns} rowKey={(row) => row.id} onRowClick={setOpen} />
       ) : (
         <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-          No {term("assurance.strategicRisk").toLowerCase()}s yet.
+          No {midSentence(term("assurance.strategicRisk"))}s yet.
           {canEdit && " Add the first one with the button above."}
         </p>
       )}

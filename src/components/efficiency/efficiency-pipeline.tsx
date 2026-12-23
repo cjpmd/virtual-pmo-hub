@@ -42,6 +42,7 @@ import { EfficiencyDashboard } from "./efficiency-dashboard";
 import { EfficiencyImport } from "./efficiency-import";
 import { EfficiencyTargetsEditor } from "./targets-editor";
 import { SchemeFormSheet } from "./scheme-form";
+import { midSentence } from "@/data/sector-packs";
 
 const selectClass =
   "h-9 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -117,7 +118,7 @@ function Pipeline({ schemes }: { schemes: EfficiencyScheme[] }) {
               <ReadOnlyTip readOnly={!writable}>
                 <Button disabled={!writable} onClick={() => setCreating(true)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden />
-                  New {term("efficiency.scheme").toLowerCase()}
+                  New {midSentence(term("efficiency.scheme"))}
                 </Button>
               </ReadOnlyTip>
             </div>

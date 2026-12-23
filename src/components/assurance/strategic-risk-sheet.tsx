@@ -40,6 +40,7 @@ import {
   type StrategicRiskView,
 } from "@/services/strategic-risks";
 import { ScoreChip, TrendMark } from "./assurance-ui";
+import { midSentence } from "@/data/sector-packs";
 
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
@@ -64,7 +65,7 @@ export function StrategicRiskSheet({
           <SheetTitle>
             {risk
               ? `${risk.ref} ${risk.title}`
-              : `New ${term("assurance.strategicRisk").toLowerCase()}`}
+              : `New ${midSentence(term("assurance.strategicRisk"))}`}
           </SheetTitle>
           <SheetDescription>
             {risk
