@@ -4,6 +4,7 @@ import { useOrgId } from "@/components/auth/organisation-provider";
 import {
   issueTasks,
   loadIssuedTasks,
+  loadPeopleWithoutAccess,
   markReminderSent,
   respondToOffer,
   type OfferResponse,
@@ -14,6 +15,16 @@ import { invalidateRollups } from "./use-project-records";
 export function useIssuedTasks() {
   const orgId = useOrgId();
   return useQuery({ queryKey: qk.issuedTasks(orgId), queryFn: () => loadIssuedTasks(orgId) });
+}
+
+/** Ids of the people who can't open the project, so can't be issued a task on it. */
+export function usePeopleWithoutAccess(projectId: string) {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: qk.peopleWithoutAccess(orgId, projectId),
+    queryFn: () => loadPeopleWithoutAccess(projectId),
+    enabled: !!projectId,
+  });
 }
 
 export function useIssuedTaskMutations() {

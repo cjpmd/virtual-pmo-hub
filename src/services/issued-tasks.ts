@@ -7,7 +7,7 @@ import type { IssuedTaskStatus, PlannerSyncState, Priority } from "@/data/types"
 import { supabase } from "@/integrations/supabase/client";
 import { listPeople, type Person } from "./hierarchy";
 import { priorityLabel, priorityValue } from "./labels";
-import { unwrap } from "./service-error";
+import { ServiceError, unwrap } from "./service-error";
 import { insertRow, insertRows, updateRow } from "./write";
 
 type Enums = Database["public"]["Enums"];
@@ -126,8 +126,26 @@ export interface IssueInput {
   recipientIds: string[];
 }
 
+/**
+ * People with an ORMO login who can't open the project, so would never see a task issued to them.
+ * People without a login aren't listed: the issuer or the PMO answers for them.
+ */
+export async function loadPeopleWithoutAccess(projectId: string): Promise<string[]> {
+  return unwrap(
+    await supabase.rpc("people_without_project_access", { p_project: projectId }),
+    "Checking who can open the project",
+  );
+}
+
 /** One work item and one offer per recipient (the same request to several people). */
 export async function issueTasks(input: IssueInput) {
+  // The database refuses these offers too, but only after the task itself has been added.
+  const blocked = new Set(await loadPeopleWithoutAccess(input.projectId));
+  if (input.recipientIds.some((id) => blocked.has(id)))
+    throw new ServiceError(
+      "forbidden",
+      "Someone you chose can't open this project, so they wouldn't see the task. Share the project with them first.",
+    );
   for (const recipientId of input.recipientIds) {
     const item = await insertRow(
       "work_items",

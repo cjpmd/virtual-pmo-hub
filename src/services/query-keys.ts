@@ -123,6 +123,8 @@ export const qk = {
     ["org", orgId, "programme-note", programmeId] as const,
   dependencyLayout: (orgId: string) => ["org", orgId, "dependency-layout"] as const,
   lessons: (orgId: string) => ["org", orgId, "lessons"] as const,
+  peopleWithoutAccess: (orgId: string, projectId: string) =>
+    ["org", orgId, "projects", "people-without-access", projectId] as const,
   issuedTasks: (orgId: string) => ["org", orgId, "projects", "issued-tasks"] as const,
   /** GL-9: ids of the sample records (projects, registers), for the Sample chip. */
   sampleIds: (orgId: string) => ["org", orgId, "sample-ids"] as const,

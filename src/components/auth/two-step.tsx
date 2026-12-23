@@ -1,6 +1,6 @@
-// Two-step verification (GL-28): set up an authenticator app, or enter a code from one. Used by
-// the sign-in prompt when an organisation requires two-step (AccessBlocked) and by Settings ›
-// Account. Both finish by raising the session to aal2 (services/mfa.ts verifyTotp).
+// Two-step verification (GL-28): set up an authenticator app, or enter a code from one. Used after
+// a password sign-in by people who set one up (AuthGate, reset password), by the prompt when an
+// organisation requires two-step (AccessBlocked) and by Settings › Account. Both finish by raising the session to aal2 (services/mfa.ts verifyTotp).
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { LoaderCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -144,7 +144,7 @@ export function TwoStepCode({ factorId, onDone }: { factorId: string; onDone: ()
 }
 
 /** Code entry when an app is set up, else set-up. */
-export function TwoStepPrompt({ onDone }: { onDone: () => void }) {
+export function TwoStepPrompt({ onDone = () => undefined }: { onDone?: () => void }) {
   const factors = useQuery({ queryKey: twoStepFactorsKey, queryFn: listTotpFactors });
   if (factors.isPending)
     return <p className="text-sm text-muted-foreground">Checking your account…</p>;
