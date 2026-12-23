@@ -79,6 +79,54 @@ export function syncSummary(result: SyncResult["result"]): string {
   return text;
 }
 
+/** Import modes offered today (docs/design/planner-sync-modes.md, modes 1 and 2). */
+export type PlannerImportMode = "sync" | "once";
+
+export const PLANNER_IMPORT_MODES: {
+  value: PlannerImportMode | "two_way_ormo" | "two_way_planner";
+  title: string;
+  description: string;
+  available: boolean;
+}[] = [
+  {
+    value: "sync",
+    title: "Keep in sync with Planner (read-only here)",
+    description:
+      "The team keeps working in Planner. Tasks update from Planner every 15 minutes and can't be changed in ORMO. Everything else in ORMO (RAIDD, milestones, reports, benefits) works as usual.",
+    available: true,
+  },
+  {
+    value: "once",
+    title: "Import once and manage in ORMO",
+    description:
+      "Copies the plan's buckets, tasks, dates, progress and assignees now. From then on the tasks are ORMO tasks you edit here; later changes in Planner don't come across and nothing goes back to Planner.",
+    available: true,
+  },
+  {
+    value: "two_way_ormo",
+    title: "Two-way, ORMO wins",
+    description:
+      "Changes go both ways. If the same field changes in both places, ORMO's value is kept. Coming soon.",
+    available: false,
+  },
+  {
+    value: "two_way_planner",
+    title: "Two-way, Planner wins",
+    description:
+      "Changes go both ways. If the same field changes in both places, Planner's value is kept. Coming soon.",
+    available: false,
+  },
+];
+
+/** The message after an "import once": how much came across, and that ORMO now owns it. */
+export function importOnceSummary(result: SyncResult["result"]): string {
+  const tasks = result?.tasks ?? 0;
+  let text = `Imported ${tasks} task${tasks === 1 ? "" : "s"} from Planner. They're now managed in ORMO; Planner won't be updated.`;
+  if (result?.people_added)
+    text += ` Added ${result.people_added} ${result.people_added === 1 ? "person" : "people"} from Planner to People (no ORMO login).`;
+  return text;
+}
+
 const toLink = (row: {
   project_id: string;
   plan_id: string;

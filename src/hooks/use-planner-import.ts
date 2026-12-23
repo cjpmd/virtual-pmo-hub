@@ -16,7 +16,9 @@ import {
   syncPlannerPlan,
   takeOverPlannerSync,
   syncSummary,
+  importOnceSummary,
   unlinkPlannerPlan,
+  type PlannerImportMode,
 } from "@/services/planner-import";
 
 export function usePlannerAccount(enabled = true) {
@@ -107,16 +109,44 @@ export function usePlannerMutations() {
 }
 
 /** Imports a plan into a project and reports the result. */
+/**
+ * Imports a plan into a project. "sync" keeps it linked (read-only tasks, updated from Planner);
+ * "once" copies it and then cuts the link, so the tasks become ordinary ORMO tasks
+ * (docs/design/planner-sync-modes.md, modes 1 and 2).
+ */
 export function useImportPlan() {
   const mutations = usePlannerMutations();
-  return (projectId: string, planId: string, onDone?: () => void) =>
+  return (
+    projectId: string,
+    planId: string,
+    options: { mode?: PlannerImportMode; onDone?: () => void } = {},
+  ) =>
     mutations.link.mutate(
       { projectId, planId },
       {
         onSuccess: (result) => {
-          if (result.ok) toast.success(syncSummary(result.result));
-          else toast.error(result.error ?? "The plan was linked, but the first sync failed.");
-          onDone?.();
+          if (!result.ok) {
+            toast.error(result.error ?? "The plan was linked, but the first sync failed.");
+            if (options.mode === "once")
+              toast.message(
+                "The plan stays linked until a sync works. Then choose Stop syncing and manage in ORMO.",
+              );
+            options.onDone?.();
+            return;
+          }
+          if (options.mode !== "once") {
+            toast.success(syncSummary(result.result));
+            options.onDone?.();
+            return;
+          }
+          mutations.unlink.mutate(projectId, {
+            onSuccess: () => toast.success(importOnceSummary(result.result)),
+            onError: (e) =>
+              toast.error(
+                `The plan was imported but is still linked: ${e.message}. Choose Stop syncing and manage in ORMO on the project.`,
+              ),
+            onSettled: () => options.onDone?.(),
+          });
         },
         onError: (e) => toast.error(e.message),
       },

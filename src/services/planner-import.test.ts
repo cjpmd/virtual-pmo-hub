@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { linkStatusText, plannerRedirectUri, syncSummary, unlinkedPlans } from "./planner-import";
+import {
+  PLANNER_IMPORT_MODES,
+  importOnceSummary,
+  linkStatusText,
+  plannerRedirectUri,
+  syncSummary,
+  unlinkedPlans,
+} from "./planner-import";
 
 describe("planner import helpers", () => {
   it("leaves out plans already linked in the organisation", () => {
@@ -46,5 +53,23 @@ describe("planner import helpers", () => {
     expect(plannerRedirectUri("https://pmo.originoverthrow.com")).toBe(
       "https://pmo.originoverthrow.com/connect-microsoft/callback",
     );
+  });
+});
+
+describe("import modes", () => {
+  it("offers read-only sync and import once; two-way is listed but not yet available", () => {
+    expect(PLANNER_IMPORT_MODES.filter((m) => m.available).map((m) => m.value)).toEqual([
+      "sync",
+      "once",
+    ]);
+    expect(PLANNER_IMPORT_MODES.filter((m) => !m.available)).toHaveLength(2);
+  });
+  it("says imported tasks are now managed in ORMO", () => {
+    expect(
+      importOnceSummary({ tasks: 1, created: 1, updated: 0, removed: 0, people_added: 2 } as never),
+    ).toBe(
+      "Imported 1 task from Planner. They're now managed in ORMO; Planner won't be updated. Added 2 people from Planner to People (no ORMO login).",
+    );
+    expect(importOnceSummary(undefined)).toContain("Imported 0 tasks");
   });
 });
