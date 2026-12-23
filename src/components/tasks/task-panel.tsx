@@ -16,6 +16,7 @@ import {
 } from "./task-helpers";
 import { type Actions } from "./task-actions";
 import { DotsMenu, Tick } from "./task-row-parts";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 export function TaskPanel({
   task,
@@ -65,8 +66,9 @@ export function TaskPanel({
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label={`${task.title} details`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-lg space-y-5 overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -427,7 +429,7 @@ export function TaskPanel({
           ))}
           {!files.length && <p className="mt-1 text-xs text-muted-foreground">No attachments.</p>}
         </div>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

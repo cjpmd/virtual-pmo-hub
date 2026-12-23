@@ -14,6 +14,7 @@ import {
   type ResourceData,
 } from "@/services/resources";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const parse = (value: string) => {
   const [d = 1, m = 1, y = 1970] = value.split("/").map(Number);
@@ -213,8 +214,10 @@ function Allocation({ data }: { data: ResourceData }) {
           : "Managers can drag booking markers to move bookings."}
       </p>
       {selected && (
-        <aside
-          role="dialog"
+        <DialogPanel
+          onClose={() => setSelected(null)}
+          modal={false}
+
           aria-label="Weekly allocation details"
           className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l bg-background p-6 shadow-xl"
         >
@@ -245,7 +248,7 @@ function Allocation({ data }: { data: ResourceData }) {
               <p className="text-sm text-muted-foreground">No project allocation this week.</p>
             )}
           </div>
-        </aside>
+        </DialogPanel>
       )}
     </div>
   );

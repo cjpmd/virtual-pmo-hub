@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ListPlus } from "lucide-react";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { IssuedTaskTracker } from "@/components/issued-task-tracker";
-import { openIssueTask } from "@/components/issue-task-sheet";
+import { IssueTaskButton } from "@/components/issue-task-button";
 import { PageHeader } from "@/components/pmo-ui";
 import { Button } from "@/components/ui/button";
 const title = "Issued to me — ORMO PMO",
@@ -28,12 +28,7 @@ function Page() {
         eyebrow="Personal workspace"
         title="Issued to me"
         description="Acknowledge, accept or propose a new date for work issued to you, and track what you have issued to others."
-        actions={
-          <Button onClick={() => openIssueTask()}>
-            <ListPlus />
-            Issue task
-          </Button>
-        }
+        actions={<IssueTaskButton />}
       />
       <IssuedTaskTracker />
     </div>

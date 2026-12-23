@@ -54,7 +54,7 @@ test("a governance collection starts a collection report", async ({ page }) => {
     await start.click();
     const dialog = page.getByRole("dialog", { name: "New report" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByLabel(/^Scope/)).toHaveValue("collection");
+    await expect(dialog.getByLabel("Scope", { exact: true })).toHaveValue("collection");
     await expect(dialog.getByLabel("Scope item")).toHaveValue(href.split("/").pop()!);
     await expectNoErrorBoundary(page);
     break;

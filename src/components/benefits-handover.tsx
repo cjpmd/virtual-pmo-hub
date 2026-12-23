@@ -10,6 +10,7 @@ import { useBenefitMutations, useBenefits } from "@/hooks/use-benefits";
 import { useMyResourceId } from "@/hooks/use-hierarchy";
 import { todayIso } from "@/lib/today";
 import { cn } from "@/lib/utils";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 interface HandoverEntry {
   bauOwner: string;
@@ -73,8 +74,9 @@ function Wizard({ project, close, onComplete, data }: WizardProps & { data: Bene
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label="Benefits handover"
         className="fixed inset-y-0 right-0 z-50 flex w-full max-w-2xl flex-col border-l bg-background shadow-xl"
       >
@@ -304,7 +306,7 @@ function Wizard({ project, close, onComplete, data }: WizardProps & { data: Bene
             Complete handover and close
           </Button>
         </footer>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

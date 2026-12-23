@@ -62,7 +62,15 @@ test("public site pages open signed out and link to each other", async ({ page }
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expectNoErrorBoundary(page);
   }
-  const header = page.getByRole("navigation", { name: "Main" });
+  // Narrow screens keep the links in a menu.
+  const menu = page.getByRole("button", { name: "Open menu" });
+  const narrow = await menu.isVisible();
+  const header = page.getByRole("navigation", { name: narrow ? "Menu" : "Main" });
+  if (narrow)
+    await expect(async () => {
+      await menu.click({ timeout: 1_000 });
+      await expect(header).toBeVisible({ timeout: 1_000 });
+    }).toPass();
   await expect(header.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
   await expect(header.getByRole("link", { name: "Security" })).toHaveAttribute("href", "/security");
   await expect(header.getByRole("link", { name: "Product" })).toHaveAttribute("href", "/product");
@@ -108,8 +116,11 @@ test("sign-up says that creating an account accepts the terms and the DPA", asyn
 test("pricing switches between monthly and annual", async ({ page }) => {
   await page.goto("/pricing");
   await expect(page.getByText("per user per month, excl. VAT")).toBeVisible();
-  await page.getByRole("button", { name: /Annual/ }).click();
-  await expect(page.getByText("per user per year, excl. VAT")).toBeVisible();
+  // Clicked until it takes: the page shows before its buttons work.
+  await expect(async () => {
+    await page.getByRole("button", { name: /Annual/ }).click();
+    await expect(page.getByText("per user per year, excl. VAT")).toBeVisible({ timeout: 1_000 });
+  }).toPass();
   await expect(page.getByRole("link", { name: "Start free trial" }).first()).toHaveAttribute(
     "href",
     "/signup",

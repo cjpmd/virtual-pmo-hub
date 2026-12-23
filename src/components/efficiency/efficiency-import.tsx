@@ -43,6 +43,7 @@ import {
   type ValueColumn,
   type ValueImportScheme,
 } from "@/services/efficiency-import";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 export type ImportMode = "schemes" | "values";
 
@@ -177,8 +178,9 @@ export function EfficiencyImport({ schemes, financialYear, close }: Props) {
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label={`Import ${term("efficiency.schemePlural").toLowerCase()}`}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-3xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -525,7 +527,7 @@ export function EfficiencyImport({ schemes, financialYear, close }: Props) {
             </div>
           </div>
         )}
-      </aside>
+      </DialogPanel>
     </>
   );
 }

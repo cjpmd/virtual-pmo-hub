@@ -15,7 +15,7 @@ import { expect, expectNoErrorBoundary, settle, test } from "./fixtures";
 import { rest } from "./rest";
 
 const WORKSPACE_B = "E2E Workspace B";
-const PROJECT_B = { name: "E2E Project B", code: "E2EB-001" };
+const PROJECT_B = { name: "E2E Project B" };
 const TEMP_PREFIX = "E2E temp";
 
 const haveMember = existsSync(MEMBER_STATE);
@@ -86,6 +86,9 @@ test.describe("A user in one workspace", () => {
       .map((project) => project.name)
       .filter((name) => name.length > 12)
       .slice(0, 8);
+    // The organisation's own boards are for everyone in it, and one can share a project's name.
+    const forums = await rest<{ name: string }[]>("v_forums?select=name&workspace_id=is.null");
+    hidden = hidden.filter((name) => !forums.some((forum) => forum.name === name));
     expect(hidden.length, "demo projects to compare with").toBeGreaterThan(0);
   });
 
@@ -248,8 +251,8 @@ test.describe("An archived workspace", () => {
     );
     expect(roles.find((row) => row.workspace_id === id)?.role).toBe("viewer");
 
-    const [project] = await rest<{ id: string }[]>(
-      `projects?select=id&code=eq.${PROJECT_B.code}`,
+    const [project] = await rest<{ id: string; code: string }[]>(
+      `projects?select=id,code&name=eq.${encodeURIComponent(PROJECT_B.name)}`,
       {},
       "member",
     );
@@ -270,7 +273,7 @@ test.describe("An archived workspace", () => {
       ),
     ).rejects.toThrow(/403|42501|row-level security/);
 
-    await page.goto(`/portfolio/projects/${PROJECT_B.code}`);
+    await page.goto(`/portfolio/projects/${project!.code}`);
     await settle(page);
     await expect(page.getByText("Archived workspace").first()).toBeVisible();
     await expectNoErrorBoundary(page);

@@ -458,12 +458,14 @@ function TaskEditor({
             </a>
           )}
           {/* Plan › Tasks shows Issue task here; the project header hides its copy on this tab. */}
-          <ReadOnlyTip readOnly={!writable}>
-            <Button disabled={!writable} onClick={() => openIssueTask(projectId)}>
-              <ListPlus />
-              Issue task
-            </Button>
-          </ReadOnlyTip>
+          {canEdit && (
+            <ReadOnlyTip readOnly={!writable}>
+              <Button disabled={!writable} onClick={() => openIssueTask(projectId)}>
+                <ListPlus />
+                Issue task
+              </Button>
+            </ReadOnlyTip>
+          )}
         </div>
       </div>
       {notice && (

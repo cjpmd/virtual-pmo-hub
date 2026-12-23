@@ -8,7 +8,7 @@ import { useCan } from "@/hooks/use-permissions";
 import { useMemo, useState } from "react";
 import { BoardWorkspace, type SavedView } from "@/components/board-workspace";
 import { useSampleAdornment } from "@/components/sample-badge";
-import { openIssueTask } from "@/components/issue-task-sheet";
+import { IssueTaskButton } from "@/components/issue-task-button";
 import { KpiCard, PageHeader } from "@/components/pmo-ui";
 import { QueryState } from "@/components/query-state";
 import { AutoBreadcrumbs } from "@/components/section-nav";
@@ -197,12 +197,7 @@ function ProjectsBody({ items }: { items: ProjectSummary[] }) {
                 </Button>
               </ReadOnlyTip>
             )}
-            <ReadOnlyTip readOnly={!writable}>
-              <Button variant="outline" disabled={!writable} onClick={() => openIssueTask()}>
-                <ListPlus />
-                Issue task
-              </Button>
-            </ReadOnlyTip>
+            <IssueTaskButton variant="outline" />
             <Button variant="outline" onClick={exportCsv}>
               <Download />
               Export CSV

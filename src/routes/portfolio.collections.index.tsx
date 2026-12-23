@@ -135,10 +135,10 @@ function CollectionsPage() {
                       </span>
                       <ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
                     </div>
-                    <p className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase text-primary">
+                    <div className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase text-primary">
                       {collection.typeLabel}
                       {collection.archivedAt && <Badge variant="secondary">Archived</Badge>}
-                    </p>
+                    </div>
                     <h2 className="mt-1 font-display text-xl font-semibold">{collection.name}</h2>
                     <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
                       <div>

@@ -14,7 +14,7 @@ test("Settings › Members lists members, without admin controls for PMO", async
   await expect(page.getByRole("heading", { name: "Seats" })).toBeVisible();
   await expect(page.getByText("(you)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Invite people" })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Invitations" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Invitations", exact: true })).toHaveCount(0);
   await expectNoErrorBoundary(page);
 });
 

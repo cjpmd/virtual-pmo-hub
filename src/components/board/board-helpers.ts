@@ -89,8 +89,15 @@ export function getDeliveryStatus(row: BoardRow) {
   if (row.start && parseDate(row.start) > today) return "Future";
   return "On Track";
 }
+/**
+ * Whether the New form and the item window offer an input for a column. Only columns whose edits
+ * are saved qualify; a calculated one (a score, a ratio) would take input and lose it.
+ */
 export const editableField = (column: BoardColumn) =>
-  column.type !== "formula" && column.type !== "timeline" && column.type !== "link";
+  Boolean(column.editable || column.panelEditable) &&
+  column.type !== "formula" &&
+  column.type !== "timeline" &&
+  column.type !== "link";
 /** Shows or hides one column in the view with id `viewId`; other views are unchanged. */
 export const toggleViewColumn = (views: SavedView[], viewId: string, key: string): SavedView[] =>
   views.map((item) =>
@@ -103,3 +110,11 @@ export const toggleViewColumn = (views: SavedView[], viewId: string, key: string
         }
       : item,
   );
+/** "a whole number from 1 to 5", or null for a column without limits. */
+export function numberRange({ min, max, unit }: BoardColumn): string | null {
+  const what = unit === "currency" ? "an amount" : "a whole number";
+  if (min !== undefined && max !== undefined) return `${what} from ${min} to ${max}`;
+  if (min !== undefined) return `${what} of ${min} or more`;
+  if (max !== undefined) return `${what} up to ${max}`;
+  return null;
+}

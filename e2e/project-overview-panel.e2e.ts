@@ -23,22 +23,8 @@ test.describe("ProjectOverviewPanel", () => {
     await page.goto("/portfolio");
     await settle(page);
 
-    // Find the first expandable project row (the toggle button in the "Projects by programme"
-    // table opens the ProjectRowPanel which contains ProjectOverviewPanel).
-    const toggle = page
-      .getByRole("button", { name: /expand|show details|toggle/i })
-      .or(
-        page.locator("[aria-expanded]").filter({ hasNot: page.locator('[aria-expanded="true"]') }),
-      )
-      .first();
-
-    // Fallback: click the first project name link's parent row button if no explicit toggle.
-    const anyToggle = toggle.or(
-      page
-        .locator('table tbody tr button, [role="row"] button')
-        .filter({ hasNotText: /open|edit|export/i })
-        .first(),
-    );
+    // The project rows of the "Projects by programme" table open the panel.
+    const anyToggle = page.getByRole("button", { name: /^Show details for / });
 
     if ((await anyToggle.count()) > 0) {
       await anyToggle.first().click();

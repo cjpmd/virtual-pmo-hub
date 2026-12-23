@@ -15,6 +15,7 @@
 // returned, so a burst of edits never trips the optimistic-concurrency check on itself.
 import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { toast } from "sonner";
 import type { BoardRecordChange, BoardRow } from "@/components/board-workspace";
 
 export interface BoardRecordHandlers<Input> {
@@ -97,11 +98,15 @@ export function useBoardRecordSync<Input extends object>(
   }, [flushAll, router]);
 
   return useCallback(
-    (change: BoardRecordChange) => {
+    (change: BoardRecordChange): boolean => {
       if (change.kind === "create") {
         const input = current.current.toInput(change.values);
-        if (input) current.current.create(input);
-        return;
+        if (!input) {
+          toast.error("Not added. Check that the people named are in Resources.");
+          return false;
+        }
+        current.current.create(input);
+        return true;
       }
       if (change.kind === "delete") {
         for (const id of change.ids) {
@@ -110,7 +115,7 @@ export function useBoardRecordSync<Input extends object>(
           pending.current.delete(id);
         }
         current.current.remove(change.ids);
-        return;
+        return true;
       }
       const existing = pending.current.get(change.id);
       if (existing) clearTimeout(existing.timer);
@@ -119,6 +124,7 @@ export function useBoardRecordSync<Input extends object>(
         patch,
         timer: setTimeout(() => flush(change.id), delay),
       });
+      return true;
     },
     [delay, flush],
   );

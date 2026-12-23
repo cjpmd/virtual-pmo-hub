@@ -15,6 +15,7 @@ import { useDependencyMutations } from "@/hooks/use-dependencies";
 import { useMyResourceId } from "@/hooks/use-hierarchy";
 import { useCan } from "@/hooks/use-permissions";
 import { todayIso } from "@/lib/today";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 const kinds: DependencyType[] = ["Sequencing", "Alignment", "Information", "Resource", "External"];
 /** Every endpoint a dependency can use: programmes, projects, their milestones and known external parties. */
@@ -146,8 +147,10 @@ export function DependencyEditor({
   return (
     <>
       <div className="fixed inset-0 z-40 bg-overlay" onClick={onClose} />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={onClose}
+        focusField
+
         aria-label={item ? "Edit dependency" : "New dependency"}
         className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -352,7 +355,7 @@ export function DependencyEditor({
             </div>
           </div>
         </form>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

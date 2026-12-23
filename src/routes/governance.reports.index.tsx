@@ -15,6 +15,7 @@ import { useOrgWritable } from "@/hooks/use-org-access";
 import { ReadOnlyTip } from "@/components/org-access-banner";
 import { useCollections } from "@/hooks/use-collections";
 import { filterByCollection } from "@/features/reports/collection-reports";
+import { useCanCreateReports } from "@/hooks/use-forums";
 
 const title = "Reports — ORMO PMO",
   description = "Board packs and ad hoc reports, built from blocks and templates.";
@@ -36,6 +37,7 @@ function Page() {
   const search = Route.useSearch();
   const query = useReports();
   const writable = useOrgWritable();
+  const canCreate = useCanCreateReports();
   const [open, setOpen] = useState(!!search.create);
   return (
     <div className="space-y-6">
@@ -51,11 +53,13 @@ function Page() {
                 <LayoutTemplate className="mr-1 size-4" /> Templates
               </Link>
             </Button>
-            <ReadOnlyTip readOnly={!writable}>
-              <Button disabled={!writable} onClick={() => setOpen(true)}>
-                <FilePlus2 className="mr-1 size-4" /> New report
-              </Button>
-            </ReadOnlyTip>
+            {canCreate && (
+              <ReadOnlyTip readOnly={!writable}>
+                <Button disabled={!writable} onClick={() => setOpen(true)}>
+                  <FilePlus2 className="mr-1 size-4" /> New report
+                </Button>
+              </ReadOnlyTip>
+            )}
           </div>
         }
       />

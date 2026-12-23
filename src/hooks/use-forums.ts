@@ -26,6 +26,7 @@ import {
 } from "@/services/forums";
 import type { MeetingStatusLabel } from "@/services/labels";
 import { qk } from "@/services/query-keys";
+import { useCan } from "@/hooks/use-permissions";
 
 /** Every forum in the organisation, both kinds, active and inactive (sort_order, name). */
 export function useForums() {
@@ -147,4 +148,24 @@ export function useForumMutations() {
       onSettled,
     }),
   };
+}
+
+/**
+ * Whether the user may create a report for anything (create_report decides per report): a
+ * contributor, or the chair or secretary of a forum, who can be a viewer otherwise.
+ */
+export function useCanCreateReports() {
+  const contributor = useCan("contributor");
+  const me = useMyResourceId();
+  const forums = useForums().data;
+  const members = useForumMembers().data;
+  if (contributor) return true;
+  if (!me) return false;
+  return Boolean(
+    forums?.some((forum) => forum.chairResourceId === me) ||
+    members?.some(
+      (member) =>
+        member.resourceId === me && (member.role === "chair" || member.role === "secretary"),
+    ),
+  );
 }

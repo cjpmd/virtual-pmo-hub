@@ -63,6 +63,7 @@ import { selfSignup } from "@/lib/features";
 import { cn } from "@/lib/utils";
 import { useJoinRequests } from "@/hooks/use-members";
 import { openIssueTask } from "@/components/issue-task-sheet";
+import { useCanIssueTasks } from "@/hooks/use-project-sharing";
 
 // The rail's expanded choice, remembered per user on this device.
 const RAIL_KEY = "virtual-pmo-rail-expanded";
@@ -83,6 +84,7 @@ function readRecent(): RecentEntry[] {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const canIssueTasks = useCanIssueTasks();
   const settings = useSettings();
   const [collapsed, setCollapsed] = useState(true);
   const [bandNode, setBandNode] = useState<HTMLElement | null>(null);
@@ -850,15 +852,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                       >
                         My work
                       </Button>
-                      <Button
-                        variant="ghost"
-                        onClick={() => {
-                          setPalette(false);
-                          openIssueTask();
-                        }}
-                      >
-                        Issue task
-                      </Button>
+                      {canIssueTasks && (
+                        <Button
+                          variant="ghost"
+                          onClick={() => {
+                            setPalette(false);
+                            openIssueTask();
+                          }}
+                        >
+                          Issue task
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         onClick={() => {

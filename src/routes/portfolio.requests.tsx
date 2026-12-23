@@ -37,6 +37,7 @@ import type { Priority, ProjectRequest } from "@/data/types";
 import type { Person } from "@/services/hierarchy";
 import type { ConvertRequestOverrides, RequestInput, RequestView } from "@/services/requests";
 import { cn } from "@/lib/utils";
+import { requestColumns, requestInputFromBoard } from "@/lib/request-board-data";
 
 const title = "Requests — ORMO PMO",
   description =
@@ -56,84 +57,6 @@ export const Route = createFileRoute("/portfolio/requests")({
 });
 
 const money = formatCompactCurrency;
-const columns: BoardColumn[] = [
-  { key: "title", label: "Request", type: "text", editable: true, summary: "count", width: 260 },
-  {
-    key: "status",
-    label: "State",
-    type: "status",
-    editable: true,
-    options: ["New", "In Review", "On Hold", "Approved", "Rejected"],
-  },
-  { key: "people", label: "Requester", type: "people", editable: true },
-  { key: "sponsor", label: "Sponsor", type: "people", editable: true },
-  { key: "number", label: "Whole-life cost", type: "number", unit: "currency", summary: "sum" },
-  { key: "rawBenefit", label: "Raw benefit", type: "number", unit: "currency", summary: "sum" },
-  {
-    key: "adjustedBenefit",
-    label: "Adjusted benefit",
-    type: "number",
-    unit: "currency",
-    summary: "sum",
-  },
-  { key: "ratio", label: "Adjusted BCR", type: "text" },
-  { key: "payback", label: "Payback", type: "text" },
-  { key: "alignment", label: "Strategic alignment", type: "progress", summary: "average" },
-  {
-    key: "priority",
-    label: "Priority",
-    type: "priority",
-    editable: true,
-    options: ["Low", "Moderate", "High", "Critical"],
-  },
-  { key: "tags", label: "Themes", type: "tags" },
-  { key: "formula", label: "Priority score", type: "formula" },
-];
-
-const statuses: ProjectRequest["status"][] = [
-  "New",
-  "In Review",
-  "On Hold",
-  "Approved",
-  "Rejected",
-];
-const priorities: Priority[] = ["Low", "Moderate", "High", "Critical"];
-
-/** Board column key → request field. Undefined while a value isn't valid yet. */
-function requestInputFromBoard(
-  patch: Partial<BoardRow>,
-  people: Person[],
-): RequestInput | undefined {
-  const input: RequestInput = {};
-  const personId = (value: unknown) => {
-    const name = Array.isArray(value) ? value[0] : value;
-    if (!name) return null;
-    return people.find((person) => person.name === name)?.id;
-  };
-  if (typeof patch.title === "string") {
-    if (!patch.title.trim()) return undefined;
-    input.title = patch.title;
-  }
-  if (
-    typeof patch.status === "string" &&
-    statuses.includes(patch.status as ProjectRequest["status"])
-  )
-    input.status = patch.status as ProjectRequest["status"];
-  if (typeof patch["priority"] === "string" && priorities.includes(patch["priority"] as Priority))
-    input.priority = patch["priority"] as Priority;
-  if (patch.people !== undefined) {
-    const id = personId(patch.people);
-    if (id === undefined) return undefined;
-    input.requesterId = id;
-  }
-  if (patch["sponsor"] !== undefined) {
-    const id = personId(patch["sponsor"]);
-    if (id === undefined) return undefined;
-    input.sponsorId = id;
-  }
-  return input;
-}
-
 function RequestsPage() {
   const query = useRequests();
   const scope = usePortfolioScope();
@@ -416,7 +339,11 @@ function Requests({ requests, people }: { requests: RequestView[]; people: Perso
         boardKey="requests"
         itemLabel="request"
         rows={rows}
-        columns={canManage ? columns : columns.map((column) => ({ ...column, editable: false }))}
+        columns={
+          canManage
+            ? requestColumns
+            : requestColumns.map((column) => ({ ...column, editable: false }))
+        }
         manage={canManage}
         canDelete={false}
         onRecordChange={onRecordChange}

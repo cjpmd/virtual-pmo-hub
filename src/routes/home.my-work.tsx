@@ -2,7 +2,7 @@ import { AutoBreadcrumbs } from "@/components/section-nav";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GanttChart, ListPlus } from "lucide-react";
 import { IssuedTaskTracker } from "@/components/issued-task-tracker";
-import { openIssueTask } from "@/components/issue-task-sheet";
+import { IssueTaskButton } from "@/components/issue-task-button";
 import { PageHeader } from "@/components/pmo-ui";
 import { PortfolioTaskWorkspace } from "@/components/task-portfolio-workspace";
 import { Button } from "@/components/ui/button";
@@ -42,10 +42,7 @@ function MyWork() {
                 My Timeline
               </Link>
             </Button>
-            <Button onClick={() => openIssueTask()}>
-              <ListPlus />
-              Issue task
-            </Button>
+            <IssueTaskButton />
           </div>
         }
       />

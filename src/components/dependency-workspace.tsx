@@ -38,6 +38,7 @@ import {
 import { cn } from "@/lib/utils";
 import { todayIso } from "@/lib/today";
 import { DependencyEditor } from "@/components/dependency-editor";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 interface RaidDraft {
   kind: "Risk" | "Issue";
@@ -201,8 +202,10 @@ function Workspace({ data }: { data: DependenciesData }) {
             className="fixed inset-0 z-[60] bg-overlay"
             onClick={() => setDraft(null)}
           />
-          <aside
-            role="dialog"
+          <DialogPanel
+            onClose={() => setDraft(null)}
+            focusField
+
             aria-label={`Raise ${draft.kind.toLowerCase()}`}
             className="fixed inset-y-0 right-0 z-[70] w-full max-w-lg overflow-y-auto border-l bg-background p-6 shadow-xl"
           >
@@ -293,7 +296,7 @@ function Workspace({ data }: { data: DependenciesData }) {
                 Cancel
               </Button>
             </div>
-          </aside>
+          </DialogPanel>
         </>
       )}
     </div>
@@ -363,8 +366,9 @@ function SyncAgenda({
         className="fixed inset-0 z-40 bg-overlay"
         onClick={close}
       />
-      <aside
-        role="dialog"
+      <DialogPanel
+        onClose={close}
+
         aria-label="Dependency sync agenda"
         className="fixed inset-y-0 right-0 z-50 w-full max-w-2xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -426,7 +430,7 @@ function SyncAgenda({
             </Button>
           )}
         </div>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

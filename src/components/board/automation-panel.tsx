@@ -7,6 +7,7 @@ import {
   dependencyAutomationRecipes,
   governanceAutomationRecipes,
 } from "./automation-recipes";
+import { DialogPanel } from "@/components/ui/dialog-panel";
 
 interface Automation {
   id: string;
@@ -48,9 +49,15 @@ export function AutomationPanel({
     [choice, setChoice] = useState(recipes[0] ?? "");
   return (
     <>
-      <button type="button" className="fixed inset-0 z-40 bg-overlay" onClick={close} />
-      <aside
-        role="dialog"
+      <button
+        type="button"
+        aria-label="Close automations overlay"
+        className="fixed inset-0 z-40 bg-overlay"
+        onClick={close}
+      />
+      <DialogPanel
+        onClose={close}
+
         aria-label="Board automations"
         className="fixed inset-y-0 right-0 z-50 w-full max-w-xl overflow-y-auto border-l bg-background p-6 shadow-xl"
       >
@@ -112,7 +119,7 @@ export function AutomationPanel({
             </div>
           ))}
         </div>
-      </aside>
+      </DialogPanel>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/pmo-ui";
 import { PortfolioTaskWorkspace } from "@/components/task-portfolio-workspace";
 import { Button } from "@/components/ui/button";
 import { ListPlus } from "lucide-react";
-import { openIssueTask } from "@/components/issue-task-sheet";
+import { IssueTaskButton } from "@/components/issue-task-button";
 
 export const Route = createFileRoute("/delivery/tasks")({
   head: () => ({
@@ -34,12 +34,7 @@ function TaskOverviewPage() {
         eyebrow="Portfolio delivery"
         title="Task Overview"
         description="Monitor task delivery, effort and exceptions across every project."
-        actions={
-          <Button onClick={() => openIssueTask()}>
-            <ListPlus />
-            Issue task
-          </Button>
-        }
+        actions={<IssueTaskButton />}
       />
       <PortfolioScopeBar what="tasks" />
       <PortfolioTaskWorkspace scoped />
