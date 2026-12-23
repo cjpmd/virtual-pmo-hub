@@ -51,6 +51,8 @@ export interface TaskView extends Task {
   updatedAt: string | null;
   attachments: string[];
   checklistItems: { id: string; label: string; done: boolean }[];
+  /** No start or finish date is stored; start and finish then hold today as a placeholder. */
+  undated?: boolean;
 }
 
 export interface ProjectTasks {
@@ -148,6 +150,7 @@ export async function loadProjectTasks(orgId: string, projectId: string): Promis
       status: row.status ?? "not_started",
       updatedAt: row.updated_at,
       attachments: (attachmentsBy.get(id) ?? []).map((item) => item.file_name),
+      ...(!row.start_date && !row.finish_date && { undated: true }),
     };
   });
   return {

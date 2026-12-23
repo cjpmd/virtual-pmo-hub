@@ -10,7 +10,13 @@ import {
   type ProjectSummary,
 } from "@/services/hierarchy";
 import { getProjectOverviewData, type ProjectOverviewData } from "@/services/project-overview";
-import type { DecisionInput, LogoImage, ProgrammeInput, ProjectInput } from "./model";
+import {
+  isLightLogo,
+  type DecisionInput,
+  type LogoImage,
+  type ProgrammeInput,
+  type ProjectInput,
+} from "./model";
 
 export interface ScopeOption {
   id: string;
@@ -164,7 +170,13 @@ export async function loadLogo(url: string | null | undefined): Promise<LogoImag
     const context = canvas.getContext("2d");
     if (!context) return null;
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return { data: canvas.toDataURL("image/png"), width: canvas.width, height: canvas.height };
+    const { data: rgba } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return {
+      data: canvas.toDataURL("image/png"),
+      width: canvas.width,
+      height: canvas.height,
+      light: isLightLogo(rgba),
+    };
   } catch {
     return null;
   }

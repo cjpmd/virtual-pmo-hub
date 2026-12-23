@@ -840,6 +840,27 @@ stored health, `get_project_overview` per project, four at a time). Headlines ar
 data and editable before download. Viewers can use both. Tests: `model.test.ts`,
 `render-pptx.test.ts` (slide count and text in the written file).
 
+**Project Board deck (23/12/2026):** no database change. The project page's button is now "Slides"
+(`ProjectSlidesMenu.tsx`): One-page summary (the slide above) or Project Board deck
+(`ProjectBoardDeckDialog.tsx`), a full editable PowerPoint pack for one project. Slides: cover,
+executive summary, then decisions, progress, plan (Gantt), milestones, sprint delivery, velocity,
+resources, dependencies, risks and issues, financials, changes, benefits, lessons, next period. A section
+with nothing recorded makes no slide; each can be unticked and every headline edited. Main slides
+show the worst or soonest items; an optional appendix has the full lists, and another every task.
+Resources can show roles instead of names (that slide only: owners stay named elsewhere). Code:
+`board-deck.ts` (pure view models), `render-board-deck.ts` (native tables, shapes and charts;
+`finishCharts` removes pptxgenjs's empty chart values and dashes plans and forecasts),
+`hooks/use-board-deck.ts` (the project tabs' own services and query keys; a part that fails to load is
+named in the dialog and left out). Ratings, slip bands and the sprint forecast are the stored or
+database ones; counts, sums and booked hours are worked out from the records. Cash-releasing and
+non-cash benefits are never added together. Amounts are always short (£1.2m), whatever the
+organisation's setting, so none is cut off. People a project is shared with get only what RLS shows
+them (no benefits). `TaskView.undated` marks tasks with no stored dates, which the plan leaves out and
+counts. The organisation's logo (Settings › Organisation) is on the
+cover and, smaller, top left of every other slide; one that wouldn't show gets a tile (white on the
+navy cover, navy behind a white logo on paper). The one-page slide's crowded milestone labels, risks and decisions no longer overlap. Tests:
+`board-deck.test.ts` with the made-up project in `__fixtures__/board-project.ts`.
+
 ## Progress
 
 - [x] 0.1 Test harness  - [x] 0.2 Clean-up  - [x] 0.3 Migration history and indexes  - [x] 0.4 Copy  - [x] 0.5 Benefits timeout  - [x] 0.6 Sign-in without personal email

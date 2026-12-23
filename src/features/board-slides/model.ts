@@ -1,5 +1,5 @@
 // Board slides: the view models behind Governance › Board slides and the project page's
-// "Project slide" button. Pure functions only: the data comes in already loaded through
+// one-page summary (Slides). Pure functions only: the data comes in already loaded through
 // src/services (stored health from the database views, never worked out here), and
 // render-pptx.ts draws whatever these functions return.
 //
@@ -123,6 +123,24 @@ export interface LogoImage {
   data: string;
   width: number;
   height: number;
+  /** A mostly white logo on a transparent background: it needs a dark backing, not a white one. */
+  light?: boolean;
+}
+
+/**
+ * Whether a logo is mostly white on a transparent background, from its RGBA pixels. A logo with
+ * its own background (hardly any transparent pixels) is not: it shows on anything.
+ */
+export function isLightLogo(rgba: ArrayLike<number>): boolean {
+  let solid = 0;
+  let white = 0;
+  const total = rgba.length / 4;
+  for (let i = 0; i < rgba.length; i += 4) {
+    if ((rgba[i + 3] ?? 0) < 128) continue;
+    solid++;
+    if (Math.min(rgba[i] ?? 0, rgba[i + 1] ?? 0, rgba[i + 2] ?? 0) > 215) white++;
+  }
+  return solid > 0 && solid < total * 0.98 && white > solid / 2;
 }
 
 // ---- Outputs ------------------------------------------------------------------------------
@@ -343,7 +361,7 @@ export const slipOf = (band: string | null | undefined): { band: SlipBand; label
 
 const statusWord = (mark: StatusMark) => (mark.rag === "none" ? "not yet rated" : mark.label);
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 // ---- Milestone helpers ------------------------------------------------------------------------
 
@@ -421,7 +439,7 @@ export function linkTo(options: PackOptions, path: string, label: string): Slide
 const portfolioPath = (portfolioId: string | null | undefined) =>
   portfolioId ? `/portfolio?portfolio=${encodeURIComponent(portfolioId)}` : "/portfolio";
 
-const trackerFor = (options: PackOptions, what: string) =>
+export const trackerFor = (options: PackOptions, what: string) =>
   `${options.forumName ?? "Programme Board"}  |  ${what}`;
 
 export function buildPortfolioSlide(

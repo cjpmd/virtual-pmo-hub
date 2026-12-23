@@ -1,7 +1,7 @@
-// "Project slide" on the project page: one editable PowerPoint slide for this project, in the
+// Slides › One-page summary on the project page: one editable PowerPoint slide for this project, in the
 // same layout as the board pack, for a project manager to share.
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Presentation } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,30 +24,7 @@ import { orgDisplayNames, useSettings } from "@/services/settings";
 import { loadLogo, toProjectInput } from "./load";
 import { buildProjectSlide, fileNameFor } from "./model";
 
-export function ProjectSlideButton({
-  project,
-  phases,
-  className,
-}: {
-  project: ProjectSummary;
-  phases: Phase[];
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button size="sm" variant="outline" className={className} onClick={() => setOpen(true)}>
-        <Presentation />
-        Project slide
-      </Button>
-      {open && (
-        <ProjectSlideDialog project={project} phases={phases} onClose={() => setOpen(false)} />
-      )}
-    </>
-  );
-}
-
-function ProjectSlideDialog({
+export function ProjectSlideDialog({
   project,
   phases,
   onClose,
