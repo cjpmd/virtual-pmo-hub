@@ -1,6 +1,6 @@
--- Planner two-way sync, part A: foundations (proposal for Chris's approval; NOT applied).
+-- Planner two-way sync, part A: foundations. Applied to production by Chris 23/12/2026 (SQL editor).
 -- Design: docs/design/planner-sync-modes.md (decisions D1–D8 approved 23/12/2026).
--- Migration name when approved: 2026122312xxxx_planner_two_way_a.
+-- Migration: 20261223104400_planner_two_way_a.
 --
 -- Additive only: new columns, new tables, new functions, and `create or replace` of the two
 -- Planner guard functions and planner_settings. No drop, delete or truncate.

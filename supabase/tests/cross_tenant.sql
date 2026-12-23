@@ -439,6 +439,9 @@ insert into ct_cases (fn, call, expect, note) values
   ('use_my_planner_account(uuid)', $c$select public.use_my_planner_account('{a_project}')$c$, 'empty', null),
   ('planner_settings(uuid)', $c$select public.planner_settings('{a_org}')$c$, 'empty', null),
   ('set_planner_create_people(uuid,boolean)', $c$select public.set_planner_create_people('{a_org}', false)$c$, 'empty', null),
+  -- Planner two-way, part A: B's admin can't switch A's organisation or change A's project's mode.
+  ('set_planner_two_way_allowed(uuid,boolean)', $c$select public.set_planner_two_way_allowed('{a_org}', true)$c$, 'empty', null),
+  ('set_planner_sync_mode(uuid,text)', $c$select public.set_planner_sync_mode('{a_project}', 'read_only')$c$, 'empty', null),
   -- GL-31: B's admin can't share A's project, change or revoke A's shares, or read A's sharing.
   ('share_project(uuid,uuid,uuid,text)', $c$select public.share_project('{a_project}', (select auth.uid()), null, 'contribute')$c$, 'empty', null),
   ('set_project_share_access(uuid,text)', $c$select public.set_project_share_access('{a_project_share}', 'contribute')$c$, 'empty', null),
