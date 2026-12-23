@@ -52,6 +52,8 @@ import {
   startPlannerConnect,
   syncSummary,
   unlinkedPlans,
+  PLANNER_IMPORT_MODES,
+  type PlannerImportMode,
   type PlannerLink,
 } from "@/services/planner-import";
 
@@ -431,6 +433,7 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
   const [picking, setPicking] = useState(false);
   const [planId, setPlanId] = useState<string | null>(null);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const [mode, setMode] = useState<PlannerImportMode>("sync");
   if (link.isLoading) return null;
   const data = link.data;
   const manage = canEdit && writable;
@@ -453,12 +456,12 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
             <DialogHeader>
               <DialogTitle>Import tasks from Planner</DialogTitle>
               <DialogDescription>
-                The plan's buckets, tasks, dates, progress and assignees come into this project and
-                update every 15 minutes. Planner stays the place to change them. Tasks already in
-                this project stay as they are.
+                The plan's buckets, tasks, dates, progress and assignees come into this project.
+                Tasks already in this project stay as they are.
               </DialogDescription>
             </DialogHeader>
             <PlannerPlanPicker value={planId} onChange={(id) => setPlanId(id)} />
+            <PlannerImportModeChoice value={mode} onChange={setMode} />
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setPicking(false)}>
                 Cancel
@@ -466,7 +469,9 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
               <Button
                 type="button"
                 disabled={!planId || mutations.link.isPending}
-                onClick={() => planId && importPlan(projectId, planId, () => setPicking(false))}
+                onClick={() =>
+                  planId && importPlan(projectId, planId, { mode, onDone: () => setPicking(false) })
+                }
               >
                 {mutations.link.isPending && <LoaderCircle className="animate-spin" />}
                 Import plan
@@ -493,7 +498,8 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
         <p className="font-medium">
           {data.status === "active" ? (
             <>
-              Tasks come from the Planner plan <q>{data.planTitle || "Untitled plan"}</q>
+              Synced from the Planner plan <q>{data.planTitle || "Untitled plan"}</q>: tasks are
+              read-only here
             </>
           ) : (
             linkStatusText(data)
@@ -503,7 +509,9 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
           {data.lastSyncedAt
             ? `Last synced ${format.date(data.lastSyncedAt)} ${new Date(data.lastSyncedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
             : "Not synced yet"}
-          {" · "}Change tasks in Planner; ORMO picks changes up every 15 minutes.
+          {" · "}Change tasks in Planner; ORMO picks changes up every 15 minutes. RAIDD, milestones,
+          reports and everything else in ORMO work as usual. To edit tasks here, stop syncing and
+          manage them in ORMO.
           {data.unmatchedAssignees > 0 &&
             ` ${data.unmatchedAssignees} assignment${data.unmatchedAssignees === 1 ? "" : "s"} couldn't be matched to a person.`}
         </p>
@@ -559,17 +567,18 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
         {manage && (
           <Button type="button" size="sm" variant="ghost" onClick={() => setConfirmUnlink(true)}>
             <Unlink />
-            Unlink
+            Stop syncing and manage in ORMO
           </Button>
         )}
       </div>
       <AlertDialog open={confirmUnlink} onOpenChange={setConfirmUnlink}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Stop syncing from Planner?</AlertDialogTitle>
+            <AlertDialogTitle>Stop syncing and manage in ORMO?</AlertDialogTitle>
             <AlertDialogDescription>
               The tasks stay in this project as ordinary ORMO tasks you can edit here. Later changes
-              in Planner won't come through. Nothing in Planner changes.
+              in Planner won't come through, and nothing you change here goes to Planner. The plan
+              in Planner isn't touched. To sync again later you'd import the plan afresh.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -577,7 +586,8 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
             <AlertDialogAction
               onClick={() =>
                 mutations.unlink.mutate(projectId, {
-                  onSuccess: () => toast.success("Unlinked from Planner"),
+                  onSuccess: () =>
+                    toast.success("Stopped syncing. These tasks are now managed in ORMO."),
                   onError: (e) => toast.error(e.message),
                 })
               }
@@ -588,5 +598,52 @@ export function PlannerLinkPanel({ projectId, canEdit }: { projectId: string; ca
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+/**
+ * How an imported plan is kept (docs/design/planner-sync-modes.md). Two-way modes are listed but
+ * not yet available.
+ */
+export function PlannerImportModeChoice({
+  value,
+  onChange,
+}: {
+  value: PlannerImportMode;
+  onChange: (mode: PlannerImportMode) => void;
+}) {
+  return (
+    <fieldset className="space-y-2 border-t pt-3">
+      <legend className="pb-1 text-sm font-medium">After importing</legend>
+      {PLANNER_IMPORT_MODES.map((option) => {
+        const active = option.available && value === option.value;
+        return (
+          <label
+            key={option.value}
+            className={cn(
+              "flex items-start gap-3 rounded-md border p-3 text-sm",
+              option.available
+                ? "cursor-pointer hover:bg-accent/30"
+                : "cursor-not-allowed opacity-60",
+              active && "border-primary bg-primary/5",
+            )}
+          >
+            <input
+              type="radio"
+              name="planner-import-mode"
+              className="mt-1"
+              value={option.value}
+              checked={active}
+              disabled={!option.available}
+              onChange={() => onChange(option.value as PlannerImportMode)}
+            />
+            <span className="space-y-0.5">
+              <span className="block font-medium">{option.title}</span>
+              <span className="block text-xs text-muted-foreground">{option.description}</span>
+            </span>
+          </label>
+        );
+      })}
+    </fieldset>
   );
 }

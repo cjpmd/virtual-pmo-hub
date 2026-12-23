@@ -24,7 +24,8 @@ import { tierDisplayName } from "@/lib/project-tier";
 import { RelevantLessons } from "@/components/relevant-lessons";
 import { cn } from "@/lib/utils";
 import { plannerImport, plannerSync } from "@/lib/features";
-import { PlannerPlanPicker } from "@/components/planner/planner-import";
+import { PlannerImportModeChoice, PlannerPlanPicker } from "@/components/planner/planner-import";
+import type { PlannerImportMode } from "@/services/planner-import";
 import { useImportPlan } from "@/hooks/use-planner-import";
 
 interface NewProjectSheetProps {
@@ -57,6 +58,7 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
     [sourceMode, setSourceMode] = useState<"native" | "planner">("native"),
     [plannerTier, setPlannerTier] = useState<"Basic" | "Premium">("Basic"),
     [plannerPlanId, setPlannerPlanId] = useState<string | null>(null),
+    [plannerMode, setPlannerMode] = useState<PlannerImportMode>("sync"),
     [collectionIds, setCollectionIds] = useState<string[]>([]),
     [error, setError] = useState("");
   const programmeId = programmeChoice ?? programmes[0]?.id ?? "";
@@ -116,7 +118,8 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
         onSuccess: (created) => {
           onOpenChange(false);
           setStep(0);
-          if (importing && plannerPlanId) importPlan(created.id, plannerPlanId);
+          if (importing && plannerPlanId)
+            importPlan(created.id, plannerPlanId, { mode: plannerMode });
           onCreated(created.code);
         },
         onError: (e) => setError(e.message),
@@ -289,7 +292,7 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                   <Choice
                     active={sourceMode === "planner"}
                     title="Import from Microsoft Planner"
-                    description="Bring in an existing Planner Basic plan. Its tasks keep updating from Planner every 15 minutes; change them in Planner."
+                    description="Bring in an existing Planner Basic plan, then keep it in sync with Planner (read-only here) or manage it in ORMO from now on."
                     onClick={() => setSourceMode("planner")}
                   />
                   {sourceMode === "planner" && (
@@ -299,6 +302,7 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                         onChange={(id) => setPlannerPlanId(id)}
                         returnTo="/portfolio/projects"
                       />
+                      <PlannerImportModeChoice value={plannerMode} onChange={setPlannerMode} />
                     </div>
                   )}
                 </>

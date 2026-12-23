@@ -168,7 +168,9 @@ function TaskEditor({
       return;
     }
     if (plannerManaged) {
-      toast.error("These tasks come from Microsoft Planner. Change them in Planner.");
+      toast.error(
+        "These tasks are synced from Microsoft Planner and are read-only here. Change them in Planner, or choose Stop syncing and manage in ORMO above.",
+      );
       return;
     }
     if (!writable) {

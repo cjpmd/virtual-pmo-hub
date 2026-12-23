@@ -98,3 +98,17 @@ pasted plan link (`src/lib/planner-link.ts`: new Planner, tasks.office.com and T
 id); `link` still checks access and the plan kind. Plan details fall back to the preview API on a
 v1.0 404. The app runs on `ormo-pmo.originoverthrow.com`: `PLANNER_ALLOWED_ORIGINS` and the Entra
 redirect URIs must include it.
+
+## Sync modes (23/12/2026)
+
+When importing a plan (Plan › Tasks › Import from Planner, or a new project's Task source), people
+choose what happens afterwards:
+
+- **Keep in sync with Planner (read-only here)**, the default: tasks update from Planner every 15
+  minutes and can't be changed in ORMO. Everything else in ORMO works as usual.
+- **Import once and manage in ORMO**: the plan is imported and then unlinked straight away, so the
+  tasks are ordinary ORMO tasks. Nothing goes back to Planner.
+
+A synced project can switch to managing in ORMO at any time with **Stop syncing and manage in ORMO**
+(the old Unlink). Two-way modes (ORMO wins, Planner wins) are listed as coming soon; design in
+`docs/design/planner-sync-modes.md`, database proposal in `docs/sql/planner-two-way.sql`.
