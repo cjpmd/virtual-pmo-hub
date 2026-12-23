@@ -1,6 +1,7 @@
 # Planner sync modes: read-only, import once, and two-way
 
-Status: design for review (23/12/2026). Nothing built. Covers build plan Phase 5.1 and 5.4 for
+Status: approved by Chris 23/12/2026 with every recommendation (D1–D8 below). Phase 1 (modes 1
+and 2) is being built; the two-way SQL is proposed in `docs/sql/planner-two-way.sql`. Covers build plan Phase 5.1 and 5.4 for
 Planner Basic, on top of the one-way import (`docs/planner-import.md`, migration
 `20261212230000_planner_import`). Decisions for Chris are marked **D1–D8** at the end.
 
@@ -164,7 +165,7 @@ Takeaway: most PPM tools stop at read-only or "one side controls the plan". Fiel
 with a stated winner would be ahead of them, but the read-only and import-once modes cover most
 PMO needs and should ship first.
 
-## 7. Decisions for Chris
+## 7. Decisions (approved 23/12/2026: every recommendation)
 
 - **D1** Build all four modes, or modes 1–2 now and two-way after customers ask.
 - **D2** Two-way allowed per organisation by an admin setting (recommended, off by default).
