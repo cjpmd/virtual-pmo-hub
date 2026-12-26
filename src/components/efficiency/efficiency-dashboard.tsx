@@ -4,6 +4,7 @@
 // value by stage; and the schemes off track. Every figure comes from the database
 // (public.efficiency_summary and the "schemes at risk" report block's function); this only lays
 // them out.
+import { inSentence } from "@/services/settings";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
@@ -169,11 +170,11 @@ function DashboardBody({
 
       <div className="grid gap-4 xl:grid-cols-2">
         <MeasureTable
-          caption={`By ${term("orgUnit").toLowerCase()}`}
+          caption={`By ${inSentence(term("orgUnit"))}`}
           firstHeader={term("orgUnit")}
           rows={summary.byUnit.map((u) => ({
             key: u.key ?? "",
-            name: u.key ?? `No ${term("orgUnit").toLowerCase()}`,
+            name: u.key ?? `No ${inSentence(term("orgUnit"))}`,
             schemes: u.schemes,
             target: u.target,
             plan: u.plan,
@@ -215,7 +216,7 @@ function DashboardBody({
           ))}
           {!summary.byStage.length && (
             <li className="text-sm text-muted-foreground">
-              No {term("efficiency.schemePlural").toLowerCase()} yet.
+              No {inSentence(term("efficiency.schemePlural"))} yet.
             </li>
           )}
         </ul>

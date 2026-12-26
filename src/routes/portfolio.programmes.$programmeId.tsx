@@ -347,7 +347,11 @@ function ProgrammeBody({ programme }: { programme: ProgrammeSummary }) {
       )}
       {tab === "decisions" && <ProgrammeDecisions programmeId={programme.id} />}
       {tab === "assumptions" && (
-        <AssumptionsWorkspace scope={{ programmeId: programme.id }} compact />
+        <AssumptionsWorkspace
+          scope={{ programmeId: programme.id }}
+          compact
+          canRaise={canAddDependency}
+        />
       )}
 
       {tab === "financials" && <RollupFinancials scope={{ programmeId: programme.id }} />}

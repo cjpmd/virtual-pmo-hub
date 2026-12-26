@@ -3,6 +3,7 @@
 // and the year's targets. Stage moves use buttons and a menu, never drag and drop, so the board
 // works by keyboard; the database's stage rules decide every move (a refused move says what the
 // scheme still needs). Shown in navigation only while the 'efficiency' module is on.
+import { inSentence } from "@/services/settings";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Plus, Upload } from "lucide-react";
 import { useState } from "react";
@@ -117,7 +118,7 @@ function Pipeline({ schemes }: { schemes: EfficiencyScheme[] }) {
               <ReadOnlyTip readOnly={!writable}>
                 <Button disabled={!writable} onClick={() => setCreating(true)}>
                   <Plus className="mr-1 h-4 w-4" aria-hidden />
-                  New {term("efficiency.scheme").toLowerCase()}
+                  New {inSentence(term("efficiency.scheme"))}
                 </Button>
               </ReadOnlyTip>
             </div>

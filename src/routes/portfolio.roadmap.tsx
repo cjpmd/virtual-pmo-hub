@@ -3,6 +3,7 @@ import { PortfolioScopeBar } from "@/components/portfolio-scope-bar";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { AutoBreadcrumbs } from "@/components/section-nav";
+import { NewRoadmapButton } from "@/components/roadmap/roadmap-items";
 import { RoadmapWorkspace } from "@/components/roadmap-workspace";
 import { PageHeader } from "@/components/pmo-ui";
 import { QueryState } from "@/components/query-state";
@@ -34,6 +35,14 @@ export const Route = createFileRoute("/portfolio/roadmap")({
 function RoadmapsPage() {
   const query = useRoadmaps();
   const scope = usePortfolioScope();
+  const portfolio =
+    scope.portfolioId && scope.workspaceId
+      ? {
+          id: scope.portfolioId,
+          name: scope.portfolioName ?? "this portfolio",
+          workspaceId: scope.workspaceId,
+        }
+      : undefined;
   return (
     <QueryState query={query}>
       {(all) => {
@@ -44,7 +53,7 @@ function RoadmapsPage() {
             : !scope.narrows || roadmap.workspaceId === scope.workspaceId,
         );
         return roadmaps.length ? (
-          <Roadmaps key={scope.portfolioId} roadmaps={roadmaps} />
+          <Roadmaps key={scope.portfolioId} roadmaps={roadmaps} portfolio={portfolio} />
         ) : (
           <div className="space-y-6">
             <AutoBreadcrumbs />
@@ -52,6 +61,9 @@ function RoadmapsPage() {
             <p className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
               {all.length ? "No roadmaps for this portfolio yet." : "No roadmaps yet."}
             </p>
+            <div className="flex justify-center">
+              <NewRoadmapButton portfolio={portfolio} />
+            </div>
           </div>
         );
       }}
@@ -59,11 +71,18 @@ function RoadmapsPage() {
   );
 }
 
-function Roadmaps({ roadmaps }: { roadmaps: RoadmapView[] }) {
+function Roadmaps({
+  roadmaps,
+  portfolio,
+}: {
+  roadmaps: RoadmapView[];
+  portfolio: { id: string; name: string; workspaceId: string } | undefined;
+}) {
   const [roadmapId, setRoadmapId] = useState(roadmaps[0]?.id ?? "");
   const { focus } = useSearch({ from: "/portfolio/roadmap" });
   const navigate = useNavigate();
-  const roadmap = roadmaps.find((item) => item.id === roadmapId);
+  // One just created may not have loaded yet: keep showing the first until it has.
+  const roadmap = roadmaps.find((item) => item.id === roadmapId) ?? roadmaps[0];
   if (!roadmap) return null;
   return (
     <div className="space-y-6">
@@ -80,7 +99,7 @@ function Roadmaps({ roadmaps }: { roadmaps: RoadmapView[] }) {
           Roadmap
           <select
             aria-label="Roadmap"
-            value={roadmapId}
+            value={roadmap.id}
             onChange={(event) => setRoadmapId(event.target.value)}
             className="h-10 min-w-64 rounded-md border bg-background px-3 text-sm font-medium text-foreground"
           >
@@ -91,6 +110,9 @@ function Roadmaps({ roadmaps }: { roadmaps: RoadmapView[] }) {
             ))}
           </select>
         </label>
+        <div className="shrink-0 self-end">
+          <NewRoadmapButton portfolio={portfolio} onCreated={setRoadmapId} />
+        </div>
       </div>
       <PortfolioScopeBar what="roadmaps" />
       <RoadmapWorkspace

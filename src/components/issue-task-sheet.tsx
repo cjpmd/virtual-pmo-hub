@@ -229,7 +229,7 @@ function IssueForm({
             />
           </Field>
         </div>
-        <Field label="Assignees">
+        <Field label="Assignees" group>
           <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
             {people.map((person) => (
               <label
@@ -281,7 +281,7 @@ function IssueForm({
             <p className="text-xs text-health-warn-foreground">Not found: {unknown.join(", ")}</p>
           )}
         </Field>
-        <Field label="Checklist">
+        <Field label="Checklist" group>
           {checklist.map((item, index) => (
             <div key={index} className="mb-2 flex gap-2">
               <Input
@@ -349,11 +349,26 @@ function IssueForm({
     </>
   );
 }
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="space-y-2">
-      <Label>{label}</Label>
+/** One field and its label; `group` for a set of controls that each have their own label. */
+function Field({
+  label,
+  group = false,
+  children,
+}: {
+  label: string;
+  group?: boolean;
+  children: ReactNode;
+}) {
+  const name = <span className="block text-sm font-medium leading-none">{label}</span>;
+  return group ? (
+    <div role="group" aria-label={label} className="space-y-2">
+      {name}
       {children}
     </div>
+  ) : (
+    <label className="block space-y-2">
+      {name}
+      {children}
+    </label>
   );
 }

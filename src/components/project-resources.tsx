@@ -212,7 +212,7 @@ function Resources({ data, projectId }: { data: ResourceData; projectId: string 
                 {project ? formatDate(project.finish) : ""}.
               </p>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setOpen(false)}>
+            <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(false)}>
               <X />
             </Button>
           </div>

@@ -222,7 +222,7 @@ export function ForecastView({ d }: { d: ProjectDelivery }) {
           </div>
           <div>
             <div className="flex justify-between text-sm">
-              <Label>Velocity per period</Label>
+              <span className="font-medium">Velocity per period</span>
               <span className="font-medium">{shownVelocity}</span>
             </div>
             <Slider
@@ -238,7 +238,7 @@ export function ForecastView({ d }: { d: ProjectDelivery }) {
           </div>
           <div>
             <div className="flex justify-between text-sm">
-              <Label>Scope growth per period</Label>
+              <span className="font-medium">Scope growth per period</span>
               <span className="font-medium">{shownGrowth}</span>
             </div>
             <Slider

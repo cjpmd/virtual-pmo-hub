@@ -2,7 +2,7 @@
 // / lesson, with a link type. Dependencies stay in their own table and show alongside
 // (v_record_links). Feeds the linked_records block; later modules add link types (BAF, hazards).
 import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "./service-error";
+import { ServiceError, unwrap } from "./service-error";
 import { deleteRows, insertRow } from "./write";
 
 export const LINK_TYPES = [
@@ -87,6 +87,19 @@ export async function labelsFor(links: RecordLink[]) {
   return out;
 }
 
+/** The unique rule on a link in words: the generic message is about a value being in use. */
+export async function sayAlreadyLinked<T>(write: Promise<T>): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (error instanceof ServiceError && error.kind === "conflict")
+      throw new ServiceError("conflict", "These two are already linked that way.", {
+        cause: error,
+      });
+    throw error;
+  }
+}
+
 export async function addProjectLink(
   projectId: string,
   toType: TargetType,
@@ -97,17 +110,19 @@ export async function addProjectLink(
     await supabase.from("projects").select("workspace_id").eq("id", projectId).single(),
     "Adding the link",
   );
-  return insertRow(
-    "record_links",
-    {
-      workspace_id: project.workspace_id,
-      from_type: "project",
-      from_id: projectId,
-      to_type: toType,
-      to_id: toId,
-      link_type: linkType,
-    } as never,
-    "Adding the link",
+  return sayAlreadyLinked(
+    insertRow(
+      "record_links",
+      {
+        workspace_id: project.workspace_id,
+        from_type: "project",
+        from_id: projectId,
+        to_type: toType,
+        to_id: toId,
+        link_type: linkType,
+      } as never,
+      "Adding the link",
+    ),
   );
 }
 

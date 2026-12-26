@@ -1,5 +1,6 @@
 // One strategic risk: the form (PMO / admin), its actions, the programme and project risks that
 // contribute to it, and its score history. Read-only for everyone else.
+import { inSentence } from "@/services/settings";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link2, Trash2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
@@ -64,7 +65,7 @@ export function StrategicRiskSheet({
           <SheetTitle>
             {risk
               ? `${risk.ref} ${risk.title}`
-              : `New ${term("assurance.strategicRisk").toLowerCase()}`}
+              : `New ${inSentence(term("assurance.strategicRisk"))}`}
           </SheetTitle>
           <SheetDescription>
             {risk

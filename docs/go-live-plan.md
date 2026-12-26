@@ -1596,6 +1596,19 @@ call. `AuthGate` reads the memberships again once the code is entered; a browser
 was set up gets the blocked screen with the code box. Tests: `access_rules.sql` (50 checks). New
 membership helpers must include `and not (select private.two_step_owed())` beside the GL-23 condition.
 
+### Create, restore and small fixes from the full test (26/12/2026, outside the numbered plan)
+
+No database change (RLS already allowed all of it). New: New change request (project RAID log and
+Governance › Changes) and New assumption (project and programme), `components/raise-record.tsx`; Add
+review on a benefit (`benefits/review-dialog.tsx`); Portfolio › Roadmap: New roadmap, Add item (project
+or planned initiative) and Edit items (`components/roadmap/roadmap-items.tsx`); Settings › Data ›
+Archived items: admins and PMO restore portfolios, programmes and projects, parent first (sample data
+is left out: it has its own controls). Also: acronyms keep their capitals (`inSentence`); an existing link
+says so; the option form gives the allowed ranges; "Start the business case" follows the role in the
+request's own workspace; form labels are joined to their fields. Board slides: long names are cut to
+one line (`oneLine`), programme headlines keep to two lines, and rows always end above the decisions
+band (single-line rows when there are many).
+
 ---
 
 ## Not for Claude Code (me)

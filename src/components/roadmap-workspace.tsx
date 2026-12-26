@@ -19,6 +19,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { DeliveryStatusIcon } from "@/components/board-workspace";
+import { RoadmapItemActions } from "@/components/roadmap/roadmap-items";
 import { cn } from "@/lib/utils";
 import type { ResolvedRoadmapItem, RoadmapView } from "@/services/roadmaps";
 import { dependencyStrokeDash } from "@/services/dependencies";
@@ -343,6 +344,7 @@ export function RoadmapWorkspace({
         >
           {showLinks ? "Hide" : "Show"} dependencies
         </Button>
+        {!present && <RoadmapItemActions roadmap={roadmap} />}
         <Button
           variant={present ? "default" : "outline"}
           onClick={() => setPresent((value) => !value)}

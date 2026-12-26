@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOrgId } from "@/components/auth/organisation-provider";
 import {
   createBenefit,
+  createBenefitReview,
   createMeasure,
   deleteBenefits,
   loadBenefits,
@@ -17,6 +18,7 @@ import {
   type BenefitView,
   type HandoverInput,
   type MeasureInput,
+  type ReviewInput,
   type MeasurementInput,
   type MeasureView,
 } from "@/services/benefits";
@@ -71,6 +73,12 @@ export function useBenefitMutations() {
       onSettled,
     }),
     reviewMeasurement: useMutation({ mutationFn: reviewMeasurement, onSettled }),
+    createReview: useMutation({
+      meta: { silent: true },
+      mutationFn: ({ benefitId, input }: { benefitId: string; input: ReviewInput }) =>
+        createBenefitReview(benefitId, input),
+      onSettled,
+    }),
     createMeasure: useMutation({
       mutationFn: ({ benefit, input }: { benefit: BenefitView; input: MeasureInput }) =>
         createMeasure(benefit, input),

@@ -1,7 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOrgId } from "@/components/auth/organisation-provider";
 import { qk } from "@/services/query-keys";
-import { listRoadmaps, rescheduleRoadmapItem } from "@/services/roadmaps";
+import {
+  addRoadmapItem,
+  createRoadmap,
+  listRoadmaps,
+  removeRoadmapItem,
+  rescheduleRoadmapItem,
+  type RoadmapItemInput,
+  type RoadmapView,
+} from "@/services/roadmaps";
 
 /** Roadmaps live under the projects key, so project and health changes refresh linked items. */
 export function useRoadmaps() {
@@ -26,4 +34,21 @@ export function useRescheduleRoadmapItem() {
     }) => rescheduleRoadmapItem(id, start, finish, lastSeen),
     onSettled: () => queryClient.invalidateQueries({ queryKey: qk.roadmaps(orgId) }),
   });
+}
+
+/** Create a roadmap, and add or remove its items (PMO). */
+export function useRoadmapMutations() {
+  const orgId = useOrgId();
+  const queryClient = useQueryClient();
+  const onSettled = () => queryClient.invalidateQueries({ queryKey: qk.roadmaps(orgId) });
+  return {
+    create: useMutation({ meta: { silent: true }, mutationFn: createRoadmap, onSettled }),
+    add: useMutation({
+      meta: { silent: true },
+      mutationFn: (args: { roadmap: RoadmapView; input: RoadmapItemInput }) =>
+        addRoadmapItem(args.roadmap, args.input),
+      onSettled,
+    }),
+    remove: useMutation({ meta: { silent: true }, mutationFn: removeRoadmapItem, onSettled }),
+  };
 }

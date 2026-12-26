@@ -6,6 +6,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { NewRow, Update } from "./db";
+import { sayAlreadyLinked } from "./record-links";
 import { unwrap } from "./service-error";
 import { deleteRows, insertRow, updateRow } from "./write";
 
@@ -524,18 +525,20 @@ export function linkRiskToStrategicRisk(
   risk: { id: string; workspace_id: string; organisation_id: string },
   strategicRiskId: string,
 ) {
-  return insertRow(
-    "record_links",
-    {
-      organisation_id: risk.organisation_id,
-      workspace_id: risk.workspace_id,
-      from_type: "risk",
-      from_id: risk.id,
-      to_type: "strategic_risk",
-      to_id: strategicRiskId,
-      link_type: "contributes_to_baf",
-    } as NewRow<"record_links">,
-    "Linking the risk",
+  return sayAlreadyLinked(
+    insertRow(
+      "record_links",
+      {
+        organisation_id: risk.organisation_id,
+        workspace_id: risk.workspace_id,
+        from_type: "risk",
+        from_id: risk.id,
+        to_type: "strategic_risk",
+        to_id: strategicRiskId,
+        link_type: "contributes_to_baf",
+      } as NewRow<"record_links">,
+      "Linking the risk",
+    ),
   );
 }
 

@@ -16,6 +16,8 @@ import {
   raiseIssueFromAssumption,
   recordDecision,
   supersedeDecision,
+  createAssumption,
+  createChange,
   updateAssumption,
   updateChange,
   updateDecision,
@@ -118,6 +120,12 @@ export function useGovernanceMutations() {
       }) => updateAssumption(id, input, lastSeen),
       onSettled,
     }),
+    createAssumption: useMutation({
+      meta: { silent: true },
+      mutationFn: createAssumption,
+      onSettled,
+    }),
+    createChange: useMutation({ meta: { silent: true }, mutationFn: createChange, onSettled }),
     raiseIssue: useMutation({ mutationFn: raiseIssueFromAssumption, onSettled: onIssue }),
     updateChange: useMutation({
       mutationFn: ({

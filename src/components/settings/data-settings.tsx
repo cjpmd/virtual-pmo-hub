@@ -1,3 +1,4 @@
+import { ArchivedItemsSettings } from "./archived-items-settings";
 import { useEffect, useState } from "react";
 import { Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -150,6 +151,7 @@ export function DataSettings() {
       </SettingsCard>
       {open === "projects" && <ProjectImport close={() => setOpen(null)} />}
       {open === "lessons" && <SettingsLessonsImport close={() => setOpen(null)} />}
+      <ArchivedItemsSettings />
       {canExportSettings && <SampleDataSettings />}
       <SettingsCard
         title="Retention"

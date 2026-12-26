@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AutoBreadcrumbs } from "@/components/section-nav";
 import { BoardWorkspace, type BoardColumn, type BoardRow } from "@/components/board-workspace";
 import { KpiCard, PageHeader } from "@/components/pmo-ui";
+import { RaiseChangeButton } from "@/components/raise-record";
 import { QueryState } from "@/components/query-state";
 import { useBoardRecordSync } from "@/hooks/use-board-record-sync";
 import { useGovernance, useGovernanceMutations } from "@/hooks/use-governance";
@@ -111,7 +112,7 @@ function Changes({ data }: { data: GovernanceData }) {
   );
   const onRecordChange = useBoardRecordSync<ChangeInput>({
     toInput: (patch) => changeInputFromBoard(patch, data.changeTypes),
-    create: () => toast.error("Raise change requests from the project they change."),
+    create: () => toast.error("Use New change request to raise one."),
     update: (id, input, lastSeen) => updateChange.mutateAsync({ id, input, lastSeen }),
     remove: () =>
       toast.error(
@@ -156,6 +157,9 @@ function Changes({ data }: { data: GovernanceData }) {
           detail="Added across the portfolio"
           icon="forecast"
         />
+      </div>
+      <div className="flex justify-end empty:hidden">
+        <RaiseChangeButton data={data} />
       </div>
       {canBaseline && awaitingBaseline.length > 0 && (
         <section className="rounded-lg border border-border/70 bg-card p-5 shadow-sm">

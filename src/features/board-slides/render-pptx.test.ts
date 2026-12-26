@@ -1,7 +1,7 @@
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { buildDeck, type PackOptions, type ProjectInput } from "./model";
-import { accentPalette, buildPresentation, linesFor, linkPillWidth } from "./render-pptx";
+import { accentPalette, buildPresentation, linesFor, linkPillWidth, oneLine } from "./render-pptx";
 
 const options: PackOptions = {
   title: "Programme Report – December 2026",
@@ -72,6 +72,14 @@ describe("renderer", () => {
     const last = await zip.file(`ppt/slides/slide${deck.slides.length}.xml`)?.async("string");
     expect(last).toContain("DECISIONS NEEDED");
     expect(last).toContain("Approve spend");
+  });
+
+  it("keeps long names in the slide rows to one line", () => {
+    const name = "Replacement of the student records system and its reporting tools";
+    for (const bold of [true, false]) {
+      expect(linesFor(oneLine(name, 480, bold), 480, 24, bold ? 0.56 : 0.5)).toBe(1);
+    }
+    expect(oneLine("Patient Portal", 480, true)).toBe("Patient Portal");
   });
 
   it("keeps the logo's proportions", async () => {

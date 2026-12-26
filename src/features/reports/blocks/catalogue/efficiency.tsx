@@ -7,6 +7,7 @@
 // Owned by the 'efficiency' module (lib/modules.ts reportBlocks) and partner-unsafe
 // (private.partner_unsafe_blocks). Labels follow the organisation's terminology (CIP / Savings
 // scheme, Directorate / Organisational unit).
+import { inSentence } from "@/services/settings";
 import { z } from "zod";
 import { registerBlock } from "../registry";
 import { BlockNote, Empty, Stat, Table, useReportFormat } from "../primitives";
@@ -94,7 +95,7 @@ function SummaryBlock({
   const money = (n: number) => f.money(n);
   if (!data?.year) return <Empty>No efficiency programme figures for this organisation.</Empty>;
   if (!data.schemes)
-    return <Empty>No {term("efficiency.schemePlural").toLowerCase()} this year.</Empty>;
+    return <Empty>No {inSentence(term("efficiency.schemePlural"))} this year.</Empty>;
   const gap = data.gap;
   const forecastShort = (num(gap?.forecast_outturn) ?? 0) > 0;
   return (
@@ -102,8 +103,8 @@ function SummaryBlock({
       <p className="text-sm text-muted-foreground">
         {term("efficiency.programme")}, {yearText(data)}: {data.schemes}{" "}
         {data.schemes === 1
-          ? term("efficiency.scheme").toLowerCase()
-          : term("efficiency.schemePlural").toLowerCase()}
+          ? inSentence(term("efficiency.scheme"))
+          : inSentence(term("efficiency.schemePlural"))}
         {data.whole_organisation ? " across the organisation" : " in this workspace"}.
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -225,7 +226,7 @@ function BreakdownBlock({
   const term = useModuleTerm();
   const money = (n: number) => f.money(n);
   if (!data?.rows?.length)
-    return <Empty>No {term("efficiency.schemePlural").toLowerCase()} this year.</Empty>;
+    return <Empty>No {inSentence(term("efficiency.schemePlural"))} this year.</Empty>;
   const byUnit = data.group_by === "unit";
   const groupHeader = byUnit
     ? term("orgUnit")
@@ -235,7 +236,7 @@ function BreakdownBlock({
   const name = (row: BreakdownRow) =>
     data.group_by === "stage"
       ? stageText(row.key)
-      : (row.label ?? (byUnit ? `No ${term("orgUnit").toLowerCase()}` : "No category"));
+      : (row.label ?? (byUnit ? `No ${inSentence(term("orgUnit"))}` : "No category"));
   return (
     <div className="space-y-2">
       <Table
@@ -291,7 +292,7 @@ function BreakdownBlock({
       />
       {byUnit && (
         <BlockNote>
-          Targets are set per {term("orgUnit").toLowerCase()}; the organisation&apos;s target is{" "}
+          Targets are set per {inSentence(term("orgUnit"))}; the organisation&apos;s target is{" "}
           {f.money(data.target)}.
         </BlockNote>
       )}
@@ -360,7 +361,7 @@ function AtRiskBlock({
   const term = useModuleTerm();
   if (!data?.year) return <Empty>No efficiency programme figures for this organisation.</Empty>;
   if (!data.rows.length)
-    return <Empty>No {term("efficiency.schemePlural").toLowerCase()} off track this year.</Empty>;
+    return <Empty>No {inSentence(term("efficiency.schemePlural"))} off track this year.</Empty>;
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
@@ -476,7 +477,7 @@ function RecurrentBlock({
   const f = useReportFormat();
   const term = useModuleTerm();
   if (!data?.year || !data.rows?.length)
-    return <Empty>No {term("efficiency.schemePlural").toLowerCase()} this year.</Empty>;
+    return <Empty>No {inSentence(term("efficiency.schemePlural"))} this year.</Empty>;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
