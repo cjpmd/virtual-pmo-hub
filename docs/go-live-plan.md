@@ -1600,6 +1600,21 @@ show where someone works. Tests: `lib/nhs-search.test.ts` (against the reviewed 
 (every response replaced; run locally against a stand-in API at 1280 and 375px, not on production).
 Claims are still confirmed in the SQL editor, with no email, until GL-36.
 
+### GL-36 NHS claims and keeping the list current [DB, edge function]
+
+**SQL written (26/12/2026), waiting for approval; not applied.** Migration
+`20261226210000_gl_36_nhs_claims`, run by hand through `docs/sql/gl-36-run-in-sql-editor.sql` (which also adds
+the operator and the Vault secret `nhs_operator_url`). `private.platform_operators` (SQL editor only) lists who runs
+ORMO; every operator RPC also needs a Microsoft or two-step sign-in (hint `operator_sign_in`).
+`operator_nhs_claims()`, `operator_decide_nhs_claim(claim, confirm | release | move, key, note)`,
+`operator_nhs_checks()`, `nhs_merger_notice(org)` (admins). The job `vpmo-nhs-operator` (every 15 minutes) calls the
+edge function `nhs-operator` (to be built) only when a claim hasn't been emailed or the monthly register check is
+due (from 08:00 London on the 1st). It also withdraws waiting requests to a released organisation.
+`private.close_nhs_organisation(key, successors)` is for later directory migrations. 33 missing codes filled; only
+Scotland's seven national bodies have none. The check uses the open ODS ORD API: its FHIR R4 replacement needs
+onboarding and a key, so move to it before ORD retires (September 2027, under review). Tests:
+`supabase/tests/nhs_claims.sql` (59 checks), `cross_tenant.sql` (five cases).
+
 ### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
 
 **Done, applied and merged (#191):** migration `20261223213000_full_test_fixes`
