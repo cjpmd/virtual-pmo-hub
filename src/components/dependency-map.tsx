@@ -1141,14 +1141,14 @@ function MapBody({
             <div
               key={id}
               className={cn(
-                "grid items-center gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]",
+                "grid grid-cols-1 items-center gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]",
                 focus && !focus.edges.has(id) && "opacity-45",
               )}
             >
               <Button
                 variant="link"
                 onClick={() => (workshop ? setEditing(dependency) : setSelected(dependency))}
-                className="h-auto flex-col items-start gap-0 p-0 text-left"
+                className="h-auto flex-col items-start gap-0 whitespace-normal p-0 text-left"
               >
                 <p className="text-sm font-medium">
                   {dependency.reference} · {dependency.giverLabel} → {dependency.receiverLabel}
@@ -1174,7 +1174,7 @@ function MapBody({
               </Button>
               <span
                 className={cn(
-                  "self-center rounded-full px-2.5 py-1 text-xs font-semibold",
+                  "self-center justify-self-start rounded-full px-2.5 py-1 text-xs font-semibold",
                   dependency.health === "Off Track"
                     ? "bg-health-bad/20 text-health-bad-foreground"
                     : dependency.health === "At Risk"

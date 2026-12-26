@@ -32,7 +32,7 @@ export function PortfolioScopeBar({
       </label>
       <select
         id="portfolio-scope-select"
-        className="h-8 rounded-md border border-input bg-background px-2 text-sm font-medium"
+        className="h-8 min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm font-medium"
         value={portfolio.id}
         onChange={(event) => select(event.target.value)}
       >

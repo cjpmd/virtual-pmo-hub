@@ -46,7 +46,7 @@ function Assignments({ data }: { data: ResourceData }) {
     [all, team, project, programme, booking],
   );
   const groups = Array.from(new Set(rows.map((item) => item.resourceName)));
-  const selectClass = "h-9 rounded-md border bg-background px-3 text-xs";
+  const selectClass = "h-9 rounded-md border bg-background px-3 text-xs max-w-full";
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2 rounded-lg border border-border/70 bg-card p-3">
