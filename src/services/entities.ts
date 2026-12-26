@@ -56,6 +56,92 @@ export async function archiveEntity(kind: Kind, id: string, lastSeen: string | n
   );
 }
 
+/** An archived item, for Settings › Data › Archived items. */
+export interface ArchivedItem {
+  kind: Kind;
+  id: string;
+  name: string;
+  code: string | null;
+  workspaceId: string;
+  archivedAt: string;
+  updatedAt: string;
+  /** The archived programme or portfolio it sits in: that has to come back first. */
+  blockedBy: string | null;
+}
+
+/**
+ * Archived portfolios, programmes and projects, newest first. Sample data is left out: it is
+ * brought back by adding sample data again.
+ */
+export async function listArchived(orgId: string): Promise<ArchivedItem[]> {
+  const read = (kind: Kind, columns: string) =>
+    supabase
+      .from(kind)
+      .select(columns as "*")
+      .eq("organisation_id", orgId)
+      .eq("is_sample", false)
+      .not("archived_at", "is", null);
+  const [portfolios, programmes, projects] = await Promise.all([
+    read("portfolios", "id, name, workspace_id, archived_at, updated_at"),
+    read("programmes", "id, name, workspace_id, archived_at, updated_at, portfolio_id"),
+    read(
+      "projects",
+      "id, name, code, workspace_id, archived_at, updated_at, programme_id, portfolio_id",
+    ),
+  ]);
+  const rows = (result: typeof portfolios | typeof programmes | typeof projects) =>
+    unwrap(result as typeof portfolios, "Loading archived items") as unknown as ArchivedRow[];
+  return archivedItems(rows(portfolios), rows(programmes), rows(projects));
+}
+
+type ArchivedRow = {
+  id: string;
+  name: string;
+  code?: string;
+  workspace_id: string;
+  archived_at: string;
+  updated_at: string;
+  portfolio_id?: string | null;
+  programme_id?: string | null;
+};
+
+/** The three lists as one, newest first, each naming the archived parent that hides it. */
+export function archivedItems(
+  portfolios: ArchivedRow[],
+  programmes: ArchivedRow[],
+  projects: ArchivedRow[],
+): ArchivedItem[] {
+  const names = new Map([...portfolios, ...programmes].map((row) => [row.id, row.name]));
+  const item = (kind: Kind) => (row: ArchivedRow) => ({
+    kind,
+    id: row.id,
+    name: row.name,
+    code: row.code ?? null,
+    workspaceId: row.workspace_id,
+    archivedAt: row.archived_at,
+    updatedAt: row.updated_at,
+    blockedBy:
+      (row.programme_id && names.get(row.programme_id)) ||
+      (row.portfolio_id && names.get(row.portfolio_id)) ||
+      null,
+  });
+  return [
+    ...portfolios.map(item("portfolios")),
+    ...programmes.map(item("programmes")),
+    ...projects.map(item("projects")),
+  ].sort((a, b) => b.archivedAt.localeCompare(a.archivedAt));
+}
+
+/** Bring an archived item back as it was. Portfolios need PMO, the others manager (RLS). */
+export async function restoreEntity(kind: Kind, id: string, lastSeen: string | null) {
+  return updateRow(
+    kind,
+    id,
+    { archived_at: null },
+    { context: `Restoring the ${noun[kind]}`, lastSeen },
+  );
+}
+
 // ---- Portfolios ----------------------------------------------------------------------------
 
 export interface PortfolioInput {

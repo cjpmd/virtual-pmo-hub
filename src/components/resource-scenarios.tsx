@@ -51,8 +51,9 @@ function Scenarios({ data, requests }: { data: ResourceData; requests: RequestVi
     <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
       <aside className="space-y-5 rounded-lg border border-border/70 bg-card p-5 shadow-sm">
         <div>
-          <label className="text-xs font-semibold">Request or proposed project</label>
+          <span className="text-xs font-semibold">Request or proposed project</span>
           <select
+            aria-label="Request or proposed project"
             value={chosen}
             onChange={(event) => setCandidate(event.target.value)}
             className="mt-2 h-10 w-full rounded-md border bg-background px-3 text-sm"

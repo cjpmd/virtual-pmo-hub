@@ -25,6 +25,9 @@ export const requestStatusValue = Object.fromEntries(
 export interface RequestView extends ProjectRequest {
   ref: string;
   portfolioId: string;
+  workspaceId: string;
+  /** Who wrote it: they can start its business case, as in the database rule. */
+  createdBy: string | null;
   requesterId: string | null;
   sponsorId: string | null;
   draftBenefits: DraftBenefitProfile[];
@@ -40,7 +43,7 @@ export async function listRequests(
     supabase
       .from("project_requests")
       .select(
-        `id, ref, portfolio_id, title, status, estimated_cost, estimated_benefit, priority, alignment,
+        `id, ref, portfolio_id, workspace_id, created_by, title, status, estimated_cost, estimated_benefit, priority, alignment,
          themes, whole_life_cost, appraisal_years, requester_id, sponsor_id, updated_at,
          request_benefit_drafts(id, title, classification, measure, baseline, target, annual_value,
            years_counted, sort_order, owner_id, strategic_objective_id, category_id)`,
@@ -76,6 +79,8 @@ export async function listRequests(
       id: row.id,
       ref: row.ref,
       portfolioId: row.portfolio_id,
+      workspaceId: row.workspace_id,
+      createdBy: row.created_by,
       title: row.title,
       status: requestStatusLabel[row.status],
       requester: nameOf(row.requester_id),

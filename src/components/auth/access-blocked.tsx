@@ -44,8 +44,8 @@ export function AccessBlocked({ blocks }: { blocks: AccessBlock[] }) {
         <section className="space-y-3">
           <p className="text-sm text-muted-foreground">
             <strong className="text-foreground">{names(twoStep)}</strong>{" "}
-            {twoStep.length === 1 ? "requires" : "require"} a code from an authenticator app when
-            you sign in with a password.
+            {twoStep.length === 1 ? "needs" : "need"} a code from your authenticator app when you
+            sign in with a password.
           </p>
           <TwoStepPrompt onDone={reload} />
         </section>

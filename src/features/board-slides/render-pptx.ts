@@ -217,6 +217,10 @@ export const sectionLabel = (slide: Slide, label: string, x: number, y: number, 
 export const linesFor = (value: string, widthPx: number, fontPx: number, em = 0.52) =>
   Math.max(1, Math.ceil((value.length * fontPx * em) / widthPx));
 
+/** Shortens a string to one line of a row, so it never runs into the row below. */
+export const oneLine = (value: string, widthPx: number, bold = false, fontPx = 24) =>
+  clip(value, Math.floor(widthPx / (fontPx * (bold ? 0.56 : 0.5))));
+
 /**
  * Places the logo inside a box, keeping its proportions (left and top aligned). Where it wouldn't
  * show, it sits on a tile: white for a dark logo on the navy cover, navy for a white one on paper.
@@ -354,7 +358,9 @@ function factsRow(slide: Slide, facts: Fact[], y: number): number {
   return y + 84;
 }
 
-function decisionsBand(slide: Slide, decisions: string[], y = 900) {
+const DECISIONS_Y = 900;
+
+function decisionsBand(slide: Slide, decisions: string[], y = DECISIONS_Y) {
   const has = decisions.length > 0;
   rect(slide, L, y, W, 64, LIGHT);
   rect(slide, L, y, 6, 64, has ? RAG.amber : RAG.none);
@@ -407,12 +413,31 @@ function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 6
   const todayX = trackX + fraction(ctx.today, win) * trackW;
   text(slide, "Today", todayX + 6, y + 30, 100, 28, { fontSize: 12, bold: true, color: BLUE });
   const top = y + 62;
+  // The rows end above the decisions band, however tall the headline is.
+  if (rows.length) rowH = Math.min(rowH, Math.floor((DECISIONS_Y - 12 - top) / rows.length));
+  // Short rows have room for one line of text: the name alone, with a thinner bar.
+  const tight = rowH < 52;
   hline(slide, L, top, W, NAVY, 1.5);
   rows.forEach((row, i) => {
     const ry = top + i * rowH;
     dot(slide, row.status.rag, L, ry + rowH / 2 - 10, 20);
-    text(slide, row.label, L + 34, ry + 8, labelW - 40, 28, { fontSize: 12, bold: true });
-    text(slide, row.sub, L + 34, ry + 34, labelW - 40, 28, { fontSize: 12, color: GREY });
+    text(
+      slide,
+      oneLine(row.label, labelW - 40, true),
+      L + 34,
+      tight ? ry + rowH / 2 - 14 : ry + 8,
+      labelW - 40,
+      28,
+      {
+        fontSize: 12,
+        bold: true,
+      },
+    );
+    if (!tight)
+      text(slide, oneLine(row.sub, labelW - 40), L + 34, ry + 34, labelW - 40, 28, {
+        fontSize: 12,
+        color: GREY,
+      });
     win.months.forEach((m, k) => {
       if (k === 0) return;
       const x = trackX + fraction(m.start, win) * trackW;
@@ -423,14 +448,15 @@ function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 6
       const x2 = trackX + fraction(row.finish, win) * trackW;
       slide.addShape("roundRect", {
         x: px(x1),
-        y: px(ry + rowH - 26),
+        y: px(ry + rowH - (tight ? 12 : 26)),
         w: px(Math.max(6, x2 - x1)),
-        h: px(12),
+        h: px(tight ? 8 : 12),
         fill: { color: BAR },
         line: { type: "none" },
         rectRadius: 0.04,
       });
-      if (x2 + 120 < R + 40)
+      // In a short row the date would sit under the milestone label.
+      if (x2 + 120 < R + 40 && !(tight && row.next))
         text(slide, dayMonth(row.finish), x2 + 10, ry + rowH - 36, 110, 28, {
           fontSize: 12,
           color: GREY,
@@ -438,11 +464,11 @@ function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 6
     }
     if (row.next) {
       const mx = trackX + fraction(row.next.date, win) * trackW;
-      diamond(slide, mx, ry + rowH - 20, 22, NAVY);
+      diamond(slide, mx, ry + rowH - (tight ? 8 : 20), tight ? 14 : 22, NAVY);
       const label = `Next: ${row.next.label}, ${dayMonth(row.next.date)}`;
-      const lw = Math.min(520, label.length * 13);
+      const lw = Math.min(660, label.length * 13);
       const lx = Math.min(mx - 11, R - lw);
-      text(slide, label, lx, ry + 4, lw, 28, { fontSize: 12 });
+      text(slide, label, lx, tight ? ry + 1 : ry + 4, lw, 28, { fontSize: 12 });
     }
     hline(slide, L, ry + rowH, W, BORDER, 0.5);
   });
@@ -508,7 +534,7 @@ function portfolio(ctx: Ctx, s: PortfolioSlide) {
   });
   y += 150;
   const space = 900 - 20 - (s.exceptions.length ? 56 : 0) - (s.moreRows ? 34 : 0) - y - 62;
-  const rowH = Math.max(52, Math.min(68, Math.floor(space / Math.max(1, s.rows.length))));
+  const rowH = Math.max(36, Math.min(68, Math.floor(space / Math.max(1, s.rows.length))));
   if (s.rows.length) y = roadmap(ctx, slide, s.rows, y, rowH);
   else text(slide, "No active projects in this portfolio.", L, y, W, 40, { color: GREY });
   if (s.moreRows) {
@@ -537,7 +563,10 @@ function programme(ctx: Ctx, s: ProgrammeSlide) {
       rect(slide, x, y, cw, ch, "FFFFFF", BORDER);
       rect(slide, x, y, cw, 4, NAVY);
       dot(slide, c.status.rag, x + 22, y + 26, 20);
-      text(slide, c.name, x + 54, y + 20, cw - 76, 34, { fontSize: 14, bold: true });
+      text(slide, oneLine(c.name, cw - 76, true, 28), x + 54, y + 20, cw - 76, 34, {
+        fontSize: 14,
+        bold: true,
+      });
       text(slide, c.meta, x + 22, y + 60, cw - 44, 30, { fontSize: 12, color: GREY });
       text(
         slide,
@@ -554,10 +583,10 @@ function programme(ctx: Ctx, s: ProgrammeSlide) {
     if (s.roadmap.length) roadmap(ctx, slide, s.roadmap, y, 60);
   } else {
     const cols = [
-      { label: "Project", w: 560 },
-      { label: "Status", w: 200 },
-      { label: "Phase", w: 300 },
-      { label: "Forecast finish", w: 220 },
+      { label: "Project", w: 500 },
+      { label: "Status", w: 190 },
+      { label: "Phase", w: 280 },
+      { label: "Forecast finish", w: 310 },
       { label: "Next milestone", w: 384 },
     ];
     let x = L;
@@ -580,7 +609,11 @@ function programme(ctx: Ctx, s: ProgrammeSlide) {
         if (k === 1) {
           dot(slide, row.status.rag, cx, ry + 10, 18);
           text(slide, cell, cx + 28, ry + 4, c.w - 40, 30, { fontSize: 12 });
-        } else text(slide, cell, cx, ry + 4, c.w - 16, 30, { fontSize: 12, bold: k === 0 });
+        } else
+          text(slide, oneLine(cell, c.w - 16, k === 0), cx, ry + 4, c.w - 16, 30, {
+            fontSize: 12,
+            bold: k === 0,
+          });
         cx += c.w;
       });
       hline(slide, L, ry + 42, W, BORDER, 0.5);

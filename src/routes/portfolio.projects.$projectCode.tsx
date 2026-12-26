@@ -27,6 +27,7 @@ import { ProjectResources } from "@/components/project-resources";
 import { QueryState } from "@/components/query-state";
 import { RelevantLessons } from "@/components/relevant-lessons";
 import { AssumptionsWorkspace } from "@/components/assumptions-workspace";
+import { RaiseChangeButton } from "@/components/raise-record";
 import { ProjectHeader } from "@/components/project-header";
 import { TopBand } from "@/components/shell-slots";
 import { ProjectOverviewBand } from "@/components/overview/project-overview-band";
@@ -499,11 +500,24 @@ function ProjectBody({ project }: { project: ProjectDetail }) {
             />
           )}
           {tab === "raid" && sub === "assumptions" && (
-            <AssumptionsWorkspace scope={{ projectId: project.id }} compact />
+            <AssumptionsWorkspace
+              scope={{ projectId: project.id }}
+              compact
+              canRaise={permissions.canEdit}
+            />
           )}
           {tab === "raid" && sub === "lessons" && <LessonsTab project={project} />}
           {tab === "raid" && sub === "changes" && (
             <Section title="Change requests">
+              {governance.data && (
+                <div className="mt-4 flex justify-end empty:hidden">
+                  <RaiseChangeButton
+                    data={governance.data}
+                    scope={{ projectId: project.id }}
+                    canRaise={permissions.canEdit}
+                  />
+                </div>
+              )}
               <div className="mt-4 space-y-3">
                 {changes.map((change) => (
                   <div

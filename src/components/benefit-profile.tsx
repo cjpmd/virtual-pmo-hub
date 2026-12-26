@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { HealthPill } from "@/components/health-pill";
 import { Fact, KpiCard } from "@/components/pmo-ui";
 import { MeasureDialog } from "@/components/benefits/measure-dialog";
+import { ReviewDialog } from "@/components/benefits/review-dialog";
 import { MeasureUnitFacts } from "@/components/benefits/measure-unit-editor";
 import { BenefitSchemesPanel } from "@/components/efficiency/benefit-schemes";
 import { DialogPanel } from "@/components/ui/dialog-panel";
@@ -40,7 +41,8 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
     [evidence, setEvidence] = useState(""),
     [notes, setNotes] = useState(""),
     [notice, setNotice] = useState(""),
-    [editing, setEditing] = useState<MeasureView | "new" | null>(null);
+    [editing, setEditing] = useState<MeasureView | "new" | null>(null),
+    [reviewing, setReviewing] = useState(false);
   const canRecord = useCan("contributor", benefit.workspaceId),
     submitterId = useMyResourceId(),
     { submitMeasurement } = useBenefitMutations();
@@ -390,7 +392,17 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
             ))}
           </ul>
         </Section>
-        <Section title="Reviews">
+        <Section
+          title="Reviews"
+          action={
+            canEditMeasures && (
+              <Button variant="outline" size="sm" onClick={() => setReviewing(true)}>
+                <Plus />
+                Add review
+              </Button>
+            )
+          }
+        >
           <div className="mt-4 divide-y">
             {benefit.reviews.map((review) => (
               <div key={review.id} className="py-3">
@@ -398,7 +410,9 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
                   {review.type} · {formatDate(review.date)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{review.findings}</p>
-                <p className="mt-2 text-xs">Lesson: {review.lessonsLearned}</p>
+                {review.lessonsLearned && (
+                  <p className="mt-2 text-xs">Lesson: {review.lessonsLearned}</p>
+                )}
               </div>
             ))}
           </div>
@@ -418,6 +432,7 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
           </div>
         </Section>
       </div>
+      {reviewing && <ReviewDialog benefit={benefit} onClose={() => setReviewing(false)} />}
       {editing && (
         <MeasureDialog
           benefit={benefit}

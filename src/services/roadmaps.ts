@@ -4,10 +4,11 @@
 // from the views, which PostgREST can't embed.
 import type { Priority, RoadmapHealth, RoadmapKeyDate } from "@/data/types";
 import { supabase } from "@/integrations/supabase/client";
+import type { NewRow } from "./db";
 import { listPeople, programmeRefs, projectRefs } from "./hierarchy";
-import { milestoneStatusLabel, priorityLabel } from "./labels";
-import { unwrap } from "./service-error";
-import { updateRow } from "./write";
+import { milestoneStatusLabel, priorityLabel, priorityValue } from "./labels";
+import { ServiceError, unwrap } from "./service-error";
+import { deleteRows, insertRow, updateRow } from "./write";
 
 export interface RoadmapRowView {
   id: string;
@@ -188,5 +189,98 @@ export async function rescheduleRoadmapItem(
     id,
     { start_date: start, finish_date: finish },
     { context: "Moving the roadmap item", lastSeen },
+  );
+}
+
+/** What a roadmap item can be: a project, whose dates and health it follows, or an idea typed in. */
+export type RoadmapItemInput =
+  | { kind: "Linked"; projectId: string; programmeId: string | null; programmeName: string }
+  | {
+      kind: "Standalone";
+      title: string;
+      start: string;
+      finish: string;
+      priority: Priority | null;
+      ownerId: string | null;
+      programmeId: string | null;
+      programmeName: string;
+    };
+
+/** The roadmap's row for a programme (or for none), added when there isn't one yet. */
+async function rowFor(roadmap: RoadmapView, programmeId: string | null, name: string) {
+  const found = roadmap.rows.find((row) => row.programmeId === programmeId && !row.collectionId);
+  if (found) return found.id;
+  const row = await insertRow(
+    "roadmap_rows",
+    {
+      roadmap_id: roadmap.id,
+      programme_id: programmeId,
+      name: name || "No programme",
+      sort_order: roadmap.rows.length + 1,
+    },
+    "Adding the roadmap row",
+  );
+  return row.id;
+}
+
+const plannedFields = (input: Extract<RoadmapItemInput, { kind: "Standalone" }>) => {
+  if (!input.title.trim()) throw new ServiceError("invalid", "Give the initiative a title.");
+  if (!input.start || !input.finish)
+    throw new ServiceError("invalid", "Enter a start and a finish date.");
+  if (input.finish < input.start)
+    throw new ServiceError("invalid", "The finish date can't be before the start date.");
+  return {
+    title: input.title.trim(),
+    start_date: input.start,
+    finish_date: input.finish,
+    priority: input.priority ? priorityValue[input.priority] : null,
+    owner_id: input.ownerId,
+  };
+};
+
+/** Add a project or a planned initiative to a roadmap. PMO only (RLS). */
+export async function addRoadmapItem(roadmap: RoadmapView, input: RoadmapItemInput) {
+  if (input.kind === "Linked" && !input.projectId)
+    throw new ServiceError("invalid", "Choose a project.");
+  if (input.kind === "Linked" && roadmap.items.some((item) => item.projectId === input.projectId))
+    throw new ServiceError("invalid", "That project is already on this roadmap.");
+  const fields =
+    input.kind === "Linked"
+      ? { project_id: input.projectId }
+      : { progress: 0, ...plannedFields(input) };
+  const rowId = await rowFor(roadmap, input.programmeId, input.programmeName);
+  return insertRow(
+    "roadmap_items",
+    {
+      roadmap_id: roadmap.id,
+      row_id: rowId,
+      sort_order: roadmap.items.length + 1,
+      ...fields,
+    },
+    "Adding to the roadmap",
+  );
+}
+
+/** Take an item off the roadmap. A linked project itself isn't touched. PMO only (RLS). */
+export const removeRoadmapItem = (id: string) =>
+  deleteRows("roadmap_items", [id], "Removing the roadmap item");
+
+/** Start a roadmap for a portfolio. PMO only (RLS). */
+export async function createRoadmap(input: {
+  workspaceId: string;
+  portfolioId: string | null;
+  name: string;
+  description: string;
+}) {
+  if (!input.name.trim()) throw new ServiceError("invalid", "Give the roadmap a name.");
+  return insertRow(
+    "roadmaps",
+    {
+      workspace_id: input.workspaceId,
+      portfolio_id: input.portfolioId,
+      name: input.name.trim(),
+      description: input.description.trim() || null,
+    } as unknown as NewRow<"roadmaps">,
+    "Creating the roadmap",
   );
 }

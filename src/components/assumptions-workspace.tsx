@@ -28,6 +28,7 @@ import { useCan } from "@/hooks/use-permissions";
 import { addDaysIso } from "@/lib/today";
 import { cn } from "@/lib/utils";
 import { DialogPanel } from "@/components/ui/dialog-panel";
+import { RaiseAssumptionButton } from "@/components/raise-record";
 
 interface IssueDraft {
   assumption: ResolvedAssumption;
@@ -43,11 +44,14 @@ export function AssumptionsWorkspace({
   scope,
   compact = false,
   portfolioScoped = false,
+  canRaise,
 }: {
   scope?: Scope;
   compact?: boolean;
   /** Only the portfolio selected on Portfolio › Overview (the RAIDD register). */
   portfolioScoped?: boolean;
+  /** On a project or programme: whether the user can add to it. */
+  canRaise?: boolean;
 }) {
   const governance = useGovernance();
   const portfolio = usePortfolioScope();
@@ -58,6 +62,7 @@ export function AssumptionsWorkspace({
           data={portfolioScoped ? scopeGovernance(data, portfolio) : data}
           {...(scope ? { scope } : {})}
           compact={compact}
+          {...(canRaise === undefined ? {} : { canRaise })}
         />
       )}
     </QueryState>
@@ -68,10 +73,12 @@ function Assumptions({
   data,
   scope,
   compact,
+  canRaise,
 }: {
   data: GovernanceData;
   scope?: Scope;
   compact: boolean;
+  canRaise?: boolean;
 }) {
   const [draft, setDraft] = useState<IssueDraft | null>(null);
   const mutations = useGovernanceMutations();
@@ -83,8 +90,7 @@ function Assumptions({
   const metrics = getAssumptionMetrics(items);
   const onRecordChange = useBoardRecordSync<AssumptionInput>({
     toInput: assumptionInputFromBoard,
-    create: () =>
-      toast.error("Raise new assumptions from the project or programme they belong to."),
+    create: () => toast.error("Use New assumption to add one."),
     update: (id, input, lastSeen) =>
       mutations.updateAssumption.mutateAsync({ id, input, lastSeen }),
     remove: () =>
@@ -106,8 +112,20 @@ function Assumptions({
     });
   };
 
+  const raiseScope = scope?.projectId
+    ? { projectId: scope.projectId }
+    : scope?.programmeId
+      ? { programmeId: scope.programmeId }
+      : undefined;
   return (
     <div className="space-y-6">
+      <div className="flex justify-end empty:hidden">
+        <RaiseAssumptionButton
+          data={data}
+          scope={raiseScope}
+          {...(canRaise === undefined ? {} : { canRaise })}
+        />
+      </div>
       {!compact && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard

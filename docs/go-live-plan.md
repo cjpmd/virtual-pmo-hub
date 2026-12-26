@@ -1567,9 +1567,9 @@ only when an organisation is set up (one year) and nothing adds later ones;
 
 ### Benefit periods roll forward (26/12/2026, outside the numbered plan) [DB]
 
-**Built, not applied:** migration `20261226140000_benefit_periods_roll_forward`
-(`docs/sql/benefit-periods.sql`; Chris runs it **after** the front end merges, which works with four or
-more periods). Every organisation had only the four quarters seeded when it was created.
+**Done, merged (#193) and applied (26/12/2026):** migration `20261226140000_benefit_periods_roll_forward`
+(`docs/sql/benefit-periods.sql`), run by Chris; both functions and both views on production md5-identical
+to the local build, 12 periods in all six organisations, planned progress for the first year unchanged. Every organisation had only the four quarters seeded when it was created.
 `private.extend_benefit_periods(org, years_ahead default 2)` continues each organisation's own quarters
 to the end of this year plus two; nightly job `vpmo-extend-benefit-periods` (03:20 UTC), and
 `create_organisation` calls it. `v_benefit_period_values`: planned progress no longer depends on how
@@ -1583,6 +1583,31 @@ queue hold the last target after it (`targetAt`), and the realisation chart stop
 use (`periodsInUse`, `services/benefits-value.ts`). Tests: `supabase/tests/benefit_periods.sql`,
 `lib/measure-targets.test.ts`, `services/benefits-value.test.ts`. Known limit: changing the financial
 year in Settings doesn't move the quarters.
+
+### Two-step enforced in the database (26/12/2026, outside the numbered plan) [DB]
+
+**Built, not applied:** migration `20261226150000_two_step_in_database`
+(`docs/sql/two-step-in-database.sql`; Chris runs it after the front end merges). `private.two_step_owed()`
+(PL/pgSQL; true for a password or emailed-link session below `aal2` when the person has a verified factor)
+is checked in the 11 membership helpers, `org_access_problem`, `assert_org_session` and the read-only
+trigger, so without the code no organisation's data can be read or written, whatever the organisation's
+own rule. Microsoft sessions and claims without `session_id` are unchanged. Cost about 0.02 ms a helper
+call. `AuthGate` reads the memberships again once the code is entered; a browser signed in before two-step
+was set up gets the blocked screen with the code box. Tests: `access_rules.sql` (50 checks). New
+membership helpers must include `and not (select private.two_step_owed())` beside the GL-23 condition.
+
+### Create, restore and small fixes from the full test (26/12/2026, outside the numbered plan)
+
+No database change (RLS already allowed all of it). New: New change request (project RAID log and
+Governance › Changes) and New assumption (project and programme), `components/raise-record.tsx`; Add
+review on a benefit (`benefits/review-dialog.tsx`); Portfolio › Roadmap: New roadmap, Add item (project
+or planned initiative) and Edit items (`components/roadmap/roadmap-items.tsx`); Settings › Data ›
+Archived items: admins and PMO restore portfolios, programmes and projects, parent first (sample data
+is left out: it has its own controls). Also: acronyms keep their capitals (`inSentence`); an existing link
+says so; the option form gives the allowed ranges; "Start the business case" follows the role in the
+request's own workspace; form labels are joined to their fields. Board slides: long names are cut to
+one line (`oneLine`), programme headlines keep to two lines, and rows always end above the decisions
+band (single-line rows when there are many).
 
 ---
 

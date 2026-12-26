@@ -442,6 +442,14 @@ const portfolioPath = (portfolioId: string | null | undefined) =>
 export const trackerFor = (options: PackOptions, what: string) =>
   `${options.forumName ?? "Programme Board"}  |  ${what}`;
 
+/** Characters that fit the top label's one line (12 pt bold capitals across 1,300 px). */
+export const TRACKER_LINE = 64;
+/** The top label with a record's name cut to fit; a second line would run into the headline. */
+const trackerNaming = (options: PackOptions, label: string, name: string, tail = "") => {
+  const room = TRACKER_LINE - trackerFor(options, `${label}: ${tail}`).length;
+  return trackerFor(options, room >= 10 ? `${label}: ${clip(name, room)}${tail}` : label + tail);
+};
+
 export function buildPortfolioSlide(
   options: PackOptions,
   portfolio: { id?: string; name: string; overall: Health },
@@ -526,7 +534,7 @@ export function buildPortfolioSlide(
     kind: "portfolio",
     id: "portfolio",
     header: {
-      tracker: trackerFor(options, `Portfolio overview: ${portfolio.name}`),
+      tracker: trackerNaming(options, "Portfolio overview", portfolio.name),
       status: statusOf(portfolio.overall),
       headline: clip(`${lead}${tail}${decisionTail}`, HEADLINE_MAX),
       link: linkTo(options, portfolioPath(portfolio.id), "Open portfolio in ORMO"),
@@ -570,25 +578,26 @@ export function buildProgrammeSlides(
   ];
 
   const next = nextMilestone(milestones);
-  const headline = clip(
-    `${programme.name} is ${statusWord(status)}: ${
-      projects.length === 0
-        ? "no active projects"
-        : onTrack === projects.length
-          ? projects.length === 1
-            ? "its project is on track"
-            : projects.length === 2
-              ? "both projects are on track"
-              : `all ${projects.length} projects are on track`
-          : `${onTrack} of ${projects.length} projects are on track`
-    }${
-      next
-        ? `, next milestone ${clip(next.title, 40)} on ${dayMonth(next.forecastDate ?? next.baselineDate)}`
-        : ""
-    }${decisions.length ? `; ${plural(decisions.length, "decision")} needed` : ""}`,
-    HEADLINE_MAX,
-  );
-  const tracker = trackerFor(options, `Programme overview: ${programme.name}`);
+  // Two lines hold about 130 characters: a longer headline would push the timeline off the slide,
+  // so the name is shortened and the next milestone (shown in the timeline) is left out.
+  const lead = `${clip(programme.name, 64)} is ${statusWord(status)}: ${
+    projects.length === 0
+      ? "no active projects"
+      : onTrack === projects.length
+        ? projects.length === 1
+          ? "its project is on track"
+          : projects.length === 2
+            ? "both projects are on track"
+            : `all ${projects.length} projects are on track`
+        : `${onTrack} of ${projects.length} projects are on track`
+  }`;
+  const nextPart = next
+    ? `, next milestone ${clip(next.title, 40)} on ${dayMonth(next.forecastDate ?? next.baselineDate)}`
+    : "";
+  const decisionPart = decisions.length ? `; ${plural(decisions.length, "decision")} needed` : "";
+  const full = `${lead}${nextPart}${decisionPart}`;
+  const headline = full.length <= 130 ? full : clip(`${lead}${decisionPart}`, HEADLINE_MAX);
+  const tracker = (tail = "") => trackerNaming(options, "Programme overview", programme.name, tail);
   const base = {
     kind: "programme" as const,
     facts,
@@ -600,7 +609,7 @@ export function buildProgrammeSlides(
       {
         ...base,
         id: `programme-${programme.id}`,
-        header: { tracker, status, headline, link },
+        header: { tracker: tracker(), status, headline, link },
         layout: "cards",
         cards: projects.map((p) => {
           const nm = nextMilestone(p.milestones);
@@ -609,7 +618,7 @@ export function buildProgrammeSlides(
             status: statusOf(p.overall),
             meta: `${phaseLabel(p.phaseName) || "No phase"} · finish ${fullDate(p.forecastFinishDate ?? p.finishDate)}`,
             next: nm
-              ? `${clip(nm.title, 40)}, ${dayMonth(nm.forecastDate ?? nm.baselineDate)}`
+              ? `${clip(nm.title, projects.length === 3 ? 26 : 40)}, ${dayMonth(nm.forecastDate ?? nm.baselineDate)}`
               : "No open milestones",
             summary: clip(
               flatten(p.report?.summary) || flatten(p.report?.done) || "No highlight report yet",
@@ -632,7 +641,7 @@ export function buildProgrammeSlides(
       status: statusOf(p.overall),
       phase: clip(phaseLabel(p.phaseName) || "—", 22),
       finish: fullDate(p.forecastFinishDate ?? p.finishDate),
-      next: nm ? `${clip(nm.title, 30)}, ${dayMonth(nm.forecastDate ?? nm.baselineDate)}` : "—",
+      next: nm ? `${clip(nm.title, 20)}, ${dayMonth(nm.forecastDate ?? nm.baselineDate)}` : "—",
     };
   });
   const pages = Math.ceil(rows.length / PROGRAMME_TABLE_ROWS);
@@ -640,7 +649,7 @@ export function buildProgrammeSlides(
     ...base,
     id: `programme-${programme.id}-${i + 1}`,
     header: {
-      tracker: pages > 1 ? `${tracker} (${i + 1} of ${pages})` : tracker,
+      tracker: tracker(pages > 1 ? ` (${i + 1} of ${pages})` : ""),
       status,
       headline,
       link,
@@ -709,7 +718,7 @@ export function buildProjectSlide(options: PackOptions, p: ProjectInput): Projec
     kind: "project",
     id: `project-${p.id}`,
     header: {
-      tracker: trackerFor(options, `Project update: ${p.name}`),
+      tracker: trackerNaming(options, "Project update", p.name),
       status,
       headline: clip(`${p.name} is ${statusWord(status)}: ${clause}`, HEADLINE_MAX),
       link: linkTo(

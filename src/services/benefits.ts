@@ -680,6 +680,32 @@ export async function updateMeasure(measure: MeasureView, input: MeasureInput) {
   return written;
 }
 
+export interface ReviewInput {
+  type: BenefitReviewType;
+  date: string;
+  reviewerId: string | null;
+  findings: string;
+  lessonsLearned: string;
+}
+
+/** Record a review of a benefit. Contributors (RLS). */
+export async function createBenefitReview(benefitId: string, input: ReviewInput) {
+  if (!input.date) throw new ServiceError("invalid", "Enter the date of the review.");
+  if (!input.findings.trim()) throw new ServiceError("invalid", "Say what the review found.");
+  return insertRow(
+    "benefit_reviews",
+    {
+      benefit_id: benefitId,
+      type: invert(reviewTypeLabel)[input.type],
+      review_date: input.date,
+      reviewer_id: input.reviewerId,
+      findings: input.findings.trim(),
+      lessons_learned: input.lessonsLearned.trim() || null,
+    },
+    "Adding the review",
+  );
+}
+
 export function periodFor(periods: BenefitPeriod[], isoDate: string): BenefitPeriod | undefined {
   return (
     periods.find((period) => period.start <= isoDate && period.end >= isoDate) ??

@@ -26,16 +26,17 @@ export const Route = createFileRoute("/portfolio/requests_/$requestId/business-c
 function RequestBusinessCase() {
   const { requestId } = Route.useParams();
   const requests = useRequests();
-  const isManager = useCan("manager");
   const user = useUser();
   const request = requests.data?.requests.find((item) => item.id === requestId);
+  // In the request's own workspace: a manager somewhere else can't start its case.
+  const isManager = useCan("manager", request?.workspaceId);
   if (requests.isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (!request) return <p className="text-sm text-muted-foreground">Request not found.</p>;
   // Mirrors the database rule: managers, or the request's author or requester.
   const requester = requests.data?.people.find((person) => person.id === request.requesterId);
   const canEdit =
     isManager ||
-    (request as { createdBy?: string | null }).createdBy === user?.id ||
+    (!!user && request.createdBy === user.id) ||
     (requester as { profileId?: string | null } | undefined)?.profileId === user?.id;
   return (
     <div className="space-y-5">
