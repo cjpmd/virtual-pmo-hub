@@ -455,7 +455,8 @@ function roadmap(ctx: Ctx, slide: Slide, rows: RoadmapRow[], y: number, rowH = 6
         line: { type: "none" },
         rectRadius: 0.04,
       });
-      if (x2 + 120 < R + 40)
+      // In a short row the date would sit under the milestone label.
+      if (x2 + 120 < R + 40 && !(tight && row.next))
         text(slide, dayMonth(row.finish), x2 + 10, ry + rowH - 36, 110, 28, {
           fontSize: 12,
           color: GREY,
