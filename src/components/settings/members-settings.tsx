@@ -805,8 +805,7 @@ function JoinRequestsCard() {
                   : request.matchedBy === "entra_tenant"
                     ? "Microsoft account"
                     : "email domain"}{" "}
-                ·{" "}
-                {formatDate(request.createdAt.slice(0, 10), settings)}
+                · {formatDate(request.createdAt.slice(0, 10), settings)}
               </p>
               {request.viaNhsDirectory && <NhsRequestNote />}
               {(request.newWorkspaceName || request.workspaceName) && (
