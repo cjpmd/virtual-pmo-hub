@@ -84,6 +84,11 @@ than 5 minutes old are refused. If the secret is rotated in Resend, update the e
    invoice events.
 3. Prices: keep the lookup keys `ormo_seat_monthly` and `ormo_seat_annual` on the active prices;
    `manage-subscription` finds the switch target by lookup key.
+4. Before changing from test to live keys, cancel every test subscription **immediately** in the
+   Stripe test dashboard and check that ORMO shows it as ended: live events never update a test
+   subscription, so it would otherwise stay active in ORMO. Leftover test customer numbers need
+   nothing: the next checkout replaces a number Stripe doesn't have
+   (`_shared/stripe-customer.ts`).
 
 ## Manual test checklist
 
