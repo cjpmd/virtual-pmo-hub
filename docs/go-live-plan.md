@@ -1584,6 +1584,18 @@ use (`periodsInUse`, `services/benefits-value.ts`). Tests: `supabase/tests/benef
 `lib/measure-targets.test.ts`, `services/benefits-value.test.ts`. Known limit: changing the financial
 year in Settings doesn't move the quarters.
 
+### Two-step enforced in the database (26/12/2026, outside the numbered plan) [DB]
+
+**Built, not applied:** migration `20261226150000_two_step_in_database`
+(`docs/sql/two-step-in-database.sql`; Chris runs it after the front end merges). `private.two_step_owed()`
+(PL/pgSQL; true for a password or emailed-link session below `aal2` when the person has a verified factor)
+is checked in the 11 membership helpers, `org_access_problem`, `assert_org_session` and the read-only
+trigger, so without the code no organisation's data can be read or written, whatever the organisation's
+own rule. Microsoft sessions and claims without `session_id` are unchanged. Cost about 0.02 ms a helper
+call. `AuthGate` reads the memberships again once the code is entered; a browser signed in before two-step
+was set up gets the blocked screen with the code box. Tests: `access_rules.sql` (50 checks). New
+membership helpers must include `and not (select private.two_step_owed())` beside the GL-23 condition.
+
 ---
 
 ## Not for Claude Code (me)

@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Eye, LogOut } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -31,6 +31,11 @@ export { isPublicPath, Splash };
  */
 export function AuthGate({ children }: { children: ReactNode }) {
   const session = useSession();
+  const queryClient = useQueryClient();
+  const reloadMemberships = () =>
+    void queryClient.invalidateQueries({
+      predicate: (query) => query.queryKey[0] === "me" && query.queryKey[2] === "memberships",
+    });
   const navigate = useNavigate();
   const href = useRouterState({ select: (state) => state.location.href });
   const hrefRef = useRef(href);
@@ -63,7 +68,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (session.status === "loading") return <Splash />;
   if (session.status === "signed_out") return <Splash label="Taking you to sign in…" />;
-  // Two-step verification: entering the code replaces the session, which opens the app.
+  // Two-step verification: entering the code replaces the session, which opens the app. The database
+  // shows no organisation until then, so memberships are read again afterwards.
   if (needsTwoStepCode(session.session))
     return (
       <CentredCard title="Enter your code">
@@ -72,7 +78,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <strong className="text-foreground">{session.user.email}</strong>. Open your authenticator
           app and enter the 6-digit code it shows.
         </p>
-        <TwoStepPrompt />
+        <TwoStepPrompt onDone={reloadMemberships} />
         <p className="mt-5 text-xs text-muted-foreground">
           Lost your phone? Contact support, below, and we'll help you back in.
         </p>

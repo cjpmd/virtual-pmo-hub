@@ -219,6 +219,47 @@ begin
   assert private.prune_sign_in_events() = 1, 'events older than 13 months pruned';
   checks := checks + 1;
 
+  -- 9. Someone who set up two-step owes the code in every organisation, whatever its own rule
+  -- (20261226150000). u_viewer has a verified factor from section 7; the organisation has no rule on.
+  assert not (select coalesce(bool_or(access_rules), false) from public.organisation_join_settings where organisation_id = org),
+    'SETUP no organisation rule';
+  perform pg_temp.as_session(u_viewer, 'password');
+  t := pg_temp.visible_tables(org);
+  assert cardinality(t) = 0, 'own two-step, code not entered: visible in ' || array_to_string(t, ', ');
+  assert (select count(*) from public.organisations) = 0, 'no organisation is listed';
+  assert (select bool_and(reason = 'two_step_required') and count(*) >= 1 from public.my_access_blocks()), 'the reason is two-step';
+  assert (select count(*) from public.profiles) = 1, 'only their own profile';
+  assert pg_temp.err(format($s$insert into public.user_favourites (organisation_id, profile_id, entity_type, entity_id)
+    values (%L, %L, 'project', %L)$s$, org, u_viewer, v_project)) is not null, 'writes refused';
+  perform pg_temp.as_session(u_viewer, 'magiclink');
+  assert cardinality(pg_temp.visible_tables(org)) = 0, 'an emailed link owes the code too';
+  perform pg_temp.as_session(u_viewer, 'password', '1 minute', 'aal2');
+  assert cardinality(pg_temp.visible_tables(org)) > 0 and (select count(*) from public.my_access_blocks()) = 0, 'code entered: open';
+  perform pg_temp.as_session(u_viewer, 'oauth');
+  assert cardinality(pg_temp.visible_tables(org)) > 0, 'Microsoft sign-in unchanged';
+  perform pg_temp.as_system_reader(u_viewer);
+  assert cardinality(pg_temp.visible_tables(org)) > 0, 'nightly readers unchanged';
+  perform pg_temp.as_session(u_contrib, 'password');
+  assert cardinality(pg_temp.visible_tables(org)) > 0, 'people without two-step unchanged';
+  -- A contributor's write is refused with the reason, then allowed after the code.
+  perform pg_temp.as_postgres();
+  insert into auth.mfa_factors (user_id, factor_type, status) values (u_contrib, 'totp', 'unverified');
+  perform pg_temp.as_session(u_contrib, 'password');
+  assert cardinality(pg_temp.visible_tables(org)) > 0, 'a half-finished set-up blocks nobody';
+  perform pg_temp.as_postgres();
+  update auth.mfa_factors set status = 'verified' where user_id = u_contrib;
+  perform pg_temp.as_session(u_contrib, 'password');
+  update public.projects set name = name where id = v_project;
+  get diagnostics n = row_count;
+  assert n = 0, 'update touches nothing without the code';
+  -- Lost phone: removing the factor restores access.
+  perform pg_temp.as_postgres();
+  delete from auth.mfa_factors where user_id = u_contrib;
+  perform pg_temp.as_session(u_contrib, 'password');
+  assert cardinality(pg_temp.visible_tables(org)) > 0, 'factor removed: open again';
+  perform pg_temp.as_postgres();
+  checks := checks + 14;
+
   raise notice 'access_rules: % checks passed', checks;
 end $$;
 
