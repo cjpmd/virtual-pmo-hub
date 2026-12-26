@@ -29,6 +29,15 @@ describe("joinRequestEmail (GL-32)", () => {
     expect(email.text).not.toContain("team");
     expect(email.text).not.toContain("workspace.");
   });
+
+  it("warns that an NHS address doesn't show where someone works (GL-35)", () => {
+    const email = joinRequestEmail({ ...base, viaNhsDirectory: true });
+    for (const body of [email.text, email.html]) {
+      expect(body).toContain("chose your organisation from the NHS list");
+      expect(body).toContain("check you know them before you approve");
+      expect(body).not.toContain("one of your organisation's domains");
+    }
+  });
 });
 
 describe("joinApprovedEmail (GL-32)", () => {

@@ -143,7 +143,8 @@ function rpcError(error: PostgrestError, context?: string): ServiceError {
   });
 }
 
-async function rpc<T>(
+/** Runs a call; errors keep the database's own sentence, with its hint as `code`. */
+export async function rpc<T>(
   call: PromiseLike<{ data: T; error: PostgrestError | null }>,
   context?: string,
 ): Promise<T> {
@@ -521,6 +522,8 @@ export interface JoinRequest {
   name: string;
   email: string;
   matchedBy: "email_domain" | "entra_tenant";
+  /** GL-35: found the organisation in the NHS directory, so the address doesn't show where they work. */
+  viaNhsDirectory: boolean;
   message: string | null;
   createdAt: string;
   /** GL-32: the existing workspace they asked to join, if any (null if it was deleted since). */
@@ -536,7 +539,7 @@ export async function listJoinRequests(orgId: string): Promise<JoinRequest[]> {
     supabase
       .from("organisation_join_requests")
       .select(
-        "id, profile_id, email, matched_by, message, created_at, workspace_id, new_workspace_name",
+        "id, profile_id, email, matched_by, nhs_key, message, created_at, workspace_id, new_workspace_name",
       )
       .eq("organisation_id", orgId)
       .eq("status", "pending")
@@ -567,6 +570,7 @@ export async function listJoinRequests(orgId: string): Promise<JoinRequest[]> {
     name: profiles?.find((profile) => profile.id === row.profile_id)?.display_name ?? row.email,
     email: row.email,
     matchedBy: row.matched_by === "entra_tenant" ? "entra_tenant" : "email_domain",
+    viaNhsDirectory: row.nhs_key !== null,
     message: row.message,
     createdAt: row.created_at,
     workspaceId: row.workspace_id,
@@ -687,11 +691,15 @@ export async function requestToJoin(
     }),
     "Sending your request",
   );
-  await invokeFunction("notify-join-request", { requestId }, "Couldn't notify the admins.").catch(
-    () => undefined,
-  );
+  await notifyRequested(requestId);
   return requestId;
 }
+
+/** Emails the admins about a new request (best effort: they also see it on the Members page). */
+export const notifyRequested = (requestId: string | null) =>
+  invokeFunction("notify-join-request", { requestId }, "Couldn't notify the admins.").catch(
+    () => undefined,
+  );
 
 /** The signed-in user's latest pending request to an organisation, for withdrawing it. */
 export async function myPendingJoinRequest(orgId: string, userId: string): Promise<string | null> {

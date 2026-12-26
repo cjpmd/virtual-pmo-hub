@@ -1582,6 +1582,24 @@ moved unchanged into `private.make_join_request`; an admin still approves everyo
 Tests: `supabase/tests/nhs_directory.sql` (67 checks), `cross_tenant.sql` (four cases),
 `organisation_purge.sql` (claims), `scripts/nhs-directory.test.ts`. No screen uses it until GL-35.
 
+### GL-35 NHS sign-up screens
+
+**Done, merged (#201) (26/12/2026); `notify-join-request` version 21 deployed first.** No database change.
+Prompt: `docs/nhs-signup-plan.md`. `/signup/setup` asks for the sector first (NHS is picked already for an
+NHS address, `looksLikeNhsEmail`); NHS opens `components/auth/nhs-signup.tsx`: a search box over
+`nhs_directory_list()`, loaded once and searched in the browser (`lib/nhs-search.ts`: names, former names,
+hospitals, towns, initials; 8 shown; nation filters). Already on ORMO: GL-32's `ChooseTeam` and
+`PendingRequest`, which now take a `JoinSource`, with workspaces called "directorate or team". First:
+suggested directorates by kind, one tick for authority and terms, then `create_nhs_organisation`; if a
+colleague gets there first, the join screen shows instead. "My organisation isn't listed" goes to the
+ordinary wizard with the NHS pack. Without a confirmed NHS address the list shows no one's membership and
+asks for the NHS email. A waiting request opens on return (`hooks/use-nhs-requests.ts`, every 30 s).
+Settings › Requests to join, the team admin panel and the admins' email say that an NHS address doesn't
+show where someone works. Tests: `lib/nhs-search.test.ts` (against the reviewed CSV),
+`components/auth/nhs-signup.test.tsx`, `_shared/join-request-email.test.ts`, `e2e/nhs-signup.e2e.ts`
+(every response replaced; run locally against a stand-in API at 1280 and 375px, not on production).
+Claims are still confirmed in the SQL editor, with no email, until GL-36.
+
 ### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
 
 **Done, applied and merged (#191):** migration `20261223213000_full_test_fixes`
@@ -1686,7 +1704,7 @@ wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
-- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [ ] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
+- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist

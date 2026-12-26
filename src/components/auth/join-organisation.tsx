@@ -18,11 +18,45 @@ import {
   requestToJoin,
   withdrawJoinRequest,
   type JoinableOrganisation,
+  type JoinableWorkspace,
   type JoinTeamChoice,
 } from "@/services/members";
 import { qk } from "@/services/query-keys";
 
 type Mode = "existing" | "new";
+
+/** Where an organisation came from decides how its teams are listed and asked for (GL-32, GL-35). */
+export interface JoinSource {
+  name: string;
+  requestStatus: JoinableOrganisation["requestStatus"];
+  /** Why they can ask, e.g. "Your email address lets you ask to join." */
+  why: string;
+  /** What a workspace is called: "team", or "directorate or team" for the NHS. */
+  teamWord: string;
+  /** Prefix for this organisation's queries, and the list to read again after a request changes. */
+  queryKey: readonly unknown[];
+  listKey: readonly unknown[];
+  listWorkspaces: () => Promise<JoinableWorkspace[]>;
+  send: (message: string, team: JoinTeamChoice) => Promise<unknown>;
+  pending: () => ReturnType<typeof myPendingJoinRequestDetails>;
+  /** The way out of joining this organisation. */
+  otherLabel: string;
+  pendingOtherLabel: string;
+}
+
+const joinableSource = (userId: string, org: JoinableOrganisation): JoinSource => ({
+  name: org.name,
+  requestStatus: org.requestStatus,
+  why: `Your ${org.matchedBy === "entra_tenant" ? "Microsoft account" : "email address"} lets you ask to join.`,
+  teamWord: "team",
+  queryKey: [...qk.joinable(userId), org.organisationId],
+  listKey: qk.joinable(userId),
+  listWorkspaces: () => listJoinableWorkspaces(org.organisationId),
+  send: (message, team) => requestToJoin(org.organisationId, message, team),
+  pending: () => myPendingJoinRequestDetails(org.organisationId, userId),
+  otherLabel: `Not part of ${org.name}? Set up a separate organisation`,
+  pendingOtherLabel: "Set up a separate organisation instead",
+});
 
 export function JoinOrganisation({
   userId,
@@ -74,16 +108,14 @@ export function JoinOrganisation({
       )}
       {org.requestStatus === "pending" ? (
         <PendingRequest
-          userId={userId}
-          org={org}
+          source={joinableSource(userId, org)}
           onCheckAccess={onCheckAccess}
           onSeparate={() => setConfirmSeparate(true)}
         />
       ) : (
         <ChooseTeam
           key={org.organisationId}
-          userId={userId}
-          org={org}
+          source={joinableSource(userId, org)}
           onSeparate={() => setConfirmSeparate(true)}
         />
       )}
@@ -91,19 +123,17 @@ export function JoinOrganisation({
   );
 }
 
-function ChooseTeam({
-  userId,
-  org,
+export function ChooseTeam({
+  source: org,
   onSeparate,
 }: {
-  userId: string;
-  org: JoinableOrganisation;
+  source: JoinSource;
   onSeparate: () => void;
 }) {
   const queryClient = useQueryClient();
   const workspaces = useQuery({
-    queryKey: qk.joinableWorkspaces(userId, org.organisationId),
-    queryFn: () => listJoinableWorkspaces(org.organisationId),
+    queryKey: [...org.queryKey, "workspaces"],
+    queryFn: org.listWorkspaces,
   });
   const list = workspaces.data ?? [];
   const [mode, setMode] = useState<Mode>("existing");
@@ -119,6 +149,7 @@ function ChooseTeam({
       ? newTeamNameProblem(
           teamName,
           list.map((item) => item.name),
+          org.teamWord,
         )
       : null;
   const choice: JoinTeamChoice | null =
@@ -131,10 +162,9 @@ function ChooseTeam({
         : { kind: "new", name: teamName };
   const send = useMutation({
     meta: { silent: true },
-    mutationFn: (team: JoinTeamChoice) => requestToJoin(org.organisationId, message, team),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.joinable(userId) }),
+    mutationFn: (team: JoinTeamChoice) => org.send(message, team),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: org.listKey }),
   });
-  const via = org.matchedBy === "entra_tenant" ? "Microsoft account" : "email address";
 
   return (
     <form
@@ -149,8 +179,7 @@ function ChooseTeam({
       <div>
         <h1 className="text-2xl font-semibold">{org.name} is already on ORMO PMO</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Your {via} lets you ask to join. How do you want to join? An admin of {org.name} approves
-          every request.
+          {org.why} How do you want to join? An admin of {org.name} approves every request.
         </p>
         {org.requestStatus === "declined" && (
           <p className="mt-2 rounded-md border border-health-warn/40 bg-health-warn/10 p-3 text-sm">
@@ -165,7 +194,7 @@ function ChooseTeam({
             selected={effectiveMode === "existing"}
             onSelect={() => setMode("existing")}
             icon={<Users className="size-4" />}
-            title="Join an existing team"
+            title={`Join an existing ${org.teamWord}`}
             description={`Ask to join one of ${org.name}'s teams.`}
           >
             {workspaces.isPending ? (
@@ -204,7 +233,7 @@ function ChooseTeam({
             )}
             {touched && effectiveMode === "existing" && !chosenWorkspace && (
               <p role="alert" className="text-xs text-health-bad">
-                Choose a team.
+                Choose a {org.teamWord}.
               </p>
             )}
           </Option>
@@ -213,11 +242,11 @@ function ChooseTeam({
           selected={effectiveMode === "new"}
           onSelect={() => setMode("new")}
           icon={<Plus className="size-4" />}
-          title={`Start a new team in ${org.name}`}
+          title={`Start a new ${org.teamWord} in ${org.name}`}
           description="For a team that isn't here yet, e.g. a corporate PMO. You'll be the new team's admin and can add colleagues to it. Teams in the same organisation can share projects with each other."
         >
           <label className="block text-sm">
-            Team name
+            {org.teamWord.charAt(0).toUpperCase() + org.teamWord.slice(1)} name
             <Input
               className="mt-1"
               value={teamName}
@@ -254,7 +283,7 @@ function ChooseTeam({
           onClick={onSeparate}
           className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
-          Not part of {org.name}? Set up a separate organisation
+          {org.otherLabel}
         </button>
         <Button type="submit" disabled={send.isPending}>
           {send.isPending ? <LoaderCircle className="animate-spin" /> : <Send />}
@@ -304,7 +333,7 @@ function Option({
           {selected && <span className="size-2 rounded-full bg-primary" />}
         </span>
         <span>
-          <span className="flex items-center gap-1.5 font-semibold">
+          <span className="flex items-center gap-1.5 font-semibold [&_svg]:shrink-0">
             {icon}
             {title}
           </span>
@@ -316,25 +345,23 @@ function Option({
   );
 }
 
-function PendingRequest({
-  userId,
-  org,
+export function PendingRequest({
+  source: org,
   onCheckAccess,
   onSeparate,
 }: {
-  userId: string;
-  org: JoinableOrganisation;
+  source: JoinSource;
   onCheckAccess: () => void;
   onSeparate: () => void;
 }) {
   const queryClient = useQueryClient();
   const details = useQuery({
-    queryKey: [...qk.joinable(userId), org.organisationId, "pending"],
-    queryFn: () => myPendingJoinRequestDetails(org.organisationId, userId),
+    queryKey: [...org.queryKey, "pending"],
+    queryFn: org.pending,
   });
   const workspaces = useQuery({
-    queryKey: qk.joinableWorkspaces(userId, org.organisationId),
-    queryFn: () => listJoinableWorkspaces(org.organisationId),
+    queryKey: [...org.queryKey, "workspaces"],
+    queryFn: org.listWorkspaces,
     enabled: !!details.data?.workspaceId,
   });
   const withdraw = useMutation({
@@ -342,7 +369,7 @@ function PendingRequest({
     mutationFn: async () => {
       if (details.data) await withdrawJoinRequest(details.data.id);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.joinable(userId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: org.listKey }),
   });
   const teamName = details.data?.newWorkspaceName
     ? `a new team, ${details.data.newWorkspaceName}`
@@ -375,7 +402,7 @@ function PendingRequest({
         onClick={onSeparate}
         className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
       >
-        Set up a separate organisation instead
+        {org.pendingOtherLabel}
       </button>
     </div>
   );
