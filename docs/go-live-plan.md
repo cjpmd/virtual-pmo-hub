@@ -1547,8 +1547,9 @@ caller itself with `signedIn`).
 
 ### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
 
-**Built, not applied:** migration `20261223213000_full_test_fixes` (`docs/sql/full-test-fixes.sql`; Chris
-runs it **before** the front end merges). (1) Two-step: `AuthGate` asks for the authenticator code after
+**Done, applied and merged (#191):** migration `20261223213000_full_test_fixes`
+(`docs/sql/full-test-fixes.sql`), run by Chris and checked 26/12/2026 (all five functions md5-identical to
+the local build; both new RPCs closed to `anon`). (1) Two-step: `AuthGate` asks for the authenticator code after
 a password sign-in when the person has a verified factor (`needsTwoStepCode`, `services/mfa.ts`), and
 so does the password reset page; Microsoft sessions aren't asked. The app enforces this, not the
 database: only an organisation's own "Require two-step" rule stops an `aal1` session reading data
