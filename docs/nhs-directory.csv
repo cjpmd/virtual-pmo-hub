@@ -240,24 +240,24 @@ QWO,QWO,NHS West Yorkshire Integrated Care Board,England,Integrated care board,B
 X26,X26,NHS England,England,National body,Leeds,LS1 4AP,NHS Digital; Health Education England,official register
 X36,X36,UK Health Security Agency,England,National body,East London,E14 5EA,UKHSA,official register
 Z1E5K,Z1E5K,Health Services Safety Investigations Body,England,National body,Reading and Berkshire,RG1 7EB,HSSIB,official register
-ENG-NHS-BLOOD-AND-TRANSPLANT,,NHS Blood and Transplant,England,National body,,,NHSBT,code to be filled by import
-ENG-NHS-BUSINESS-SERVICES-AUTHORITY,,NHS Business Services Authority,England,National body,,,NHSBSA,code to be filled by import
-ENG-NHS-COUNTER-FRAUD-AUTHORITY,,NHS Counter Fraud Authority,England,National body,,,NHSCFA,code to be filled by import
-ENG-NHS-RESOLUTION,,NHS Resolution,England,National body,,,NHS Litigation Authority,code to be filled by import
-SCT-AYRSHIRE-AND-ARRAN,,NHS Ayrshire and Arran,Scotland,Health board,,,Crosshouse,Scottish code to be added
-SCT-BORDERS,,NHS Borders,Scotland,Health board,,,,Scottish code to be added
-SCT-DUMFRIES-AND-GALLOWAY,,NHS Dumfries and Galloway,Scotland,Health board,,,,Scottish code to be added
-SCT-FIFE,,NHS Fife,Scotland,Health board,,,Victoria Hospital,Scottish code to be added
-SCT-FORTH-VALLEY,,NHS Forth Valley,Scotland,Health board,,,Larbert,Scottish code to be added
-SCT-GRAMPIAN,,NHS Grampian,Scotland,Health board,,,Aberdeen Royal Infirmary,Scottish code to be added
-SCT-GREATER-GLASGOW-AND-CLYDE,,NHS Greater Glasgow and Clyde,Scotland,Health board,,,NHSGGC; GGC; Queen Elizabeth University Hospital; QEUH,Scottish code to be added
-SCT-HIGHLAND,,NHS Highland,Scotland,Health board,,,Raigmore,Scottish code to be added
-SCT-LANARKSHIRE,,NHS Lanarkshire,Scotland,Health board,,,Wishaw; Monklands; Hairmyres,Scottish code to be added
-SCT-LOTHIAN,,NHS Lothian,Scotland,Health board,,,Edinburgh Royal Infirmary; Western General,Scottish code to be added
-SCT-ORKNEY,,NHS Orkney,Scotland,Health board,,,,Scottish code to be added
-SCT-SHETLAND,,NHS Shetland,Scotland,Health board,,,,Scottish code to be added
-SCT-TAYSIDE,,NHS Tayside,Scotland,Health board,,,Ninewells; Perth Royal Infirmary; Dundee,Scottish code to be added
-SCT-WESTERN-ISLES,,NHS Western Isles,Scotland,Health board,,,Eilean Siar,Scottish code to be added
+ENG-NHS-BLOOD-AND-TRANSPLANT,T1460,NHS Blood and Transplant,England,National body,,,NHSBT,official register
+ENG-NHS-BUSINESS-SERVICES-AUTHORITY,T1450,NHS Business Services Authority,England,National body,,,NHSBSA,official register
+ENG-NHS-COUNTER-FRAUD-AUTHORITY,T1540,NHS Counter Fraud Authority,England,National body,,,NHSCFA,official register
+ENG-NHS-RESOLUTION,T1150,NHS Resolution,England,National body,,,NHS Litigation Authority,official register
+SCT-AYRSHIRE-AND-ARRAN,SA9,NHS Ayrshire and Arran,Scotland,Health board,,,Crosshouse,official register
+SCT-BORDERS,SB9,NHS Borders,Scotland,Health board,,,,official register
+SCT-DUMFRIES-AND-GALLOWAY,SY9,NHS Dumfries and Galloway,Scotland,Health board,,,,official register
+SCT-FIFE,SF9,NHS Fife,Scotland,Health board,,,Victoria Hospital,official register
+SCT-FORTH-VALLEY,SV9,NHS Forth Valley,Scotland,Health board,,,Larbert,official register
+SCT-GRAMPIAN,SN9,NHS Grampian,Scotland,Health board,,,Aberdeen Royal Infirmary,official register
+SCT-GREATER-GLASGOW-AND-CLYDE,SG9,NHS Greater Glasgow and Clyde,Scotland,Health board,,,NHSGGC; GGC; Queen Elizabeth University Hospital; QEUH,official register
+SCT-HIGHLAND,SH9,NHS Highland,Scotland,Health board,,,Raigmore,official register
+SCT-LANARKSHIRE,SL9,NHS Lanarkshire,Scotland,Health board,,,Wishaw; Monklands; Hairmyres,official register
+SCT-LOTHIAN,SS9,NHS Lothian,Scotland,Health board,,,Edinburgh Royal Infirmary; Western General,official register
+SCT-ORKNEY,SR9,NHS Orkney,Scotland,Health board,,,,official register
+SCT-SHETLAND,SZ9,NHS Shetland,Scotland,Health board,,,,official register
+SCT-TAYSIDE,ST9,NHS Tayside,Scotland,Health board,,,Ninewells; Perth Royal Infirmary; Dundee,official register
+SCT-WESTERN-ISLES,SW9,NHS Western Isles,Scotland,Health board,,,Eilean Siar,official register
 SCT-PUBLIC-HEALTH-SCOTLAND,,Public Health Scotland,Scotland,National body,,,PHS,Scottish code to be added
 SCT-HEALTHCARE-IMPROVEMENT-SCOTLAND,,Healthcare Improvement Scotland,Scotland,National body,,,HIS,Scottish code to be added
 SCT-NHS-NATIONAL-WAITING-TIMES-CENTRE,,NHS National Waiting Times Centre,Scotland,National body,,,Golden Jubilee,Scottish code to be added
@@ -265,21 +265,21 @@ SCT-NHS-24,,NHS 24,Scotland,National body,,,,Scottish code to be added
 SCT-PUBLIC-SERVICES-DELIVERY-SCOTLAND,,Public Services Delivery Scotland,Scotland,National body,,,NHS National Services Scotland; NSS; NHS Education for Scotland; NES; NHS Delivery,Scottish code to be added
 SCT-SCOTTISH-AMBULANCE-SERVICE,,Scottish Ambulance Service,Scotland,National body,,,SAS,Scottish code to be added
 SCT-THE-STATE-HOSPITALS-BOARD-FOR-SCOTLAND,,The State Hospitals Board for Scotland,Scotland,National body,,,Carstairs,Scottish code to be added
-WAL-ANEURIN-BEVAN,,Aneurin Bevan University Health Board,Wales,Health board,,,ABUHB; Grange; Newport,code to be filled by import
-WAL-BETSI-CADWALADR,,Betsi Cadwaladr University Health Board,Wales,Health board,,,BCUHB; North Wales; Bangor; Wrexham,code to be filled by import
-WAL-CARDIFF-AND-VALE,,Cardiff and Vale University Health Board,Wales,Health board,,,CAVUHB; University Hospital of Wales,code to be filled by import
-WAL-CWM-TAF-MORGANNWG,,Cwm Taf Morgannwg University Health Board,Wales,Health board,,,CTMUHB; Prince Charles; Royal Glamorgan,code to be filled by import
-WAL-HYWEL-DDA,,Hywel Dda University Health Board,Wales,Health board,,,Carmarthen; Withybush; Bronglais,code to be filled by import
-WAL-POWYS,,Powys Teaching Health Board,Wales,Health board,,,PTHB,code to be filled by import
-WAL-SWANSEA-BAY,,Swansea Bay University Health Board,Wales,Health board,,,SBUHB; Morriston; Singleton,code to be filled by import
+WAL-ANEURIN-BEVAN,7A6,Aneurin Bevan University Health Board,Wales,Health board,,,ABUHB; Grange; Newport,official register
+WAL-BETSI-CADWALADR,7A1,Betsi Cadwaladr University Health Board,Wales,Health board,,,BCUHB; North Wales; Bangor; Wrexham,official register
+WAL-CARDIFF-AND-VALE,7A4,Cardiff and Vale University Health Board,Wales,Health board,,,CAVUHB; University Hospital of Wales,official register
+WAL-CWM-TAF-MORGANNWG,7A5,Cwm Taf Morgannwg University Health Board,Wales,Health board,,,CTMUHB; Prince Charles; Royal Glamorgan,official register
+WAL-HYWEL-DDA,7A2,Hywel Dda University Health Board,Wales,Health board,,,Carmarthen; Withybush; Bronglais,official register
+WAL-POWYS,7A7,Powys Teaching Health Board,Wales,Health board,,,PTHB,official register
+WAL-SWANSEA-BAY,7A3,Swansea Bay University Health Board,Wales,Health board,,,SBUHB; Morriston; Singleton,official register
 RQF,RQF,Velindre University NHS Trust,Wales,NHS trust,,,Welsh Blood Service; Shared Services,official register
 RT4,RT4,Welsh Ambulance Services University NHS Trust,Wales,NHS trust,,,WAST,official register
 RYT,RYT,Public Health Wales NHS Trust,Wales,NHS trust,,,PHW,official register
-WAL-DIGITAL-HEALTH-AND-CARE-WALES,,Digital Health and Care Wales,Wales,National body,,,DHCW; NWIS,code to be filled by import
-WAL-HEALTH-EDUCATION-AND-IMPROVEMENT-WALES,,Health Education and Improvement Wales,Wales,National body,,,HEIW,code to be filled by import
-NIR-BELFAST,,Belfast Health and Social Care Trust,Northern Ireland,HSC trust,,,Royal Victoria; Mater,code to be filled by import
-NIR-NORTHERN,,Northern Health and Social Care Trust,Northern Ireland,HSC trust,,,Antrim; Causeway,code to be filled by import
-NIR-SOUTH-EASTERN,,South Eastern Health and Social Care Trust,Northern Ireland,HSC trust,,,Ulster Hospital,code to be filled by import
-NIR-SOUTHERN,,Southern Health and Social Care Trust,Northern Ireland,HSC trust,,,Craigavon; Daisy Hill,code to be filled by import
-NIR-WESTERN,,Western Health and Social Care Trust,Northern Ireland,HSC trust,,,Altnagelvin; Derry,code to be filled by import
-NIR-AMBULANCE,,Northern Ireland Ambulance Service,Northern Ireland,Ambulance trust,,,NIAS,code to be filled by import
+WAL-DIGITAL-HEALTH-AND-CARE-WALES,L5X6M,Digital Health and Care Wales,Wales,National body,,,DHCW; NWIS,official register
+WAL-HEALTH-EDUCATION-AND-IMPROVEMENT-WALES,T1530,Health Education and Improvement Wales,Wales,National body,,,HEIW,official register
+NIR-BELFAST,ZT001,Belfast Health and Social Care Trust,Northern Ireland,HSC trust,,,Royal Victoria; Mater,official register
+NIR-NORTHERN,ZT002,Northern Health and Social Care Trust,Northern Ireland,HSC trust,,,Antrim; Causeway,official register
+NIR-SOUTH-EASTERN,ZT004,South Eastern Health and Social Care Trust,Northern Ireland,HSC trust,,,Ulster Hospital,official register
+NIR-SOUTHERN,ZT003,Southern Health and Social Care Trust,Northern Ireland,HSC trust,,,Craigavon; Daisy Hill,official register
+NIR-WESTERN,ZT005,Western Health and Social Care Trust,Northern Ireland,HSC trust,,,Altnagelvin; Derry,official register
+NIR-AMBULANCE,Z1990,Northern Ireland Ambulance Service,Northern Ireland,Ambulance trust,,,NIAS,official register

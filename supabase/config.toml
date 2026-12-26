@@ -41,3 +41,6 @@ verify_jwt = true
 
 [functions.planner-sync]
 verify_jwt = true
+
+[functions.nhs-operator]
+verify_jwt = true

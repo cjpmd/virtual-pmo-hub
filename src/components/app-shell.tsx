@@ -34,6 +34,8 @@ import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSession } from "@/components/auth/session-provider";
 import { DemoBanner } from "@/components/demo-banner";
+import { OperatorMenuItem } from "@/components/operator/operator-menu-item";
+import { NhsMergerBanner } from "@/components/nhs-merger-banner";
 import { OrgAccessBanner } from "@/components/org-access-banner";
 import { SectionTabs } from "@/components/section-nav";
 import { ShellSlotsContext } from "@/components/shell-slots-context";
@@ -779,6 +781,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         Account settings
                       </DropdownMenuItem>
                     )}
+                    {!guest && <OperatorMenuItem />}
                     <DropdownMenuItem onSelect={logOut}>
                       <LogOut />
                       {guest ? "Leave the demo" : "Log out"}
@@ -792,6 +795,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 the page background, so it reads as one surface with the body. */}
             {/* GL-5: trial, payment and read-only banner (nothing for demo or a healthy plan). */}
             <OrgAccessBanner />
+            <NhsMergerBanner />
             <DemoBanner />
             <div ref={setBandNode} className="bg-background font-geist text-foreground" />
 

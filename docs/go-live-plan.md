@@ -1600,6 +1600,31 @@ show where someone works. Tests: `lib/nhs-search.test.ts` (against the reviewed 
 (every response replaced; run locally against a stand-in API at 1280 and 375px, not on production).
 Claims are still confirmed in the SQL editor, with no email, until GL-36.
 
+### GL-36 NHS claims and keeping the list current [DB, edge function]
+
+**Done, merged (#202) and applied (26/12/2026); `nhs-operator` version 1 deployed first** (byte-identical to the
+repo; its test call read the live NHS register, and a call without a key gets 401). SQL run by Chris; all 12
+functions and the directory on production md5-identical to the local build. No real email sent yet. Migration
+`20261226210000_gl_36_nhs_claims`, run by hand through `docs/sql/gl-36-run-in-sql-editor.sql` (which also adds
+the operator and the Vault secret `nhs_operator_url`). `private.platform_operators` (SQL editor only) lists who runs
+ORMO; every operator RPC also needs a Microsoft or two-step sign-in (hint `operator_sign_in`).
+`operator_nhs_claims()`, `operator_decide_nhs_claim(claim, confirm | release | move, key, note)`,
+`operator_nhs_checks()`, `nhs_merger_notice(org)` (admins). The job `vpmo-nhs-operator` (every 15 minutes) calls the
+edge function `nhs-operator` only when a claim hasn't been emailed or the monthly register check is
+due (from 08:00 London on the 1st). It also withdraws waiting requests to a released organisation.
+`private.close_nhs_organisation(key, successors)` is for later directory migrations. 33 missing codes filled; only
+Scotland's seven national bodies have none. The check uses the open ODS ORD API: its FHIR R4 replacement needs
+onboarding and a key, so move to it before ORD retires (September 2027, under review). Tests:
+`supabase/tests/nhs_claims.sql` (59 checks), `cross_tenant.sql` (five cases).
+Edge function `nhs-operator` (verify_jwt on, service role only; `{"test": true}` reads the register and sends or
+records nothing): `_shared/nhs-operator.ts` (emails) and `_shared/nhs-register.ts`, the only code that talks to the
+register. It reads the changed records for six kinds of organisation, then each one's own record, because a merged
+trust stays "Active" and only its successor entry shows the merger. Front end: `/operator` (account menu › NHS
+claims, operators only; `components/operator/`), `components/nhs-merger-banner.tsx` in the shell for admins with the
+NHS pack, `services/nhs-operator.ts`. Tests: `_shared/nhs-operator.test.ts`, `nhs-operator-page.test.tsx`.
+Not covered by the check: Scotland's seven national bodies (no code), and entries whose kind in the register isn't
+one of the six (NHS England, UKHSA, HSSIB).
+
 ### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
 
 **Done, applied and merged (#191):** migration `20261223213000_full_test_fixes`
@@ -1704,7 +1729,7 @@ wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
-- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
+- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [x] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist

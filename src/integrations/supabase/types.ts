@@ -21790,6 +21790,10 @@ export type Database = {
         Args: { p_actor: string; p_error?: string; p_invite_id: string }
         Returns: undefined
       }
+      mark_nhs_claim_notified: {
+        Args: { p_claim_id: string }
+        Returns: undefined
+      }
       mark_notification_digest_done: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -21863,6 +21867,54 @@ export type Database = {
           description: string
           name: string
           workspace_id: string
+        }[]
+      }
+      nhs_merger_notice: {
+        Args: { p_organisation_id: string }
+        Returns: {
+          nhs_name: string
+          successors: string[]
+        }[]
+      }
+      nhs_operator_access: { Args: never; Returns: string }
+      nhs_operator_work: { Args: never; Returns: Json }
+      operator_decide_nhs_claim: {
+        Args: {
+          p_claim_id: string
+          p_decision: string
+          p_nhs_key?: string
+          p_note?: string
+        }
+        Returns: undefined
+      }
+      operator_nhs_checks: {
+        Args: never
+        Returns: {
+          changes: Json
+          error: string
+          ran_at: string
+          since: string
+        }[]
+      }
+      operator_nhs_claims: {
+        Args: never
+        Returns: {
+          claimed_at: string
+          claimed_by_email: string
+          claimed_by_name: string
+          decided_at: string
+          directory_status: string
+          id: string
+          members: number
+          nhs_key: string
+          nhs_name: string
+          note: string
+          organisation_id: string
+          organisation_name: string
+          status: string
+          successors: string[]
+          workspaces: number
+          writable: boolean
         }[]
       }
       org_member_security: {
@@ -22226,6 +22278,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      record_nhs_directory_check: {
+        Args: { p_changes: Json; p_error?: string; p_since: string }
+        Returns: undefined
       }
       record_report_event: {
         Args: { p_event: string; p_payload: Json; p_report_id: string }

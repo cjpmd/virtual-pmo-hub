@@ -12,6 +12,9 @@ export const qk = {
   joinable: (userId: string) => ["me", userId, "joinable"] as const,
   /** The NHS directory with what this person may see of it (GL-35). */
   nhsDirectory: (userId: string) => ["me", userId, "nhs-directory"] as const,
+  /** Whether this person is an ORMO operator, and what they manage (GL-36). */
+  nhsOperator: (userId: string) => ["me", userId, "nhs-operator"] as const,
+  nhsMergerNotice: (orgId: string) => ["org", orgId, "nhs-merger-notice"] as const,
 
   org: (orgId: string) => ["org", orgId] as const,
 

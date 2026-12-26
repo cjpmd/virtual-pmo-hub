@@ -513,6 +513,12 @@ insert into ct_cases (fn, call, expect, note) values
   ('nhs_joinable_workspaces(text)', $c$select * from public.nhs_joinable_workspaces('RR8')$c$, 'empty', null),
   ('create_nhs_organisation(text,text,text)', $c$select public.create_nhs_organisation('RR8', 'GL10', '2026-11-10')$c$, 'empty', null),
   ('request_to_join_nhs(text,text,uuid,text)', $c$select public.request_to_join_nhs('RR8', null, '{a_ws}')$c$, 'empty', null),
+  -- GL-36: B's admin isn't an operator, and can't read A's merger notice.
+  ('nhs_operator_access()', $c$select public.nhs_operator_access()$c$, 'own', 'says only whether the caller is an operator'),
+  ('operator_nhs_claims()', $c$select * from public.operator_nhs_claims()$c$, 'empty', null),
+  ('operator_nhs_checks()', $c$select * from public.operator_nhs_checks()$c$, 'empty', null),
+  ('operator_decide_nhs_claim(uuid,text,text,text)', $c$select public.operator_decide_nhs_claim('{a_org}', 'release')$c$, 'empty', null),
+  ('nhs_merger_notice(uuid)', $c$select * from public.nhs_merger_notice('{a_org}')$c$, 'empty', null),
   ('shared_join_domain_ids(uuid)', $c$select * from public.shared_join_domain_ids('{a_org}')$c$, 'empty', null),
   ('ai_drafts_today(uuid)', $c$select public.ai_drafts_today('{a_report}')$c$, 'empty', null),
   ('approve_report(uuid)', $c$select public.approve_report('{a_report}')$c$, 'empty', null),
