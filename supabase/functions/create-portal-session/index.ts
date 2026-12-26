@@ -2,6 +2,7 @@
 // invoices, cancel) for an organisation. Admin only. Secrets: STRIPE_SECRET_KEY, optional APP_URL.
 import Stripe from "npm:stripe@16.12.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { isMissingInStripe } from "../_shared/stripe-customer.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -60,6 +61,10 @@ Deno.serve(async (req) => {
     return json({ url: session.url });
   } catch (err) {
     console.error("create-portal-session", err);
+    // The stored customer is from Stripe's other mode, or was deleted: checkout makes a new one.
+    if (isMissingInStripe(err)) {
+      return json({ error: "Stripe has no billing account for this organisation yet. Subscribe to set one up.", code: "no_customer" }, 400);
+    }
     return json({ error: "Couldn't open billing. Please try again." }, 500);
   }
 });
