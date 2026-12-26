@@ -1584,7 +1584,7 @@ Tests: `supabase/tests/nhs_directory.sql` (67 checks), `cross_tenant.sql` (four 
 
 ### GL-35 NHS sign-up screens
 
-**Built (26/12/2026), not merged; redeploy `notify-join-request` before merging.** No database change.
+**Done, merged (#201) (26/12/2026); `notify-join-request` version 21 deployed first.** No database change.
 Prompt: `docs/nhs-signup-plan.md`. `/signup/setup` asks for the sector first (NHS is picked already for an
 NHS address, `looksLikeNhsEmail`); NHS opens `components/auth/nhs-signup.tsx`: a search box over
 `nhs_directory_list()`, loaded once and searched in the browser (`lib/nhs-search.ts`: names, former names,
@@ -1704,7 +1704,7 @@ wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
-- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [ ] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
+- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
