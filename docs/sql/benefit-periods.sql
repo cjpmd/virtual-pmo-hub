@@ -1,11 +1,11 @@
--- Benefit target periods roll forward (26/12/2026). PROPOSAL for Chris to review: not applied.
--- When approved, the app change goes live first, then this is run in the Supabase SQL editor.
+-- Benefit target periods roll forward (26/12/2026). Approved 26/12/2026 with two years
+-- ahead. For Chris: run it in the Supabase SQL editor AFTER the app change is live.
 -- Same SQL as migration 20261226140000_benefit_periods_roll_forward.
 --
 -- The problem: an organisation gets four quarters when it is created and nothing adds more. Every
 -- organisation on production runs out at the end of July or mid-August 2027.
 --
--- Decision D1 (recommended: 2): how many years to keep ahead of the current one. 2 means targets can
+-- Decision D1 (decided: 2): how many years to keep ahead of the current one. 2 means targets can
 -- always be set for this year and the next two. It is p_years_ahead below.
 --
 -- Additive: nothing is dropped or deleted, and no existing period, target or measurement changes.

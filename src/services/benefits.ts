@@ -24,7 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { listPeople, type Person } from "./hierarchy";
 import { projectStateLabel, toHealth, type ProjectStateLabel } from "./labels";
 import { ServiceError, unwrap } from "./service-error";
-import { deleteRows, insertRow, insertRows, updateRow } from "./write";
+import { deleteRow, deleteRows, insertRow, insertRows, updateRow } from "./write";
 
 type Enums = Database["public"]["Enums"];
 
@@ -596,7 +596,7 @@ export interface MeasureInput {
   measurementMethod: string;
   dataSource: string;
   dataProvider: string;
-  /** One per measurement period, from readTargets (lib/measure-targets.ts). */
+  /** From readTargets (lib/measure-targets.ts): none after the final target. */
   targets: { periodId: string; value: number }[];
 }
 
@@ -643,7 +643,7 @@ export async function createMeasure(benefit: BenefitView, input: MeasureInput) {
   return written;
 }
 
-/** Save a measure and the targets that changed. */
+/** Save a measure and the targets that were added, changed or cleared. */
 export async function updateMeasure(measure: MeasureView, input: MeasureInput) {
   const written = await updateRow("benefit_measures", measure.id, measureFields(input), {
     context: "Saving the measure",
@@ -669,6 +669,14 @@ export async function updateMeasure(measure: MeasureView, input: MeasureInput) {
       })),
     "Saving the targets",
   );
+  const kept = new Set(input.targets.map((target) => target.periodId));
+  for (const periodId of before.keys())
+    if (!kept.has(periodId))
+      await deleteRow(
+        "benefit_measure_targets",
+        { measure_id: measure.id, period_id: periodId },
+        "Saving the targets",
+      );
   return written;
 }
 

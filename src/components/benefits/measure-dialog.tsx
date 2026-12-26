@@ -1,7 +1,9 @@
 // Add or edit a benefit's measure: what is measured, from what baseline, and the target for each
 // measurement period. Without a measure nothing can be recorded against the benefit, and without
-// targets its realisation can't be worked out, so the final target is always needed.
+// targets its realisation can't be worked out, so at least one is needed: the last one filled in is
+// the final target. The form opens on a year of periods and more years can be added.
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useBenefitMutations } from "@/hooks/use-benefits";
-import { readTargets, spreadTargets } from "@/lib/measure-targets";
+import { readTargets, targetWindow } from "@/lib/measure-targets";
 import { todayIso } from "@/lib/today";
 import {
   periodFor,
@@ -81,6 +83,13 @@ export function MeasureDialog({
       return existing ? String(existing.value) : "";
     }),
   );
+  const [shown, setShown] = useState(() =>
+    targetWindow(
+      periods.length,
+      periods.findIndex((period) => period.id === periodFor(periods, todayIso())?.id),
+      targets.flatMap((value, index) => (value === "" ? [] : [index])),
+    ),
+  );
   const [problem, setProblem] = useState("");
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) => {
     setProblem("");
@@ -89,17 +98,15 @@ export function MeasureDialog({
   const pending = createMeasure.isPending || updateMeasure.isPending;
 
   const baseline = form.baseline.trim() === "" ? NaN : Number(form.baseline);
-  const final = targets.at(-1)?.trim() ? Number(targets.at(-1)) : NaN;
-  const even =
-    Number.isFinite(baseline) && Number.isFinite(final)
-      ? spreadTargets(baseline, final, periods.length)
-      : null;
+  // Only the periods on screen: a step never starts in an earlier year that isn't shown.
+  const read = Number.isFinite(baseline)
+    ? readTargets(baseline, targets.slice(shown.start, shown.end))
+    : null;
 
   const save = (event: FormEvent) => {
     event.preventDefault();
     if (!form.name.trim()) return setProblem("Give the measure a name.");
-    if (!Number.isFinite(baseline)) return setProblem("Enter the baseline as a number.");
-    const read = readTargets(baseline, targets);
+    if (!read) return setProblem("Enter the baseline as a number.");
     if (!read.ok) return setProblem(read.message);
     setProblem("");
     const input = {
@@ -112,10 +119,10 @@ export function MeasureDialog({
       measurementMethod: form.method,
       dataSource: form.source,
       dataProvider: form.provider,
-      targets: periods.map((period, index) => ({
-        periodId: period.id,
-        value: read.values[index]!,
-      })),
+      targets: periods.slice(shown.start, shown.end).flatMap((period, at) => {
+        const value = read.values[at];
+        return value === null || value === undefined ? [] : [{ periodId: period.id, value }];
+      }),
     };
     const done = {
       onSuccess: () => {
@@ -189,33 +196,56 @@ export function MeasureDialog({
               <fieldset className="space-y-2">
                 <legend className="text-sm font-medium">Targets</legend>
                 <p className="text-xs text-muted-foreground">
-                  The last one is needed. Leave the others blank to step evenly towards it.
+                  The last one you fill in is the final target, and it holds from then on. Blanks
+                  before it step evenly towards it.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {periods.map((period, index) => (
-                    <Field
-                      key={period.id}
-                      id={`${id}-target-${index}`}
-                      label={
-                        index === periods.length - 1 ? `${period.period} (final)` : period.period
-                      }
-                    >
-                      <Input
+                  {periods.slice(shown.start, shown.end).map((period, at) => {
+                    const index = shown.start + at;
+                    const step = read?.ok ? read.values[at] : null;
+                    return (
+                      <Field
+                        key={period.id}
                         id={`${id}-target-${index}`}
-                        type="number"
-                        step="any"
-                        value={targets[index]}
-                        placeholder={even ? String(even[index]) : ""}
-                        onChange={(event) => {
-                          setProblem("");
-                          setTargets((current) =>
-                            current.map((value, at) => (at === index ? event.target.value : value)),
-                          );
-                        }}
-                      />
-                    </Field>
-                  ))}
+                        label={
+                          read?.ok && read.final === at ? `${period.period} (final)` : period.period
+                        }
+                      >
+                        <Input
+                          id={`${id}-target-${index}`}
+                          type="number"
+                          step="any"
+                          value={targets[index]}
+                          placeholder={step === null || step === undefined ? "" : String(step)}
+                          onChange={(event) => {
+                            setProblem("");
+                            setTargets((current) =>
+                              current.map((value, at) =>
+                                at === index ? event.target.value : value,
+                              ),
+                            );
+                          }}
+                        />
+                      </Field>
+                    );
+                  })}
                 </div>
+                {shown.end < periods.length && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setShown((current) => ({
+                        ...current,
+                        end: Math.min(periods.length, current.end + 4),
+                      }))
+                    }
+                  >
+                    <Plus />
+                    Add another year
+                  </Button>
+                )}
               </fieldset>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id={`${id}-frequency`} label="How often">

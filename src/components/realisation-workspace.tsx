@@ -32,7 +32,10 @@ import {
   filterBenefits,
   getBenefitsInRealisation,
   getMeasurementSchedule,
+  getMeasureActualSeries,
   getPortfolioCurve,
+  periodsInUse,
+  targetAt,
   getValidationQueue,
   type BenefitFilter,
   type ValidationQueueItem,
@@ -83,7 +86,10 @@ function Realisation({ data }: { data: BenefitsData }) {
       return next;
     });
   const scoped = useMemo(() => filterBenefits(data, filter), [data, filter]);
-  const curve = useMemo(() => getPortfolioCurve(scoped, data.periods), [scoped, data.periods]);
+  const curve = useMemo(
+    () => getPortfolioCurve(scoped, periodsInUse(scoped, data.periods, todayIso())),
+    [scoped, data.periods],
+  );
   const schedule = useMemo(
     () => getMeasurementSchedule(scoped).filter((item) => item.state !== "Upcoming"),
     [scoped],
@@ -367,11 +373,9 @@ function Realisation({ data }: { data: BenefitsData }) {
                       {displayUnit(item.measure.unit)}
                     </strong>{" "}
                     against a profile of{" "}
-                    {(
-                      item.measure.targetProfile.find(
-                        (target) => target.period === item.record.period,
-                      )?.value ?? 0
-                    ).toLocaleString("en-GB")}{" "}
+                    {targetAt(item.measure, data.periods, item.record.periodId).toLocaleString(
+                      "en-GB",
+                    )}{" "}
                     {displayUnit(item.measure.unit)}.
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">{item.record.notes}</p>
@@ -529,21 +533,16 @@ function Realisation({ data }: { data: BenefitsData }) {
                 <span>Reported</span>
                 <span>Profile</span>
               </div>
-              {preview.measure.targetProfile.map((target) => (
+              {getMeasureActualSeries(preview.measure, data.periods).map((point) => (
                 <div
-                  key={target.period}
+                  key={point.period}
                   className="grid grid-cols-3 gap-3 border-b py-2.5 text-sm last:border-0"
                 >
-                  <span className="text-muted-foreground">{target.period}</span>
+                  <span className="text-muted-foreground">{point.period}</span>
                   <span className="font-medium">
-                    {[...preview.measure.records]
-                      .reverse()
-                      .find(
-                        (record) => record.period === target.period && record.status !== "Queried",
-                      )
-                      ?.actualValue.toLocaleString("en-GB") ?? "—"}
+                    {point.actual?.toLocaleString("en-GB") ?? "—"}
                   </span>
-                  <span>{target.value.toLocaleString("en-GB")}</span>
+                  <span>{point.target.toLocaleString("en-GB")}</span>
                 </div>
               ))}
             </div>

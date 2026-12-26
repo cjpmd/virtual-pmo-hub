@@ -270,8 +270,7 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
           </div>
         )}
         {benefit.measures.map((measure) => {
-          const display = measure,
-            series = getMeasureActualSeries(display);
+          const series = getMeasureActualSeries(measure, data.periods);
           return (
             <Section
               key={measure.id}
@@ -324,9 +323,9 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
                   <thead>
                     <tr className="border-b">
                       <th className="p-2">Period</th>
-                      {measure.targetProfile.map((target) => (
-                        <th key={target.period} className="p-2">
-                          {target.period}
+                      {series.map((point) => (
+                        <th key={point.period} className="p-2">
+                          {point.period}
                         </th>
                       ))}
                     </tr>
@@ -334,22 +333,17 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
                   <tbody>
                     <tr className="border-b">
                       <th className="p-2">Target</th>
-                      {measure.targetProfile.map((target) => (
-                        <td key={target.period} className="p-2">
-                          {target.value.toLocaleString("en-GB")}
+                      {series.map((point) => (
+                        <td key={point.period} className="p-2">
+                          {point.target.toLocaleString("en-GB")}
                         </td>
                       ))}
                     </tr>
                     <tr>
                       <th className="p-2">Actual</th>
-                      {measure.targetProfile.map((target) => (
-                        <td key={target.period} className="p-2">
-                          {[...display.records]
-                            .reverse()
-                            .find(
-                              (item) => item.period === target.period && item.status !== "Queried",
-                            )
-                            ?.actualValue.toLocaleString("en-GB") ?? "—"}
+                      {series.map((point) => (
+                        <td key={point.period} className="p-2">
+                          {point.actual?.toLocaleString("en-GB") ?? "—"}
                         </td>
                       ))}
                     </tr>

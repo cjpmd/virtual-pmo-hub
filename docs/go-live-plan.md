@@ -1565,6 +1565,25 @@ a login are unaffected. Tests: `supabase/tests/full_test_fixes.sql`, `cross_tena
 only when an organisation is set up (one year) and nothing adds later ones;
 `supabase/tests/benefits_pathway.sql` fails at set-up (its second organisation has no subscription row).
 
+### Benefit periods roll forward (26/12/2026, outside the numbered plan) [DB]
+
+**Built, not applied:** migration `20261226140000_benefit_periods_roll_forward`
+(`docs/sql/benefit-periods.sql`; Chris runs it **after** the front end merges, which works with four or
+more periods). Every organisation had only the four quarters seeded when it was created.
+`private.extend_benefit_periods(org, years_ahead default 2)` continues each organisation's own quarters
+to the end of this year plus two; nightly job `vpmo-extend-benefit-periods` (03:20 UTC), and
+`create_organisation` calls it. `v_benefit_period_values`: planned progress no longer depends on how
+many periods exist (a period without a target holds the latest one before it; a benefit with no targets
+steps evenly over the four quarters of the year it starts in). `v_benefit_realisation` reads the periods
+once instead of five times per benefit (500 benefits: 1.3 s to 0.09 s with JIT off, as on production);
+same figures on every date from an organisation's first period. Front end: the measure form opens on one
+year with "Add another year", and the last target filled in is the final one (`readTargets`,
+`targetWindow`, `lib/measure-targets.ts`); clearing a target deletes it; tables, charts and the approval
+queue hold the last target after it (`targetAt`), and the realisation chart stops at the last period in
+use (`periodsInUse`, `services/benefits-value.ts`). Tests: `supabase/tests/benefit_periods.sql`,
+`lib/measure-targets.test.ts`, `services/benefits-value.test.ts`. Known limit: changing the financial
+year in Settings doesn't move the quarters.
+
 ---
 
 ## Not for Claude Code (me)

@@ -1,5 +1,6 @@
-// A measure's target for each period, from the baseline and the target at the end. Periods left
-// blank get an even step, so a measure always has the full profile its progress is worked out from.
+// A measure's target for each period, from the baseline to the last target entered. A blank before
+// that gets an even step from the target before it; a blank after it stays blank, and the last
+// target holds from then on (as v_benefit_period_values works it out).
 
 /** Rounded to two decimals without trailing noise. */
 const tidy = (value: number) => Math.round(value * 100) / 100;
@@ -11,22 +12,38 @@ export function spreadTargets(baseline: number, final: number, periods: number):
   );
 }
 
-export type TargetsResult = { ok: true; values: number[] } | { ok: false; message: string };
+export type TargetsResult =
+  { ok: true; values: (number | null)[]; final: number } | { ok: false; message: string };
 
 /**
- * What was typed for each period (in order, the last being the final target) as numbers, with
- * blanks filled by the even run. The final target is needed and must differ from the baseline:
- * otherwise there is no change to measure progress against.
+ * What was typed for each period, in order. `final` is the index of the last one filled in: the
+ * target progress is measured against, so it is needed and must differ from the baseline.
  */
 export function readTargets(baseline: number, typed: readonly string[]): TargetsResult {
   const numbers = typed.map((text) => (text.trim() === "" ? null : Number(text)));
   if (numbers.some((value) => value !== null && !Number.isFinite(value)))
     return { ok: false, message: "Enter each target as a number." };
-  const final = numbers.at(-1);
-  if (final === null || final === undefined)
-    return { ok: false, message: "Enter the target for the last period." };
-  if (final === baseline)
+  const final = numbers.reduce<number>((last, value, index) => (value === null ? last : index), -1);
+  if (final < 0) return { ok: false, message: "Enter at least one target." };
+  if (numbers[final] === baseline)
     return { ok: false, message: "The final target must be different from the baseline." };
-  const even = spreadTargets(baseline, final, numbers.length);
-  return { ok: true, values: numbers.map((value, index) => value ?? even[index]!) };
+  const values: (number | null)[] = [...numbers];
+  let from = -1;
+  for (let index = 0; index <= final; index++) {
+    const value = numbers[index];
+    if (value === null || value === undefined) continue;
+    const start = from < 0 ? baseline : numbers[from]!;
+    spreadTargets(start, value, index - from).forEach((step, at) => (values[from + 1 + at] = step));
+    from = index;
+  }
+  return { ok: true, values, final };
+}
+
+/** Periods in the form: whole years of four, from the first target (or this year) onwards. */
+export function targetWindow(count: number, currentIndex: number, targetIndexes: number[]) {
+  const year = (index: number) => Math.floor(index / 4) * 4;
+  const current = year(Math.max(0, currentIndex));
+  const first = targetIndexes.length ? Math.min(...targetIndexes) : current;
+  const last = targetIndexes.length ? Math.max(...targetIndexes) : current;
+  return { start: year(first), end: Math.min(count, year(last) + 4) };
 }
