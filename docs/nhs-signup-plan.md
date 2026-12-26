@@ -1,7 +1,7 @@
 # NHS sign-up: find your organisation, join it or be the first
 
 Approved by Chris 26/12/2026, D1 to D4 as recommended. The directory is `docs/nhs-directory.csv`.
-GL-33 and GL-34 are done (see `docs/go-live-plan.md`); GL-35 and GL-36 are to do, one session each.
+GL-33 to GL-36 are done (see `docs/go-live-plan.md`).
 
 ## What changes for the person signing up
 

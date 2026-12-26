@@ -1602,8 +1602,9 @@ Claims are still confirmed in the SQL editor, with no email, until GL-36.
 
 ### GL-36 NHS claims and keeping the list current [DB, edge function]
 
-**SQL applied (26/12/2026, run by Chris; all 12 functions and the directory on production md5-identical to the
-local build). Screens and edge function built, not merged; deploy `nhs-operator` before merging.** Migration
+**Done, merged (#202) and applied (26/12/2026); `nhs-operator` version 1 deployed first** (byte-identical to the
+repo; its test call read the live NHS register, and a call without a key gets 401). SQL run by Chris; all 12
+functions and the directory on production md5-identical to the local build. No real email sent yet. Migration
 `20261226210000_gl_36_nhs_claims`, run by hand through `docs/sql/gl-36-run-in-sql-editor.sql` (which also adds
 the operator and the Vault secret `nhs_operator_url`). `private.platform_operators` (SQL editor only) lists who runs
 ORMO; every operator RPC also needs a Microsoft or two-step sign-in (hint `operator_sign_in`).
@@ -1728,7 +1729,7 @@ wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
-- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
+- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [x] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
