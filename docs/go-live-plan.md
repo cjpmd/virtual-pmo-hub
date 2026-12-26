@@ -1610,6 +1610,14 @@ request's own workspace; form labels are joined to their fields. Board slides: l
 one line (`oneLine`), programme headlines keep to two lines, and rows always end above the decisions
 band (single-line rows when there are many).
 
+Follow-up (26/12/2026), no database change: Raise risk / Raise issue now show on every off-track
+dependency people can edit, wherever it opens (register, project and programme Dependencies tab, map):
+the form is `components/raise-from-dependency.tsx`, opened by `DependencyPanel` itself. In the register a
+dependency's title opens that panel, with Edit on it (editors used to go straight to the edit form, so
+never saw the buttons). A typed owner nobody has is refused instead of saved as no owner
+(`lib/typed-person.ts`; also the issue raised from an invalidated assumption). The benefits handover
+button says "Complete handover": it never closed the project.
+
 ---
 
 ## Not for Claude Code (me)

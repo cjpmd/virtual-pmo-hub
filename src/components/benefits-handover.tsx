@@ -303,7 +303,7 @@ function Wizard({ project, close, onComplete, data }: WizardProps & { data: Bene
             }}
           >
             <CheckCircle2 />
-            Complete handover and close
+            Complete handover
           </Button>
         </footer>
       </DialogPanel>

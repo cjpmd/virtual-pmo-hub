@@ -6,6 +6,7 @@
 // (single FK each). Endpoint names come from parallel project, programme and milestone reads,
 // because a dependency points at each of those twice (giver and receiver), which would make
 // embedding ambiguous.
+import { formatDate } from "@/lib/format";
 import type {
   DependencyBoundary,
   DependencyEnd,
@@ -531,6 +532,17 @@ export async function updateDependency(
 /** Managers only (RLS). */
 export async function deleteDependencies(ids: string[]) {
   await deleteRows("dependencies", ids, "Deleting the dependency");
+}
+
+/** What the risk or issue form starts with. The owner is left blank when the receiving side has none. */
+export function raidDraft(dependency: ResolvedDependency, kind: "Risk" | "Issue") {
+  const due = formatDate(dependency.requiredBy);
+  return {
+    title: `${dependency.reference}: ${dependency.giverLabel} ${kind === "Risk" ? "may not deliver" : "has not delivered"} by ${due}`,
+    description: `${dependency.description}\n\n${dependency.healthReason}\n\nGiving owner: ${dependency.giver.owner}. Receiving owner: ${dependency.receiver.owner}. Boundary: ${dependency.boundary}.`,
+    owner: dependency.receiver.ownerId ? dependency.receiver.owner : "",
+    dueDate: dependency.requiredBy,
+  };
 }
 
 /**

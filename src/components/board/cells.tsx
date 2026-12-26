@@ -140,8 +140,8 @@ export function CellValue({
   if (column.type === "tags")
     return (
       <div className="flex flex-wrap gap-1">
-        {(Array.isArray(value) ? value : []).map((tag) => (
-          <span key={String(tag)} className="rounded bg-accent px-2 py-0.5 text-xs">
+        {(Array.isArray(value) ? value : []).map((tag, index) => (
+          <span key={`${String(tag)}-${index}`} className="rounded bg-accent px-2 py-0.5 text-xs">
             {String(tag)}
           </span>
         ))}
