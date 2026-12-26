@@ -1563,8 +1563,9 @@ repo. Tests: `supabase/tests/shared_domains.sql`, `cross_tenant.sql` (one case),
 
 ### GL-34 NHS directory: claim and join [DB]
 
-**Built (26/12/2026), not applied:** migration `20261226200000_gl_34_nhs_directory`; Chris runs
-`docs/sql/gl-34-run-in-sql-editor.sql`. Prompt and decisions: `docs/nhs-signup-plan.md`. Private tables, read
+**Done, merged (#200) and applied (26/12/2026):** migration `20261226200000_gl_34_nhs_directory`, run by
+Chris through `docs/sql/gl-34-run-in-sql-editor.sql`; all 11 functions and the directory's rows on production
+md5-identical to the local build, the private tables and helpers closed. Prompt and decisions: `docs/nhs-signup-plan.md`. Private tables, read
 only through functions: `private.nhs_directory` (284 organisations, `docs/nhs-directory.csv`),
 `private.nhs_email_domains` (matched exactly or as a parent domain) and `private.nhs_claims` (one ORMO
 organisation per NHS organisation; `unconfirmed` | `confirmed` | `released`; cascades when an organisation is
@@ -1685,7 +1686,7 @@ wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
-- [x] GL-33 Shared domains  - [ ] GL-34 NHS directory (built, SQL to run)  - [ ] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
+- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [ ] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
