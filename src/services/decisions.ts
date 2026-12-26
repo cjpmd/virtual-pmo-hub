@@ -990,6 +990,68 @@ export async function updateAssumption(
   return updateRow("assumptions", id, fields, { context: "Saving the assumption", lastSeen });
 }
 
+/** Where a new assumption or change request belongs: exactly one of them. */
+export type RecordScope = { projectId: string } | { programmeId: string };
+const scopeColumns = (scope: RecordScope) =>
+  "projectId" in scope ? { project_id: scope.projectId } : { programme_id: scope.programmeId };
+
+export interface NewAssumption {
+  scope: RecordScope;
+  assumption: string;
+  rationale: string;
+  validationDate: string | null;
+  ownerId: string | null;
+}
+
+/** Contributors on the project, or in the programme's workspace (RLS). The reference is given by the database. */
+export async function createAssumption(input: NewAssumption) {
+  if (!input.assumption.trim()) throw new ServiceError("invalid", "Say what is being assumed.");
+  return insertRow(
+    "assumptions",
+    {
+      ...scopeColumns(input.scope),
+      assumption: input.assumption.trim(),
+      rationale: input.rationale.trim() || null,
+      validation_date: input.validationDate,
+      owner_id: input.ownerId,
+    },
+    "Adding the assumption",
+  );
+}
+
+export interface NewChange {
+  scope: RecordScope;
+  title: string;
+  typeId: string;
+  /** Extra cost; negative for a saving. */
+  costImpact: number;
+  /** Extra days; negative when it finishes earlier. */
+  scheduleImpactDays: number;
+  requestedById: string | null;
+}
+
+/** Contributors on the project (RLS). New change requests start as Proposed. */
+export async function createChange(input: NewChange) {
+  if (!input.title.trim()) throw new ServiceError("invalid", "Give the change request a title.");
+  if (!input.typeId) throw new ServiceError("invalid", "Choose the type of change.");
+  if (!Number.isFinite(input.costImpact))
+    throw new ServiceError("invalid", "Enter the cost impact as a number.");
+  if (!Number.isInteger(input.scheduleImpactDays))
+    throw new ServiceError("invalid", "Enter the schedule impact as a whole number of days.");
+  return insertRow(
+    "change_requests",
+    {
+      ...scopeColumns(input.scope),
+      title: input.title.trim(),
+      type_id: input.typeId,
+      cost_impact: input.costImpact,
+      schedule_impact_days: input.scheduleImpactDays,
+      requested_by_id: input.requestedById,
+    },
+    "Raising the change request",
+  );
+}
+
 /** Raise an issue from an invalidated assumption, in the assumption's scope, and link it. */
 export async function raiseIssueFromAssumption(input: {
   assumption: ResolvedAssumption;

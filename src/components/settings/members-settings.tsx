@@ -68,6 +68,7 @@ import {
 import { errorMessage } from "@/services/service-error";
 import { orgDisplayNames, useSettings } from "@/services/settings";
 import type { Workspace } from "@/services/workspaces";
+import { NhsRequestNote } from "./nhs-request-note";
 import { SettingsCard } from "./settings-shell";
 
 const selectClass = "h-8 rounded-md border border-input bg-background px-2 text-sm";
@@ -790,7 +791,7 @@ function JoinRequestsCard() {
   return (
     <SettingsCard
       title="Requests to join"
-      description="People who signed in with your organisation's email domain or Microsoft account and asked to join."
+      description="People who asked to join. Nobody gets in until you approve them."
     >
       <ul className="divide-y rounded-md border">
         {requests.data.map((request) => (
@@ -799,9 +800,14 @@ function JoinRequestsCard() {
               <p className="text-sm font-medium">{request.name}</p>
               <p className="break-all text-xs text-muted-foreground">
                 {request.email} ·{" "}
-                {request.matchedBy === "entra_tenant" ? "Microsoft account" : "email domain"} ·{" "}
-                {formatDate(request.createdAt.slice(0, 10), settings)}
+                {request.viaNhsDirectory
+                  ? "NHS email"
+                  : request.matchedBy === "entra_tenant"
+                    ? "Microsoft account"
+                    : "email domain"}{" "}
+                · {formatDate(request.createdAt.slice(0, 10), settings)}
               </p>
+              {request.viaNhsDirectory && <NhsRequestNote />}
               {(request.newWorkspaceName || request.workspaceName) && (
                 <p className="mt-1 text-sm">
                   {request.newWorkspaceName ? (
@@ -1051,6 +1057,13 @@ function JoinSettingsCard() {
                         {domain.kind === "entra_tenant"
                           ? `Microsoft tenant ${domain.value}`
                           : `@${domain.value}`}
+                        {domain.shared && (
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            Shared by many organisations, so it can't be used to ask to join.
+                            {domain.kind === "entra_tenant" &&
+                              " It still works for Require Microsoft sign-in."}
+                          </span>
+                        )}
                       </span>
                       <Button
                         size="sm"
@@ -1090,7 +1103,8 @@ function JoinSettingsCard() {
               <p className="mt-2 text-xs text-muted-foreground">
                 You can add only the domain of your own confirmed email address, or the Microsoft
                 organisation you signed in with, which proves your organisation controls it.
-                Personal addresses (Gmail, Outlook.com and similar) can't be added.
+                Personal addresses (Gmail, Outlook.com and similar) and addresses shared across
+                organisations (such as nhs.net) can't be added: invite people by email instead.
               </p>
             </div>
           </div>
@@ -1155,6 +1169,13 @@ function MicrosoftSignInCard() {
                   {tenants.length === 1 ? "this organisation" : "one of these organisations"} to
                   change this. Microsoft {tenants.length === 1 ? "tenant" : "tenants"}:{" "}
                   {tenants.map((tenant) => tenant.value).join(", ")}.
+                </p>
+              )}
+              {tenants.some((tenant) => tenant.shared) && (
+                <p className="rounded-md border border-health-warn/40 bg-health-warn/10 p-3 text-xs">
+                  This Microsoft account system is shared by many organisations. Someone who moves
+                  to another one keeps their Microsoft account, so remove leavers under Members as
+                  well.
                 </p>
               )}
             </div>

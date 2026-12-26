@@ -4,13 +4,13 @@
 // shown here for context and never added to the benefit's measured realisation, which stays what
 // its measures record; no screen or report adds the two together. Shown only while the
 // 'efficiency' module is on.
+import { inSentence } from "@/services/settings";
 import { Link } from "@tanstack/react-router";
 import { STAGE_LABELS, financialYearLabel } from "@/data/efficiency";
 import { useEfficiencySchemes } from "@/hooks/use-efficiency";
 import { useFormat } from "@/lib/format";
 import { useModule, useModuleTerm } from "@/lib/modules";
 import type { EfficiencyScheme } from "@/services/efficiency";
-import { midSentence } from "@/data/sector-packs";
 
 export function BenefitSchemesPanel({ benefitId }: { benefitId: string }) {
   const enabled = useModule("efficiency");
@@ -29,7 +29,7 @@ export function BenefitSchemesPanel({ benefitId }: { benefitId: string }) {
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Savings for {financialYearLabel(year, startMonth)}. They are counted in the{" "}
-        {midSentence(term("efficiency.programme"))}, not added to this benefit's realisation, so
+        {inSentence(term("efficiency.programme"))}, not added to this benefit's realisation, so
         nothing is counted twice.
       </p>
       <div className="mt-4 overflow-x-auto rounded-md border">

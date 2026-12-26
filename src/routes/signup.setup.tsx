@@ -20,8 +20,11 @@ import { seedSampleData } from "@/services/sample-data";
 import { acceptTerms } from "@/services/terms";
 import { errorMessage } from "@/services/service-error";
 import { cn } from "@/lib/utils";
+import { looksLikeNhsEmail } from "@/lib/nhs-search";
 import { orgFromDomain } from "@/lib/org-name";
 import { JoinOrganisation } from "@/components/auth/join-organisation";
+import { NhsSignup } from "@/components/auth/nhs-signup";
+import { useMyNhsRequests } from "@/hooks/use-nhs-requests";
 import { findJoinableOrganisations } from "@/services/members";
 import { defaultLifecyclePhases } from "@/data/lifecycle";
 import { financialYearStartFor, sectors, type Sector } from "@/data/sectors";
@@ -90,7 +93,10 @@ function Setup({ userId, email }: { userId: string; email: string }) {
     refetchInterval: (query) =>
       query.state.data?.some((org) => org.requestStatus === "pending") ? 30_000 : false,
   });
-  const waiting = !!joinable.data?.some((org) => org.requestStatus === "pending");
+  // GL-35: a request to an NHS organisation picked from the directory.
+  const nhsRequests = useMyNhsRequests(userId);
+  const waiting =
+    !!joinable.data?.some((org) => org.requestStatus === "pending") || !!nhsRequests.data?.length;
   // Own key: qk.memberships holds the organisation provider's { profile, organisations } shape.
   const memberships = useQuery({
     queryKey: [...qk.memberships(userId), "signup"],
@@ -102,15 +108,20 @@ function Setup({ userId, email }: { userId: string; email: string }) {
   const domain = email.split("@")[1] ?? "";
   const [step, setStep] = useState(0);
   const [another, setAnother] = useState(false);
-  const [suggestedName] = useState(() => orgFromDomain(domain));
+  // An NHS address says nothing about which organisation (nhs.net is everyone's).
+  const nhsEmail = looksLikeNhsEmail(email);
+  const [suggestedName] = useState(() => (nhsEmail ? "" : orgFromDomain(domain)));
   const [name, setName] = useState(suggestedName);
   const [region, setRegion] = useState<"uk" | "eu">("uk");
   const [currency, setCurrency] = useState<"GBP" | "EUR">("GBP");
-  const [sector, setSector] = useState<Sector | null>(null);
+  const [sector, setSector] = useState<Sector | null>(nhsEmail ? "public_sector" : null);
   // NHS-0: "NHS" is the public-sector defaults plus the NHS pack, applied after creation.
-  const [nhsPack, setNhsPack] = useState(false);
+  const [nhsPack, setNhsPack] = useState(nhsEmail);
+  // GL-35: finding their NHS organisation. Null until they choose: a waiting request opens it.
+  const [findingNhs, setFindingNhs] = useState<boolean | null>(null);
+  const [nhsCreated, setNhsCreated] = useState(false);
   const [packResult, setPackResult] = useState<string | null>(null);
-  const [fyStart, setFyStart] = useState(8);
+  const [fyStart, setFyStart] = useState(nhsEmail ? 4 : 8);
   // GL-9: off by default. The organisation is created first; sample data is added after it.
   const [withSample, setWithSample] = useState(false);
   const [sampleResult, setSampleResult] = useState<"added" | string | null>(null);
@@ -163,10 +174,10 @@ function Setup({ userId, email }: { userId: string; email: string }) {
       setStep(4);
     },
   });
-  const steps = ["Organisation", "Sector", "Region and money", "Lifecycle", "Get started"];
+  const steps = ["Sector", "Organisation", "Region and money", "Lifecycle", "Get started"];
   const sel = "h-9 w-full rounded-md border bg-background px-2 text-sm";
 
-  if (memberships.isPending || joinable.isPending)
+  if (memberships.isPending || joinable.isPending || nhsRequests.isPending)
     return <Splash label="Checking your organisations…" />;
   // Demo viewers count as having no organisation of their own yet.
   const existing = (memberships.data ?? []).filter((item) => !item.isDemo);
@@ -186,6 +197,43 @@ function Setup({ userId, email }: { userId: string; email: string }) {
           </Button>
         </div>
       </CentredCard>
+    );
+
+  // GL-35: NHS people pick their organisation from the directory, then join it or set it up.
+  if (step < 4 && (findingNhs ?? !!nhsRequests.data?.length))
+    return (
+      <div className="grid min-h-screen place-items-center bg-muted/40 p-4 sm:p-6">
+        <div className="w-full min-w-0 max-w-2xl rounded-xl border border-border/70 bg-card p-5 shadow-sm sm:p-8">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-primary">
+            Find your NHS organisation
+          </p>
+          <NhsSignup
+            userId={userId}
+            email={email}
+            requests={nhsRequests.data ?? []}
+            onCreated={(created) => {
+              setName(created);
+              setNhsCreated(true);
+              setStep(4);
+              void queryClient.invalidateQueries({ queryKey: qk.memberships(userId) });
+            }}
+            onNotListed={() => {
+              chooseSector("public_sector", true);
+              setFindingNhs(false);
+              setStep(1);
+            }}
+            onBack={() => {
+              setFindingNhs(false);
+              setStep(0);
+            }}
+            onCheckAccess={() => {
+              void memberships.refetch();
+              void nhsRequests.refetch();
+            }}
+          />
+          <p className="mt-6 break-all text-xs text-muted-foreground">Signed in as {email}.</p>
+        </div>
+      </div>
     );
 
   // GL-32: their organisation is already here: join a team, start one, or (on request) set up a
@@ -215,9 +263,9 @@ function Setup({ userId, email }: { userId: string; email: string }) {
     <div className="grid min-h-screen place-items-center bg-muted/40 p-6">
       <div className="w-full max-w-2xl rounded-xl border border-border/70 bg-card p-8 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-          Set up your organisation · about 2 minutes
+          Set up your organisation{!nhsCreated && " · about 2 minutes"}
         </p>
-        <ol className="mt-4 flex flex-wrap gap-2 text-xs">
+        <ol className={cn("mt-4 flex flex-wrap gap-2 text-xs", nhsCreated && "hidden")}>
           {steps.map((label, i) => (
             <li
               key={label}
@@ -238,27 +286,6 @@ function Setup({ userId, email }: { userId: string; email: string }) {
 
         <div className="mt-6 min-h-56 space-y-4">
           {step === 0 && (
-            <>
-              <h1 className="text-2xl font-semibold">Name your organisation</h1>
-              <p className="text-sm text-muted-foreground">
-                {suggestedName && "Suggested from your email address. "}Colleagues see this name
-                when you invite them.
-              </p>
-              <label className="block text-sm">
-                Organisation name
-                <Input className="mt-1" value={name} onChange={(e) => setName(e.target.value)} />
-              </label>
-              <p className="text-xs text-muted-foreground">
-                Signed in as {email}. You'll be the organisation's admin, with a 14-day free trial
-                (no card needed). Invited by a colleague? Ask them to add you instead, or{" "}
-                <Link to="/auth/demo" className="text-primary hover:underline">
-                  view the demo
-                </Link>
-                .
-              </p>
-            </>
-          )}
-          {step === 1 && (
             <>
               <h1 className="text-2xl font-semibold">Your sector</h1>
               <p className="text-sm text-muted-foreground">
@@ -299,6 +326,27 @@ function Setup({ userId, email }: { userId: string; email: string }) {
                   </p>
                 </button>
               </div>
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <h1 className="text-2xl font-semibold">Name your organisation</h1>
+              <p className="text-sm text-muted-foreground">
+                {suggestedName && "Suggested from your email address. "}Colleagues see this name
+                when you invite them.
+              </p>
+              <label className="block text-sm">
+                Organisation name
+                <Input className="mt-1" value={name} onChange={(e) => setName(e.target.value)} />
+              </label>
+              <p className="text-xs text-muted-foreground">
+                Signed in as {email}. You'll be the organisation's admin, with a 14-day free trial
+                (no card needed). Invited by a colleague? Ask them to add you instead, or{" "}
+                <Link to="/auth/demo" className="text-primary hover:underline">
+                  view the demo
+                </Link>
+                .
+              </p>
             </>
           )}
           {step === 2 && (
@@ -414,6 +462,12 @@ function Setup({ userId, email }: { userId: string; email: string }) {
                   ? "Your organisation has a sample portfolio to explore. Remove it in Settings › Data when you're ready."
                   : "Your organisation is empty: add a portfolio, programmes and projects."}
               </p>
+              {nhsCreated && (
+                <p className="rounded-md border bg-muted/40 p-3 text-sm">
+                  We check the first person from each NHS organisation. You don't need to wait: you
+                  can start work now.
+                </p>
+              )}
               {sampleResult && sampleResult !== "added" && (
                 <p
                   role="alert"
@@ -454,14 +508,22 @@ function Setup({ userId, email }: { userId: string; email: string }) {
             disabled={
               (step === 0 && !(separate && joinable.data?.length)) || step === 4 || create.isPending
             }
-            onClick={() => (step === 0 ? setSeparate(false) : setStep((s) => s - 1))}
+            onClick={() => {
+              if (step === 0) return setSeparate(false);
+              // GL-35: back from "My organisation isn't listed" returns to the search.
+              if (step === 1 && nhsPack) setFindingNhs(true);
+              setStep((s) => s - 1);
+            }}
           >
             Back
           </Button>
           {step < 3 && (
             <Button
-              disabled={!name.trim() || (step === 1 && !sector)}
-              onClick={() => setStep((s) => s + 1)}
+              disabled={step === 0 ? !sector : !name.trim()}
+              onClick={() => {
+                if (step === 0 && nhsPack) return setFindingNhs(true);
+                setStep((s) => s + 1);
+              }}
             >
               Continue
             </Button>

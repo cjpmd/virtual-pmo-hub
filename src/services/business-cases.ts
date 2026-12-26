@@ -606,6 +606,22 @@ export async function uploadCaseDocument(businessCaseId: string, file: File) {
   return row.id;
 }
 
+/** PMO and admins: decide a submitted version that no approval route covers. */
+export async function decideBusinessCase(
+  versionId: string,
+  decision: "approved" | "rejected",
+  comment: string,
+) {
+  unwrap(
+    await supabase.rpc("decide_business_case", {
+      p_version_id: versionId,
+      p_decision: decision,
+      p_comment: comment,
+    }),
+    decision === "approved" ? "Approving the business case" : "Rejecting the business case",
+  );
+}
+
 /** Upload (or retry) the file for an existing documents row. */
 export async function uploadFile(storagePath: string, file: File) {
   checkDocumentFile(file);

@@ -207,7 +207,7 @@ export function ArchiveDialog({
           <DialogTitle>Archive {kind}</DialogTitle>
           <DialogDescription>
             “{name}” will be removed from every list, report and roll-up. It is kept in the database
-            for audit, and an administrator can restore it. Close it instead if it should still
+            for audit, and can be restored in Settings › Data. Close it instead if it should still
             count in reports.
           </DialogDescription>
         </DialogHeader>

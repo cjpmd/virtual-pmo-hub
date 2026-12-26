@@ -418,7 +418,11 @@ export function BusinessCasePage({
           <BenefitsTable owner={owner} version={version} editable={editable} />
         </div>
         <div className="space-y-5">
-          <ApprovalRoutePanel owner={owner} version={version} />
+          <ApprovalRoutePanel
+            owner={owner}
+            version={version}
+            workspaceId={businessCase.workspaceId}
+          />
           {"projectId" in owner && (
             <CaseBaselinePanel
               projectId={owner.projectId}
@@ -725,6 +729,24 @@ function OptionDialog({
   const [whole, setWhole] = useState(initial.wholeLifeCost?.toString() ?? "");
   const [delivery, setDelivery] = useState(initial.deliveryCost?.toString() ?? "");
   const [bias, setBias] = useState(initial.optimismBiasPct?.toString() ?? "");
+  const [problem, setProblem] = useState("");
+  const submit = () => {
+    const found =
+      (!form.name.trim() && "Give the option a name.") ||
+      ([whole, delivery].some((text) => !Number.isFinite(Number(text))) &&
+        "Enter each cost as a number, without commas or a currency sign.") ||
+      (fiveCase &&
+        !(Number(bias) >= 0 && Number(bias) <= 200) &&
+        "Optimism bias is a percentage from 0 to 200.");
+    if (found) return setProblem(found);
+    setProblem("");
+    onSave({
+      ...form,
+      wholeLifeCost: moneyInput(whole),
+      deliveryCost: moneyInput(delivery),
+      ...(fiveCase && { optimismBiasPct: moneyInput(bias) }),
+    });
+  };
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
@@ -814,21 +836,16 @@ function OptionDialog({
             </>
           )}
         </div>
+        {problem && (
+          <p role="alert" className="text-sm text-destructive">
+            {problem}
+          </p>
+        )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            disabled={saving}
-            onClick={() =>
-              onSave({
-                ...form,
-                wholeLifeCost: moneyInput(whole),
-                deliveryCost: moneyInput(delivery),
-                ...(fiveCase && { optimismBiasPct: moneyInput(bias) }),
-              })
-            }
-          >
+          <Button disabled={saving} onClick={submit}>
             Save
           </Button>
         </DialogFooter>
@@ -839,10 +856,10 @@ function OptionDialog({
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1.5">
-      <Label className="text-xs">{label}</Label>
+    <label className="grid gap-1.5">
+      <span className="text-xs font-medium leading-none">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
 

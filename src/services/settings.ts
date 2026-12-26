@@ -169,6 +169,12 @@ export const term = (key: TermKey, settings = getSettings()) =>
   settings.terminology.terms[key] ?? key;
 export const lowerTerm = (key: TermKey, settings = getSettings()) =>
   term(key, settings).toLowerCase();
+/** A term inside a sentence: lower case, keeping acronyms such as CIP, BAF or QIA. */
+export const inSentence = (words: string) =>
+  words
+    .split(" ")
+    .map((word) => (/[A-Z].*[A-Z]/.test(word) ? word : word.toLowerCase()))
+    .join(" ");
 export function useTerm() {
   const settings = useSettings();
   return (key: TermKey) => term(key, settings);

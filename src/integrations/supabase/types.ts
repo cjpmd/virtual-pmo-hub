@@ -9625,6 +9625,7 @@ export type Database = {
           matched_by: string
           message: string | null
           new_workspace_name: string | null
+          nhs_key: string | null
           notified_at: string | null
           organisation_id: string
           profile_id: string
@@ -9645,6 +9646,7 @@ export type Database = {
           matched_by: string
           message?: string | null
           new_workspace_name?: string | null
+          nhs_key?: string | null
           notified_at?: string | null
           organisation_id: string
           profile_id: string
@@ -9664,6 +9666,7 @@ export type Database = {
           matched_by?: string
           message?: string | null
           new_workspace_name?: string | null
+          nhs_key?: string | null
           notified_at?: string | null
           organisation_id?: string
           profile_id?: string
@@ -21362,6 +21365,14 @@ export type Database = {
             }
             Returns: string
           }
+      create_nhs_organisation: {
+        Args: {
+          p_first_workspace: string
+          p_key: string
+          p_terms_version: string
+        }
+        Returns: string
+      }
       create_partner_invite: {
         Args: { p_access?: string; p_email: string; p_programme: string }
         Returns: Json
@@ -21387,6 +21398,38 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "approval_steps"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      decide_business_case: {
+        Args: { p_comment?: string; p_decision: string; p_version_id: string }
+        Returns: {
+          appraisal_years: number
+          business_case_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decision_id: string | null
+          discount_rate: number
+          funding_requested: number | null
+          id: string
+          organisation_id: string
+          preferred_option_id: string | null
+          price_base_year: number | null
+          recorded_by: string | null
+          stage: string
+          status: Database["public"]["Enums"]["business_case_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          version: number
+          whole_life_cost: number | null
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_case_versions"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -21798,6 +21841,30 @@ export type Database = {
           workspace_id: string
         }[]
       }
+      nhs_directory_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          also_known_as: string[]
+          area: string
+          confirmed: boolean
+          is_member: boolean
+          key: string
+          kind: string
+          name: string
+          nation: string
+          on_ormo: boolean
+          request_status: string
+          takes_requests: boolean
+        }[]
+      }
+      nhs_joinable_workspaces: {
+        Args: { p_key: string }
+        Returns: {
+          description: string
+          name: string
+          workspace_id: string
+        }[]
+      }
       org_member_security: {
         Args: { p_organisation_id: string }
         Returns: {
@@ -21851,6 +21918,10 @@ export type Database = {
         Returns: boolean
       }
       partner_invite_preview: { Args: { p_token: string }; Returns: Json }
+      people_without_project_access: {
+        Args: { p_project: string }
+        Returns: string[]
+      }
       pending_approval_reminders: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -22247,6 +22318,15 @@ export type Database = {
         Args: { p_message?: string; p_organisation_id: string }
         Returns: string
       }
+      request_to_join_nhs: {
+        Args: {
+          p_key: string
+          p_message?: string
+          p_new_workspace_name?: string
+          p_workspace_id?: string
+        }
+        Returns: string
+      }
       request_to_join_team: {
         Args: {
           p_message?: string
@@ -22543,6 +22623,10 @@ export type Database = {
       set_two_step_required: {
         Args: { p_organisation_id: string; p_required: boolean }
         Returns: undefined
+      }
+      shared_join_domain_ids: {
+        Args: { p_organisation_id: string }
+        Returns: string[]
       }
       share_project: {
         Args: {

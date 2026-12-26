@@ -145,7 +145,7 @@ function ProgrammeBody({ programme }: { programme: ProgrammeSummary }) {
           title={programme.name}
           description={programme.description ?? ""}
           health={
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
               <HealthPill health={programme.health} />
               <ArchivedWorkspaceBadge workspaceId={programme.workspaceId} />
               <SampleBadge kind="programme" id={programme.id} />
@@ -347,7 +347,11 @@ function ProgrammeBody({ programme }: { programme: ProgrammeSummary }) {
       )}
       {tab === "decisions" && <ProgrammeDecisions programmeId={programme.id} />}
       {tab === "assumptions" && (
-        <AssumptionsWorkspace scope={{ programmeId: programme.id }} compact />
+        <AssumptionsWorkspace
+          scope={{ programmeId: programme.id }}
+          compact
+          canRaise={canAddDependency}
+        />
       )}
 
       {tab === "financials" && <RollupFinancials scope={{ programmeId: programme.id }} />}

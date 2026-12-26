@@ -10,8 +10,8 @@ export const qk = {
   memberships: (userId: string) => ["me", userId, "memberships"] as const,
   /** Organisations the signed-in user may ask to join (work package 2.1). */
   joinable: (userId: string) => ["me", userId, "joinable"] as const,
-  joinableWorkspaces: (userId: string, orgId: string) =>
-    ["me", userId, "joinable", orgId, "workspaces"] as const,
+  /** The NHS directory with what this person may see of it (GL-35). */
+  nhsDirectory: (userId: string) => ["me", userId, "nhs-directory"] as const,
 
   org: (orgId: string) => ["org", orgId] as const,
 
@@ -123,6 +123,8 @@ export const qk = {
     ["org", orgId, "programme-note", programmeId] as const,
   dependencyLayout: (orgId: string) => ["org", orgId, "dependency-layout"] as const,
   lessons: (orgId: string) => ["org", orgId, "lessons"] as const,
+  peopleWithoutAccess: (orgId: string, projectId: string) =>
+    ["org", orgId, "projects", "people-without-access", projectId] as const,
   issuedTasks: (orgId: string) => ["org", orgId, "projects", "issued-tasks"] as const,
   /** GL-9: ids of the sample records (projects, registers), for the Sample chip. */
   sampleIds: (orgId: string) => ["org", orgId, "sample-ids"] as const,

@@ -328,7 +328,7 @@ function Milestones({
           icon="budget"
         />
       </div>
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <MilestoneList title="Recently completed" items={recent} />
         <MilestoneList title="Due in the next 30 days" items={upcoming} />
       </div>
@@ -340,7 +340,7 @@ function Milestones({
           navigate({ to: "/delivery/milestones", search: id ? { focus: id } : {}, replace: true })
         }
       />
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <section className="rounded-lg border border-border/70 bg-card p-5 shadow-sm">
           <div className="flex items-center gap-2">
             <History className="size-4 text-primary" />

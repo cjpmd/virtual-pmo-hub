@@ -13,7 +13,7 @@ import { DecisionPanel } from "@/components/decision-panel";
 import { KpiCard, PageHeader } from "@/components/pmo-ui";
 import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { getValidationQueue } from "@/services/benefits-value";
+import { getValidationQueue, targetAt } from "@/services/benefits-value";
 import { useBenefits } from "@/hooks/use-benefits";
 import { useBenefitMutations } from "@/hooks/use-benefits";
 import { usePathway, usePathwayMutations } from "@/hooks/use-pathway";
@@ -236,9 +236,11 @@ function Page() {
         <div className="divide-y">
           {queue.map((item) => {
             const outcome = item.record.status === "Submitted" ? undefined : item.record.status;
-            const profile =
-              item.measure.targetProfile.find((target) => target.period === item.record.period)
-                ?.value ?? 0;
+            const profile = targetAt(
+              item.measure,
+              benefits.data?.periods ?? [],
+              item.record.periodId,
+            );
             return (
               <div key={item.record.id} className="grid gap-3 p-5 lg:grid-cols-[1fr_auto]">
                 <div>

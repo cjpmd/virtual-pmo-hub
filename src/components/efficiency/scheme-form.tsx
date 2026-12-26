@@ -2,6 +2,7 @@
 // moves happen on the board and the scheme page (they go through the database's stage check), and
 // values through the phasing grid. Links to a project, programme or benefit are limited to the
 // scheme's workspace, as the database's composite keys require.
+import { inSentence } from "@/services/settings";
 import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,6 @@ import { useFormat } from "@/lib/format";
 import { useModuleTerm } from "@/lib/modules";
 import { atLeast } from "@/services/auth";
 import type { EfficiencyScheme, SchemeEdit, SchemeOptions } from "@/services/efficiency";
-import { midSentence } from "@/data/sector-packs";
 
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
@@ -130,7 +130,7 @@ export function SchemeFormSheet({
       <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>
-            {scheme ? `Edit ${scheme.ref}` : `New ${midSentence(term("efficiency.scheme"))}`}
+            {scheme ? `Edit ${scheme.ref}` : `New ${inSentence(term("efficiency.scheme"))}`}
           </SheetTitle>
           <SheetDescription>
             {scheme

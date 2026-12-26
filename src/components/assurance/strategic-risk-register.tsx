@@ -1,6 +1,7 @@
 // Board assurance (NHS-1): the strategic risk register (BAF). Organisation-wide: every member
 // reads it; organisation PMO and admins add and edit while the 'assurance' module is on (RLS
 // enforces both). Scores, bands, appetite and trend come from v_strategic_risks.
+import { inSentence } from "@/services/settings";
 import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -25,7 +26,6 @@ import {
 } from "@/services/strategic-risks";
 import { ScoreChip, TrendMark } from "./assurance-ui";
 import { StrategicRiskSheet } from "./strategic-risk-sheet";
-import { midSentence } from "@/data/sector-packs";
 
 export function StrategicRiskRegister() {
   const enabled = useModule("assurance");
@@ -192,7 +192,7 @@ function Register({ rows, options }: { rows: StrategicRiskView[]; options: Assur
           canEdit && (
             <ReadOnlyTip readOnly={!writable}>
               <Button disabled={!writable} onClick={() => setOpen("new")}>
-                <Plus className="size-4" /> New {midSentence(term("assurance.strategicRisk"))}
+                <Plus className="size-4" /> New {inSentence(term("assurance.strategicRisk"))}
               </Button>
             </ReadOnlyTip>
           )
@@ -222,7 +222,7 @@ function Register({ rows, options }: { rows: StrategicRiskView[]; options: Assur
         <DataTable rows={visible} columns={columns} rowKey={(row) => row.id} onRowClick={setOpen} />
       ) : (
         <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-          No {midSentence(term("assurance.strategicRisk"))}s yet.
+          No {inSentence(term("assurance.strategicRisk"))}s yet.
           {canEdit && " Add the first one with the button above."}
         </p>
       )}

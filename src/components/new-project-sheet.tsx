@@ -234,13 +234,14 @@ export function NewProjectSheet({ open, onOpenChange, onCreated }: NewProjectShe
                   ))}
                 </select>
               </Field>
-              <div className="sm:col-span-2 space-y-2">
-                <Label>Project tier</Label>
+              <div role="group" aria-label="Project tier" className="sm:col-span-2 space-y-2">
+                <span className="block text-sm font-medium leading-none">Project tier</span>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {tiers.map((item) => (
                     <button
                       key={item.tier}
                       type="button"
+                      aria-pressed={tier === item.tier}
                       onClick={() => setTier(item.tier)}
                       className={cn(
                         "rounded-md border p-3 text-left transition-colors",
@@ -475,13 +476,13 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-2">
-      <Label>
+    <label className="block space-y-2">
+      <span className="block text-sm font-medium leading-none">
         {label}
         {required && <span className="text-destructive"> *</span>}
-      </Label>
+      </span>
       {children}
-    </div>
+    </label>
   );
 }
 function Choice({

@@ -4,6 +4,7 @@
 // value by stage; and the schemes off track. Every figure comes from the database
 // (public.efficiency_summary and the "schemes at risk" report block's function); this only lays
 // them out.
+import { inSentence } from "@/services/settings";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ChartCard, LegendItem } from "@/components/charts/chart-card";
@@ -24,7 +25,6 @@ import { useEfficiencySummary, useSchemesAtRisk } from "@/hooks/use-efficiency";
 import { useFormat } from "@/lib/format";
 import { useModuleTerm } from "@/lib/modules";
 import { monthLabel, reasonText } from "@/features/reports/blocks/catalogue/efficiency";
-import { midSentence } from "@/data/sector-packs";
 
 export function EfficiencyDashboard({
   year,
@@ -170,11 +170,11 @@ function DashboardBody({
 
       <div className="grid gap-4 xl:grid-cols-2">
         <MeasureTable
-          caption={`By ${midSentence(term("orgUnit"))}`}
+          caption={`By ${inSentence(term("orgUnit"))}`}
           firstHeader={term("orgUnit")}
           rows={summary.byUnit.map((u) => ({
             key: u.key ?? "",
-            name: u.key ?? `No ${midSentence(term("orgUnit"))}`,
+            name: u.key ?? `No ${inSentence(term("orgUnit"))}`,
             schemes: u.schemes,
             target: u.target,
             plan: u.plan,
@@ -216,7 +216,7 @@ function DashboardBody({
           ))}
           {!summary.byStage.length && (
             <li className="text-sm text-muted-foreground">
-              No {midSentence(term("efficiency.schemePlural"))} yet.
+              No {inSentence(term("efficiency.schemePlural"))} yet.
             </li>
           )}
         </ul>

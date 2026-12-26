@@ -3,6 +3,7 @@
 // Secrets: STRIPE_SECRET_KEY, optional APP_URL. SUPABASE_* are provided by the platform.
 import Stripe from "npm:stripe@16.12.0";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { customerForCheckout } from "../_shared/stripe-customer.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -107,19 +108,21 @@ Deno.serve(async (req) => {
       return json({ error: "Billing is not configured yet. Please try again later.", code: "price_not_found" }, 500);
     }
 
-    let customerId = sub?.stripe_customer_id ?? null;
-    if (!customerId) {
-      const customer = await stripe.customers.create(
-        { name: org.name, email: user.email ?? undefined, metadata: { organisation_id: organisationId } },
-        { idempotencyKey: `customer-${organisationId}` },
-      );
-      customerId = customer.id;
-      const write = sub
-        ? admin.from("organisation_subscriptions").update({ stripe_customer_id: customerId }).eq("organisation_id", organisationId)
-        : admin.from("organisation_subscriptions").insert({ organisation_id: organisationId, stripe_customer_id: customerId });
-      const { error } = await write;
-      if (error) throw error;
-    }
+    const { id: customerId, replaced } = await customerForCheckout(organisationId, sub?.stripe_customer_id, {
+      retrieve: (id) => stripe.customers.retrieve(id),
+      create: (idempotencyKey) =>
+        stripe.customers.create(
+          { name: org.name, email: user.email ?? undefined, metadata: { organisation_id: organisationId } },
+          { idempotencyKey },
+        ),
+      save: async (id) => {
+        const { error } = sub
+          ? await admin.from("organisation_subscriptions").update({ stripe_customer_id: id }).eq("organisation_id", organisationId)
+          : await admin.from("organisation_subscriptions").insert({ organisation_id: organisationId, stripe_customer_id: id });
+        if (error) throw error;
+      },
+    });
+    if (replaced) console.warn("create-checkout-session: customer not in Stripe, replaced", { organisationId, replaced, customerId });
 
     // Keep the rest of a free trial: billing starts when the trial would have ended
     // (Stripe needs a trial end at least 48 hours away). Only for first-time subscribers.

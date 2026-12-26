@@ -286,6 +286,7 @@ export function TaskPanel({
                   )}
                 </button>
                 <input
+                  aria-label="Checklist item"
                   value={c.label}
                   onChange={(e) =>
                     setChecklist(
@@ -322,6 +323,7 @@ export function TaskPanel({
               <input
                 value={newItem}
                 onChange={(e) => setNewItem(e.target.value)}
+                aria-label="Add a checklist item"
                 placeholder="Add an item"
                 className="flex-1 bg-transparent text-sm"
               />

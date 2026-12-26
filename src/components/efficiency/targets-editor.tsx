@@ -2,6 +2,7 @@
 // organisational unit, with the gap to target for the plan, risk-adjusted plan, forecast outturn
 // and actuals from public.efficiency_summary. Workspace PMO and admins edit (the database refuses
 // anyone else); everyone else sees the table read-only.
+import { inSentence } from "@/services/settings";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ReadOnlyTip } from "@/components/org-access-banner";
@@ -17,7 +18,6 @@ import { useOrgWritable } from "@/hooks/use-org-access";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { useFormat } from "@/lib/format";
 import { useModuleTerm } from "@/lib/modules";
-import { midSentence } from "@/data/sector-packs";
 
 const WHOLE = "";
 
@@ -256,7 +256,7 @@ export function EfficiencyTargetsEditor({
       )}
       <p className="text-xs text-muted-foreground">
         A workspace's target is its whole-workspace target, else the sum of its{" "}
-        {midSentence(term("orgUnitPlural"))}' targets. Setting a target that already exists replaces
+        {inSentence(term("orgUnitPlural"))}' targets. Setting a target that already exists replaces
         it.
       </p>
     </section>

@@ -228,12 +228,12 @@ function MapCanvas({ data }: { data: BenefitsData }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border/70 bg-card p-4 shadow-sm">
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex max-w-full flex-col gap-1 text-xs font-semibold text-muted-foreground">
           Programme
           <select
             value={filter.programmeId ?? ""}
             onChange={(event) => setKey("programmeId", event.target.value)}
-            className="h-9 min-w-52 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground"
+            className="h-9 min-w-52 max-w-full rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground"
           >
             <option value="">All programmes</option>
             {programmes.map((item) => (
@@ -243,12 +243,12 @@ function MapCanvas({ data }: { data: BenefitsData }) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex max-w-full flex-col gap-1 text-xs font-semibold text-muted-foreground">
           Strategic objective
           <select
             value={filter.objectiveId ?? ""}
             onChange={(event) => setKey("objectiveId", event.target.value)}
-            className="h-9 min-w-52 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground"
+            className="h-9 min-w-52 max-w-full rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground"
           >
             <option value="">All objectives</option>
             {objectives.map((item) => (
@@ -258,12 +258,12 @@ function MapCanvas({ data }: { data: BenefitsData }) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold text-muted-foreground">
+        <label className="flex max-w-full flex-col gap-1 text-xs font-semibold text-muted-foreground">
           Project
           <select
             value={filter.projectId ?? ""}
             onChange={(event) => setKey("projectId", event.target.value)}
-            className="h-9 min-w-52 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground"
+            className="h-9 min-w-52 max-w-full rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground"
           >
             <option value="">All projects</option>
             {projectOptions.map((item) => (

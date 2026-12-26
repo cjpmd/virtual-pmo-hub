@@ -19,6 +19,7 @@ import { errorMessage } from "@/services/service-error";
 import type { AppRole } from "@/services/auth";
 import type { Workspace } from "@/services/workspaces";
 import { InviteDialog } from "./members-settings";
+import { NhsRequestNote } from "./nhs-request-note";
 
 export function TeamAdminPanel({ workspace }: { workspace: Workspace }) {
   const [inviting, setInviting] = useState(false);
@@ -142,6 +143,7 @@ function TeamRequestRow({ request, workspace }: { request: JoinRequest; workspac
       <div className="min-w-0">
         <p className="text-sm font-medium">{request.name}</p>
         <p className="break-all text-xs text-muted-foreground">{request.email}</p>
+        {request.viaNhsDirectory && <NhsRequestNote />}
         {request.message && <p className="mt-1 text-sm">“{request.message}”</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">

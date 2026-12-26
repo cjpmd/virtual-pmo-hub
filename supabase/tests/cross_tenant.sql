@@ -508,6 +508,12 @@ insert into ct_cases (fn, call, expect, note) values
   ('acknowledge_ai_draft(uuid)', $c$select public.acknowledge_ai_draft('{a_narrative}')$c$, 'empty', null),
   ('add_join_domain(uuid,text)', $c$select public.add_join_domain('{a_org}', 'email_domain')$c$, 'empty', null),
   ('add_meeting_action(uuid,text,uuid,date,uuid)', $c$select public.add_meeting_action('{a_report}', 'GL10 action', null, current_date, '{a_project}')$c$, 'empty', null),
+  -- GL-34: B's admin has no NHS address, so learns nothing about who is on ORMO and can't claim or ask.
+  ('nhs_directory_list()', $c$select * from public.nhs_directory_list()$c$, 'own', 'a fixed public list; nothing about any organisation without an NHS address'),
+  ('nhs_joinable_workspaces(text)', $c$select * from public.nhs_joinable_workspaces('RR8')$c$, 'empty', null),
+  ('create_nhs_organisation(text,text,text)', $c$select public.create_nhs_organisation('RR8', 'GL10', '2026-11-10')$c$, 'empty', null),
+  ('request_to_join_nhs(text,text,uuid,text)', $c$select public.request_to_join_nhs('RR8', null, '{a_ws}')$c$, 'empty', null),
+  ('shared_join_domain_ids(uuid)', $c$select * from public.shared_join_domain_ids('{a_org}')$c$, 'empty', null),
   ('ai_drafts_today(uuid)', $c$select public.ai_drafts_today('{a_report}')$c$, 'empty', null),
   ('approve_report(uuid)', $c$select public.approve_report('{a_report}')$c$, 'empty', null),
   ('change_member_role(uuid,uuid,app_role)', $c$select public.change_member_role('{a_org}', '{a_member}', 'admin')$c$, 'empty', null),
@@ -598,6 +604,9 @@ insert into ct_cases (fn, call, expect, note) values
   ('org_sign_in_events(uuid,timestamp with time zone,timestamp with time zone)', $c$select * from public.org_sign_in_events('{a_org}', null, null)$c$, 'empty', null),
   ('set_report_inclusion(uuid,uuid,text)', $c$select public.set_report_inclusion('{a_report}', '{a_project}', 'pinned')$c$, 'empty', null),
   ('start_business_case_version(uuid)', $c$select public.start_business_case_version('{a_business_case}')$c$, 'empty', null),
+  -- Full test fixes: B's admin can't decide A's case, or list who can't open A's project.
+  ('decide_business_case(uuid,text,text)', $c$select public.decide_business_case('{a_bc_version}', 'approved', null)$c$, 'empty', null),
+  ('people_without_project_access(uuid)', $c$select public.people_without_project_access('{a_project}')$c$, 'empty', null),
   ('submit_business_case(uuid)', $c$select public.submit_business_case('{a_bc_version}')$c$, 'empty', null),
   -- NHS-5: B's admin can't start a stage of A's case or set A's approval routes.
   ('start_business_case_stage(uuid,text)', $c$select public.start_business_case_stage('{a_business_case}', 'obc')$c$, 'empty', null),

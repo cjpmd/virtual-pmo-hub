@@ -9,7 +9,9 @@ import {
   createProgramme,
   createProject,
   getProjectTierHistory,
+  listArchived,
   reopenEntity,
+  restoreEntity,
   updatePortfolio,
   updateProgramme,
   updateProject,
@@ -50,6 +52,13 @@ export function useEntityMutations() {
         archiveEntity(v.kind, v.id, v.lastSeen),
       onSettled,
     }),
+    restore: useMutation({
+      meta: { silent: true },
+      mutationFn: (v: { kind: Kind; id: string; lastSeen: string | null }) =>
+        restoreEntity(v.kind, v.id, v.lastSeen),
+      // The archived list sits under the portfolios key, so it refreshes with the rest.
+      onSettled,
+    }),
     createPortfolio: useMutation({
       mutationFn: (v: { workspaceId: string; input: PortfolioInput }) =>
         createPortfolio(v.workspaceId, v.input),
@@ -88,5 +97,14 @@ export function useProjectTierHistory(projectId: string | undefined) {
     queryKey: qk.projects.tierHistory(orgId, projectId ?? ""),
     queryFn: () => getProjectTierHistory(projectId ?? ""),
     enabled: Boolean(projectId),
+  });
+}
+
+/** Archived portfolios, programmes and projects (Settings › Data). */
+export function useArchivedItems() {
+  const orgId = useOrgId();
+  return useQuery({
+    queryKey: [...qk.portfolios.all(orgId), "archived"],
+    queryFn: () => listArchived(orgId),
   });
 }

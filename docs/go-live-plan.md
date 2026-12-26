@@ -1545,6 +1545,139 @@ Applied to production 11/12/2026 by Chris through `docs/sql/gl-32-run-in-sql-edi
 version 11 and `notify-join-approved` version 1, both verify_jwt off like `send-invite` (each checks the
 caller itself with `signedIn`).
 
+### GL-33 Shared email domains and Microsoft tenants [DB]
+
+First package of `docs/nhs-signup-plan.md` (NHS sign-up, GL-33 to GL-36); its prompt is there.
+
+**Done, merged (#199) and applied (26/12/2026):** migration `20261226190000_gl_33_shared_domains`, run by
+Chris through `docs/sql/gl-33-run-in-sql-editor.sql`; all four functions on production md5-identical to
+the local build and closed to `anon`. `private.shared_identity_domains` (SQL editor only) lists the
+domains `nhs.net`, `nhs.scot`, `wales.nhs.uk` and `hscni.net` and their four Entra tenants, read from
+Microsoft's published configuration. `add_join_domain` refuses a shared email domain (hint
+`shared_domain`); it still accepts a shared tenant, because Require Microsoft sign-in (GL-23) needs one.
+`find_joinable_organisations` ignores both, so `joinable_workspaces` and `request_to_join_team` do too.
+Matching is exact: a trust's own domain works as before. `shared_join_domain_ids(org)` (admins) lets
+Settings › Members mark shared entries and warn that leavers keep a shared Microsoft account. On
+production no organisation had a shared entry, and both replaced functions were md5-identical to the
+repo. Tests: `supabase/tests/shared_domains.sql`, `cross_tenant.sql` (one case), `services/join-settings.test.ts`.
+
+### GL-34 NHS directory: claim and join [DB]
+
+**Done, merged (#200) and applied (26/12/2026):** migration `20261226200000_gl_34_nhs_directory`, run by
+Chris through `docs/sql/gl-34-run-in-sql-editor.sql`; all 11 functions and the directory's rows on production
+md5-identical to the local build, the private tables and helpers closed. Prompt and decisions: `docs/nhs-signup-plan.md`. Private tables, read
+only through functions: `private.nhs_directory` (284 organisations, `docs/nhs-directory.csv`),
+`private.nhs_email_domains` (matched exactly or as a parent domain) and `private.nhs_claims` (one ORMO
+organisation per NHS organisation; `unconfirmed` | `confirmed` | `released`; cascades when an organisation is
+deleted). `nhs_directory_list()` gives any real account the names; who is on ORMO, and the person's own
+request, only with a confirmed NHS address. `create_nhs_organisation(key, first_workspace, terms_version)`
+does the whole setup in one transaction (April year, GBP, UK, NHS pack, NHS 5x5, terms, requests on; hints
+`nhs_email_required`, `nhs_org_exists`, `nhs_org_unknown`, `nhs_claim_limit`: 2 unconfirmed per person).
+`nhs_joinable_workspaces(key)` and `request_to_join_nhs(key, message, workspace, new name)` (hints
+`nhs_org_not_on_ormo`, `nhs_requests_off`, `already_member`, `nhs_request_limit`: 3 waiting) use GL-32's checks,
+moved unchanged into `private.make_join_request`; an admin still approves everyone.
+`organisation_join_requests.nhs_key` marks them. Two people claiming at once: the second waits, then gets
+`nhs_org_exists` (tested with two sessions). Until GL-36, confirm a claim in the SQL editor:
+`update private.nhs_claims set status = 'confirmed', decided_at = now() where nhs_key = 'RR8' and status = 'unconfirmed';`
+Tests: `supabase/tests/nhs_directory.sql` (67 checks), `cross_tenant.sql` (four cases),
+`organisation_purge.sql` (claims), `scripts/nhs-directory.test.ts`. No screen uses it until GL-35.
+
+### GL-35 NHS sign-up screens
+
+**Done, merged (#201) (26/12/2026); `notify-join-request` version 21 deployed first.** No database change.
+Prompt: `docs/nhs-signup-plan.md`. `/signup/setup` asks for the sector first (NHS is picked already for an
+NHS address, `looksLikeNhsEmail`); NHS opens `components/auth/nhs-signup.tsx`: a search box over
+`nhs_directory_list()`, loaded once and searched in the browser (`lib/nhs-search.ts`: names, former names,
+hospitals, towns, initials; 8 shown; nation filters). Already on ORMO: GL-32's `ChooseTeam` and
+`PendingRequest`, which now take a `JoinSource`, with workspaces called "directorate or team". First:
+suggested directorates by kind, one tick for authority and terms, then `create_nhs_organisation`; if a
+colleague gets there first, the join screen shows instead. "My organisation isn't listed" goes to the
+ordinary wizard with the NHS pack. Without a confirmed NHS address the list shows no one's membership and
+asks for the NHS email. A waiting request opens on return (`hooks/use-nhs-requests.ts`, every 30 s).
+Settings › Requests to join, the team admin panel and the admins' email say that an NHS address doesn't
+show where someone works. Tests: `lib/nhs-search.test.ts` (against the reviewed CSV),
+`components/auth/nhs-signup.test.tsx`, `_shared/join-request-email.test.ts`, `e2e/nhs-signup.e2e.ts`
+(every response replaced; run locally against a stand-in API at 1280 and 375px, not on production).
+Claims are still confirmed in the SQL editor, with no email, until GL-36.
+
+### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
+
+**Done, applied and merged (#191):** migration `20261223213000_full_test_fixes`
+(`docs/sql/full-test-fixes.sql`), run by Chris and checked 26/12/2026 (all five functions md5-identical to
+the local build; both new RPCs closed to `anon`). (1) Two-step: `AuthGate` asks for the authenticator code after
+a password sign-in when the person has a verified factor (`needsTwoStepCode`, `services/mfa.ts`), and
+so does the password reset page; Microsoft sessions aren't asked. The app enforces this, not the
+database: only an organisation's own "Require two-step" rule stops an `aal1` session reading data
+through the API (closed on 26/12/2026, below). (2) `private.document_defaults` clears `project_id` on a business case's document, so
+documents can be uploaded to a project's case. (3) `decide_business_case(version, decision, comment)`:
+PMO / admins decide a submitted version no approval route covers, recorded as a one-step approval gate
+(hint `business_case_gate` when a route exists). (4) Benefits › a benefit: Add measure and Edit
+(`components/benefits/measure-dialog.tsx`), with targets per period, blanks stepped evenly
+(`lib/measure-targets.ts`). (5) Tasks can't be issued to a member who can't open the project (hint
+`assignee_no_access`; `people_without_project_access(project)` greys them out in the form); people without
+a login are unaffected. Tests: `supabase/tests/full_test_fixes.sql`, `cross_tenant.sql` (two cases),
+`services/mfa.test.ts`, `lib/measure-targets.test.ts`. Found, not changed: benefit periods are created
+only when an organisation is set up (one year) and nothing adds later ones;
+`supabase/tests/benefits_pathway.sql` fails at set-up (its second organisation has no subscription row).
+
+### Benefit periods roll forward (26/12/2026, outside the numbered plan) [DB]
+
+**Done, merged (#193) and applied (26/12/2026):** migration `20261226140000_benefit_periods_roll_forward`
+(`docs/sql/benefit-periods.sql`), run by Chris; both functions and both views on production md5-identical
+to the local build, 12 periods in all six organisations, planned progress for the first year unchanged. Every organisation had only the four quarters seeded when it was created.
+`private.extend_benefit_periods(org, years_ahead default 2)` continues each organisation's own quarters
+to the end of this year plus two; nightly job `vpmo-extend-benefit-periods` (03:20 UTC), and
+`create_organisation` calls it. `v_benefit_period_values`: planned progress no longer depends on how
+many periods exist (a period without a target holds the latest one before it; a benefit with no targets
+steps evenly over the four quarters of the year it starts in). `v_benefit_realisation` reads the periods
+once instead of five times per benefit (500 benefits: 1.3 s to 0.09 s with JIT off, as on production);
+same figures on every date from an organisation's first period. Front end: the measure form opens on one
+year with "Add another year", and the last target filled in is the final one (`readTargets`,
+`targetWindow`, `lib/measure-targets.ts`); clearing a target deletes it; tables, charts and the approval
+queue hold the last target after it (`targetAt`), and the realisation chart stops at the last period in
+use (`periodsInUse`, `services/benefits-value.ts`). Tests: `supabase/tests/benefit_periods.sql`,
+`lib/measure-targets.test.ts`, `services/benefits-value.test.ts`. Known limit: changing the financial
+year in Settings doesn't move the quarters.
+
+### Two-step enforced in the database (26/12/2026, outside the numbered plan) [DB]
+
+**Done, merged (#194) and applied (26/12/2026):** migration `20261226150000_two_step_in_database`
+(`docs/sql/two-step-in-database.sql`), run by Chris; all 15 functions on production md5-identical to the
+local build and closed to `anon`. Nobody on production had two-step set up at the time. `private.two_step_owed()`
+(PL/pgSQL; true for a password or emailed-link session below `aal2` when the person has a verified factor)
+is checked in the 11 membership helpers, `org_access_problem`, `assert_org_session` and the read-only
+trigger, so without the code no organisation's data can be read or written, whatever the organisation's
+own rule. Microsoft sessions and claims without `session_id` are unchanged. Cost about 0.02 ms a helper
+call. `AuthGate` reads the memberships again once the code is entered; a browser signed in before two-step
+was set up gets the blocked screen with the code box. Tests: `access_rules.sql` (50 checks). New
+membership helpers must include `and not (select private.two_step_owed())` beside the GL-23 condition.
+
+### Create, restore and small fixes from the full test (26/12/2026, outside the numbered plan)
+
+**Done, merged (#194).** No database change (RLS already allowed all of it). New: New change request (project RAID log and
+Governance › Changes) and New assumption (project and programme), `components/raise-record.tsx`; Add
+review on a benefit (`benefits/review-dialog.tsx`); Portfolio › Roadmap: New roadmap, Add item (project
+or planned initiative) and Edit items (`components/roadmap/roadmap-items.tsx`); Settings › Data ›
+Archived items: admins and PMO restore portfolios, programmes and projects, parent first (sample data
+is left out: it has its own controls). Also: acronyms keep their capitals (`inSentence`); an existing link
+says so; the option form gives the allowed ranges; "Start the business case" follows the role in the
+request's own workspace; form labels are joined to their fields. Board slides: long names are cut to
+one line (`oneLine`), programme headlines keep to two lines, and rows always end above the decisions
+band (single-line rows when there are many).
+
+Follow-up (26/12/2026), no database change: Raise risk / Raise issue now show on every off-track
+dependency people can edit, wherever it opens (register, project and programme Dependencies tab, map):
+the form is `components/raise-from-dependency.tsx`, opened by `DependencyPanel` itself. In the register a
+dependency's title opens that panel, with Edit on it (editors used to go straight to the edit form, so
+never saw the buttons). A typed owner nobody has is refused instead of saved as no owner
+(`lib/typed-person.ts`; also the issue raised from an invalidated assumption). The benefits handover
+button says "Complete handover": it never closed the project.
+
+Phone width (26/12/2026), layout only: no page scrolls sideways at 390px or 360px (64 pages checked).
+Causes: grids with no column set at the base size (use `grid-cols-1`), selects as wide as their longest
+option (`max-w-full`), link buttons that don't wrap, and an `sr-only` table heading whose scroll box
+wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
+
 ---
 
 ## Not for Claude Code (me)
@@ -1571,6 +1704,7 @@ caller itself with `signedIn`).
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
+- [x] GL-33 Shared domains  - [x] GL-34 NHS directory  - [x] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
