@@ -419,6 +419,8 @@ export interface JoinDomain {
   kind: "email_domain" | "entra_tenant";
   value: string;
   createdAt: string;
+  /** GL-33: many organisations share it (nhs.net and its Microsoft tenant), so it can't be used to join. */
+  shared: boolean;
 }
 
 export interface JoinSettings {
@@ -431,7 +433,7 @@ export interface JoinSettings {
 }
 
 export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
-  const [settings, domains] = await Promise.all([
+  const [settings, domains, shared] = await Promise.all([
     rpc(
       supabase
         .from("organisation_join_settings")
@@ -448,7 +450,10 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
         .order("created_at"),
       "Loading join settings",
     ),
+    // Only adds a note beside an entry, so a failure doesn't stop the settings opening.
+    rpc(supabase.rpc("shared_join_domain_ids", { p_organisation_id: orgId })).catch(() => []),
   ]);
+  const sharedIds = new Set(shared ?? []);
   return {
     enabled: settings?.requests_enabled ?? false,
     microsoftSignInRequired: settings?.microsoft_signin_required ?? false,
@@ -458,6 +463,7 @@ export async function getJoinSettings(orgId: string): Promise<JoinSettings> {
       kind: row.kind === "entra_tenant" ? "entra_tenant" : "email_domain",
       value: row.value,
       createdAt: row.created_at,
+      shared: sharedIds.has(row.id),
     })),
   };
 }
