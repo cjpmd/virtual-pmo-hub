@@ -598,6 +598,9 @@ insert into ct_cases (fn, call, expect, note) values
   ('org_sign_in_events(uuid,timestamp with time zone,timestamp with time zone)', $c$select * from public.org_sign_in_events('{a_org}', null, null)$c$, 'empty', null),
   ('set_report_inclusion(uuid,uuid,text)', $c$select public.set_report_inclusion('{a_report}', '{a_project}', 'pinned')$c$, 'empty', null),
   ('start_business_case_version(uuid)', $c$select public.start_business_case_version('{a_business_case}')$c$, 'empty', null),
+  -- Full test fixes: B's admin can't decide A's case, or list who can't open A's project.
+  ('decide_business_case(uuid,text,text)', $c$select public.decide_business_case('{a_bc_version}', 'approved', null)$c$, 'empty', null),
+  ('people_without_project_access(uuid)', $c$select public.people_without_project_access('{a_project}')$c$, 'empty', null),
   ('submit_business_case(uuid)', $c$select public.submit_business_case('{a_bc_version}')$c$, 'empty', null),
   -- NHS-5: B's admin can't start a stage of A's case or set A's approval routes.
   ('start_business_case_stage(uuid,text)', $c$select public.start_business_case_stage('{a_business_case}', 'obc')$c$, 'empty', null),

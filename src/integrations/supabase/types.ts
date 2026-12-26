@@ -21391,6 +21391,38 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      decide_business_case: {
+        Args: { p_comment?: string; p_decision: string; p_version_id: string }
+        Returns: {
+          appraisal_years: number
+          business_case_id: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decision_id: string | null
+          discount_rate: number
+          funding_requested: number | null
+          id: string
+          organisation_id: string
+          preferred_option_id: string | null
+          price_base_year: number | null
+          recorded_by: string | null
+          stage: string
+          status: Database["public"]["Enums"]["business_case_status"]
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+          version: number
+          whole_life_cost: number | null
+          workspace_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "business_case_versions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       decide_clinical_safety_document: {
         Args: { p_comment?: string; p_decision: string; p_step: string }
         Returns: {
@@ -21851,6 +21883,10 @@ export type Database = {
         Returns: boolean
       }
       partner_invite_preview: { Args: { p_token: string }; Returns: Json }
+      people_without_project_access: {
+        Args: { p_project: string }
+        Returns: string[]
+      }
       pending_approval_reminders: {
         Args: Record<PropertyKey, never>
         Returns: Json

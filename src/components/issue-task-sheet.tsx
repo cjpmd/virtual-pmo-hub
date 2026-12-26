@@ -14,9 +14,14 @@ import {
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { Priority } from "@/data/types";
-import { useIssuedTaskMutations, useIssuedTasks } from "@/hooks/use-issued-tasks";
+import {
+  useIssuedTaskMutations,
+  useIssuedTasks,
+  usePeopleWithoutAccess,
+} from "@/hooks/use-issued-tasks";
 import { useMyResourceId } from "@/hooks/use-hierarchy";
 import { addDaysIso } from "@/lib/today";
+import { cn } from "@/lib/utils";
 import { effectiveTaskSource, taskSourceLabel } from "@/services/work-items";
 
 export const issueTaskEvent = "virtual-pmo-open-issue-task";
@@ -114,6 +119,12 @@ function IssueForm({
         .filter((id): id is string => Boolean(id)),
     ]),
   );
+  // People with a login who can't open the project would never see the task, so they can't be chosen.
+  const access = usePeopleWithoutAccess(projectId);
+  const noAccess = new Set(access.data ?? []);
+  const blockedNames = people
+    .filter((person) => noAccess.has(person.id) && recipients.includes(person.id))
+    .map((person) => person.name);
   const submit = () => {
     if (!projectId || !title.trim() || !recipients.length || !dueDate) {
       setNotice("Add a project, title, due date and at least one assignee.");
@@ -121,6 +132,12 @@ function IssueForm({
     }
     if (unknown.length) {
       setNotice(`Not found in this organisation: ${unknown.join(", ")}.`);
+      return;
+    }
+    if (blockedNames.length) {
+      setNotice(
+        `${blockedNames.join(", ")} can't open this project, so wouldn't see the task. Share the project with them first, or remove them.`,
+      );
       return;
     }
     if (!me) {
@@ -217,11 +234,15 @@ function IssueForm({
             {people.map((person) => (
               <label
                 key={person.id}
-                className="flex items-center gap-2 rounded-md border p-2 text-sm"
+                className={cn(
+                  "flex items-center gap-2 rounded-md border p-2 text-sm",
+                  noAccess.has(person.id) && "text-muted-foreground",
+                )}
               >
                 <input
                   type="checkbox"
                   checked={assignees.includes(person.id)}
+                  disabled={noAccess.has(person.id) && !assignees.includes(person.id)}
                   onChange={() =>
                     setAssignees((current) =>
                       current.includes(person.id)
@@ -233,10 +254,21 @@ function IssueForm({
                 <span className="grid size-7 place-items-center rounded-full bg-accent text-[10px] font-semibold">
                   {initials(person.name)}
                 </span>
-                {person.name}
+                <span>
+                  {person.name}
+                  {noAccess.has(person.id) && (
+                    <span className="block text-xs">Can't open this project</span>
+                  )}
+                </span>
               </label>
             ))}
           </div>
+          {noAccess.size > 0 && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              To issue a task to someone who can't open the project, share the project with them
+              first (Share, on the project page).
+            </p>
+          )}
         </Field>
         <Field label="Or paste a list">
           <Textarea

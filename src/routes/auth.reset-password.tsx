@@ -7,9 +7,11 @@ import { AuthSplit } from "@/components/marketing/auth-split";
 import { siteFontLinks } from "@/components/marketing/site-fonts";
 import { Field, FormError, PasswordStrength } from "@/components/auth/auth-fields";
 import { useSession } from "@/components/auth/session-provider";
+import { TwoStepPrompt } from "@/components/auth/two-step";
 import { Button } from "@/components/ui/button";
 import { authUrlParams, readAuthUrlError, type AuthUrlError } from "@/lib/auth-url";
 import { checkPassword } from "@/lib/password";
+import { needsTwoStepCode } from "@/services/mfa";
 import {
   completeSignIn,
   isPasswordRecovery,
@@ -79,6 +81,18 @@ function ResetPassword() {
         <Button asChild className="mt-4">
           <Link to="/auth/forgot-password">Send a new link</Link>
         </Button>
+      </AuthSplit>
+    );
+
+  // Supabase only changes the password of someone with two-step verification after a code.
+  if (needsTwoStepCode(session.session))
+    return (
+      <AuthSplit title="Enter your code">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Two-step verification is on for your account. Enter the 6-digit code from your
+          authenticator app, then choose a new password.
+        </p>
+        <TwoStepPrompt />
       </AuthSplit>
     );
 

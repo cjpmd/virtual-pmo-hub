@@ -2,6 +2,7 @@
 // Setting it up: enrol (QR code + secret) then verify one code. Signing in: after a password
 // sign-in, a person with a verified factor enters a code to raise the session to aal2, which an
 // organisation that requires two-step checks in the database (private.org_access_problem).
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ServiceError, fromAuth } from "./service-error";
 
@@ -91,6 +92,33 @@ export async function verifyTotp(factorId: string, code: string) {
 export async function removeTotpFactor(factorId: string) {
   const { error } = await supabase.auth.mfa.unenroll({ factorId });
   if (error) throw authError(error, "Removing the authenticator app");
+}
+
+/** The claims of an access token (not verified: the server does that), or null if unreadable. */
+function tokenClaims(token: string): { aal?: unknown; amr?: unknown } | null {
+  try {
+    const part = token.split(".")[1] ?? "";
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether this session still has to enter a code: the person has set up an authenticator app and
+ * signed in with a password (or an emailed link) without using it. Microsoft sign-ins are left to
+ * the organisation's own checks, as in the database. An unreadable token asks for the code.
+ */
+export function needsTwoStepCode(session: Pick<Session, "access_token" | "user">): boolean {
+  if (!session.user.factors?.some((factor) => factor.status === "verified")) return false;
+  const claims = tokenClaims(session.access_token);
+  if (claims?.aal === "aal2") return false;
+  const methods = Array.isArray(claims?.amr)
+    ? claims.amr.map((entry: { method?: unknown } | string) =>
+        typeof entry === "string" ? entry : entry?.method,
+      )
+    : [];
+  return !(methods.length > 0 && methods.every((method) => method === "oauth"));
 }
 
 /** Query key for the signed-in person's authenticator apps. */

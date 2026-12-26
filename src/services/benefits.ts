@@ -133,7 +133,7 @@ export interface MeasureView {
   dataProvider: string;
   baselineValue: number;
   baselineDate: string;
-  targetProfile: Array<{ period: string; value: number }>;
+  targetProfile: Array<{ periodId: string; period: string; value: number }>;
   nextDue: string;
   records: MeasurementView[];
   /** NHS-2: notional £ per unit (non-cash), null when not set. */
@@ -411,6 +411,7 @@ export async function loadBenefits(orgId: string): Promise<BenefitsData> {
           updatedAt: measure.updated_at,
           targetProfile: (measure.benefit_measure_targets ?? [])
             .map((target) => ({
+              periodId: target.period_id,
               period: periodLabel.get(target.period_id) ?? "",
               value: Number(target.value),
             }))
@@ -583,6 +584,92 @@ export async function updateMeasureUnit(
     { unit: input.unit.trim() || null, notional_unit_value: input.notionalUnitValue },
     { context: "Saving the measure", lastSeen },
   );
+}
+
+export interface MeasureInput {
+  name: string;
+  unit: string;
+  baselineValue: number;
+  baselineDate: string;
+  frequency: MeasureFrequency;
+  nextDue: string;
+  measurementMethod: string;
+  dataSource: string;
+  dataProvider: string;
+  /** One per measurement period, from readTargets (lib/measure-targets.ts). */
+  targets: { periodId: string; value: number }[];
+}
+
+function measureFields(input: MeasureInput) {
+  if (!input.name.trim()) throw new ServiceError("invalid", "Give the measure a name.");
+  if (!Number.isFinite(input.baselineValue))
+    throw new ServiceError("invalid", "Enter the baseline as a number.");
+  if (!input.targets.length)
+    throw new ServiceError("invalid", "A measure needs a target to measure progress against.");
+  return {
+    name: input.name.trim(),
+    unit: input.unit.trim() || null,
+    baseline_value: input.baselineValue,
+    baseline_date: input.baselineDate || null,
+    frequency: frequencyValue[input.frequency],
+    next_due_date: input.nextDue || null,
+    measurement_method: input.measurementMethod.trim() || null,
+    data_source: input.dataSource.trim() || null,
+    data_provider: input.dataProvider.trim() || null,
+  };
+}
+
+/** Add a measure with its target for each period. Contributors (RLS). */
+export async function createMeasure(benefit: BenefitView, input: MeasureInput) {
+  const written = await insertRow(
+    "benefit_measures",
+    {
+      ...measureFields(input),
+      benefit_id: benefit.id,
+      // After the others: the first measure is the one realisation is worked out from.
+      sort_order: benefit.measures.length + 1,
+    },
+    "Adding the measure",
+  );
+  await insertRows(
+    "benefit_measure_targets",
+    input.targets.map((target) => ({
+      measure_id: written.id,
+      period_id: target.periodId,
+      value: target.value,
+    })),
+    "Saving the targets",
+  );
+  return written;
+}
+
+/** Save a measure and the targets that changed. */
+export async function updateMeasure(measure: MeasureView, input: MeasureInput) {
+  const written = await updateRow("benefit_measures", measure.id, measureFields(input), {
+    context: "Saving the measure",
+    lastSeen: measure.updatedAt,
+  });
+  const before = new Map(measure.targetProfile.map((target) => [target.periodId, target.value]));
+  for (const target of input.targets)
+    if (before.has(target.periodId) && before.get(target.periodId) !== target.value)
+      await updateRow(
+        "benefit_measure_targets",
+        { measure_id: measure.id, period_id: target.periodId },
+        { value: target.value },
+        { context: "Saving the targets" },
+      );
+  await insertRows(
+    "benefit_measure_targets",
+    input.targets
+      .filter((target) => !before.has(target.periodId))
+      .map((target) => ({
+        measure_id: measure.id,
+        period_id: target.periodId,
+        value: target.value,
+      })),
+    "Saving the targets",
+  );
+  return written;
 }
 
 export function periodFor(periods: BenefitPeriod[], isoDate: string): BenefitPeriod | undefined {

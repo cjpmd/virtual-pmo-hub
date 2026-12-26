@@ -6,6 +6,7 @@ import { SupportLink } from "@/components/support-link";
 import { Button } from "@/components/ui/button";
 import { selfSignup } from "@/lib/features";
 import { consumeSignOutReason, consumeSigningOut, signOut } from "@/services/auth";
+import { needsTwoStepCode } from "@/services/mfa";
 import { errorMessage } from "@/services/service-error";
 import { OrganisationProvider, useOrganisationState } from "./organisation-provider";
 import { accessBlockedTitle } from "@/services/access";
@@ -15,6 +16,7 @@ import { SessionGuard } from "./session-guard";
 import { SettingsSync } from "./settings-sync";
 import { Splash } from "./splash";
 import { TermsGate } from "./terms-gate";
+import { TwoStepPrompt } from "./two-step";
 import { isPublicPath } from "@/lib/public-paths";
 
 // GL-18: isPublicPath and Splash live in small modules so the root route and public pages can
@@ -61,6 +63,24 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (session.status === "loading") return <Splash />;
   if (session.status === "signed_out") return <Splash label="Taking you to sign in…" />;
+  // Two-step verification: entering the code replaces the session, which opens the app.
+  if (needsTwoStepCode(session.session))
+    return (
+      <CentredCard title="Enter your code">
+        <p className="mb-4 text-sm text-muted-foreground">
+          Two-step verification is on for{" "}
+          <strong className="text-foreground">{session.user.email}</strong>. Open your authenticator
+          app and enter the 6-digit code it shows.
+        </p>
+        <TwoStepPrompt />
+        <p className="mt-5 text-xs text-muted-foreground">
+          Lost your phone? Contact support, below, and we'll help you back in.
+        </p>
+        <div className="mt-2">
+          <SignOutButton />
+        </div>
+      </CentredCard>
+    );
   return <OrganisationGate>{children}</OrganisationGate>;
 }
 

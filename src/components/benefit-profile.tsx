@@ -1,6 +1,6 @@
 import { formatCurrency, formatDate, displayUnit } from "@/lib/format";
 import { useState } from "react";
-import { Check, ChevronRight, FileCheck2, TriangleAlert, X } from "lucide-react";
+import { Check, ChevronRight, FileCheck2, Pencil, Plus, TriangleAlert, X } from "lucide-react";
 import {
   Line,
   LineChart,
@@ -10,16 +10,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { BenefitsData, BenefitView } from "@/services/benefits";
+import type { BenefitsData, BenefitView, MeasureView } from "@/services/benefits";
 import { periodFor } from "@/services/benefits";
 import { getMeasureActualSeries, lifecycleMessages } from "@/services/benefits-value";
 import { useBenefitMutations } from "@/hooks/use-benefits";
 import { useMyResourceId } from "@/hooks/use-hierarchy";
+import { useOrgWritable } from "@/hooks/use-org-access";
 import { useCan } from "@/hooks/use-permissions";
 import { todayIso } from "@/lib/today";
 import { Button } from "@/components/ui/button";
 import { HealthPill } from "@/components/health-pill";
 import { Fact, KpiCard } from "@/components/pmo-ui";
+import { MeasureDialog } from "@/components/benefits/measure-dialog";
 import { MeasureUnitFacts } from "@/components/benefits/measure-unit-editor";
 import { BenefitSchemesPanel } from "@/components/efficiency/benefit-schemes";
 import { DialogPanel } from "@/components/ui/dialog-panel";
@@ -37,10 +39,12 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
     [actual, setActual] = useState(""),
     [evidence, setEvidence] = useState(""),
     [notes, setNotes] = useState(""),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [editing, setEditing] = useState<MeasureView | "new" | null>(null);
   const canRecord = useCan("contributor", benefit.workspaceId),
     submitterId = useMyResourceId(),
     { submitMeasurement } = useBenefitMutations();
+  const canEditMeasures = useOrgWritable() && canRecord;
   const validation = lifecycleMessages(benefit),
     current = lifecycle.indexOf(
       benefit.status === "Partially realised" || benefit.status === "Not realised"
@@ -54,13 +58,15 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
       setNotice("Enter the actual value as a number before submitting.");
       return;
     }
-    if (!measureId || !periodId) {
+    // The first measure when none was picked, as when it has just been added.
+    const measure = benefit.measures.find((item) => item.id === measureId) ?? benefit.measures[0];
+    if (!measure || !periodId) {
       setNotice("Choose a measure and a period.");
       return;
     }
     submitMeasurement.mutate(
       {
-        measureId,
+        measureId: measure.id,
         periodId,
         actualValue: Number(actual),
         notes,
@@ -242,18 +248,48 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
               Baseline, target profile and validated actuals.
             </p>
           </div>
-          {canRecord && benefit.measures.length > 0 && (
-            <Button onClick={() => setOpen(true)}>
-              <FileCheck2 />
-              Record measurement
-            </Button>
-          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            {canEditMeasures && (
+              <Button variant="outline" onClick={() => setEditing("new")}>
+                <Plus />
+                Add measure
+              </Button>
+            )}
+            {canRecord && benefit.measures.length > 0 && (
+              <Button onClick={() => setOpen(true)}>
+                <FileCheck2 />
+                Record measurement
+              </Button>
+            )}
+          </div>
         </div>
+        {benefit.measures.length === 0 && (
+          <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+            No measures yet. Add one with its baseline and target, then record measurements against
+            it to show the benefit being realised.
+          </div>
+        )}
         {benefit.measures.map((measure) => {
           const display = measure,
             series = getMeasureActualSeries(display);
           return (
-            <Section key={measure.id} title={measure.name}>
+            <Section
+              key={measure.id}
+              title={measure.name}
+              action={
+                canEditMeasures && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Edit ${measure.name}`}
+                    onClick={() => setEditing(measure)}
+                  >
+                    <Pencil />
+                    Edit
+                  </Button>
+                )
+              }
+            >
               <div className="mt-4 grid gap-5 xl:grid-cols-[1fr_1.3fr]">
                 <div className="grid grid-cols-2 gap-4">
                   <Fact
@@ -388,6 +424,14 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
           </div>
         </Section>
       </div>
+      {editing && (
+        <MeasureDialog
+          benefit={benefit}
+          measure={editing === "new" ? null : editing}
+          periods={data.periods}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {open && (
         <>
           <button
@@ -476,10 +520,21 @@ export function BenefitProfile({ benefit, data }: { benefit: BenefitView; data: 
     </div>
   );
 }
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-lg border border-border/70 bg-card p-5 shadow-sm">
-      <h2 className="font-display text-lg font-semibold">{title}</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="font-display text-lg font-semibold">{title}</h2>
+        {action}
+      </div>
       {children}
     </section>
   );

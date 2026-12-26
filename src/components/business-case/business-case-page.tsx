@@ -418,7 +418,11 @@ export function BusinessCasePage({
           <BenefitsTable owner={owner} version={version} editable={editable} />
         </div>
         <div className="space-y-5">
-          <ApprovalRoutePanel owner={owner} version={version} />
+          <ApprovalRoutePanel
+            owner={owner}
+            version={version}
+            workspaceId={businessCase.workspaceId}
+          />
           {"projectId" in owner && (
             <CaseBaselinePanel
               projectId={owner.projectId}
