@@ -1,4 +1,4 @@
-﻿key,ods_code,name,nation,kind,area,postcode,also_known_as,code_check
+key,ods_code,name,nation,kind,area,postcode,also_known_as,code_check
 RCF,RCF,Airedale NHS Foundation Trust,England,NHS foundation trust,Bradford,BD20 6TD,,official register
 RBS,RBS,Alder Hey Children's NHS Foundation Trust,England,NHS foundation trust,Liverpool,L12 2AP,,official register
 RTK,RTK,Ashford and St Peter's Hospitals NHS Foundation Trust,England,NHS foundation trust,Kingston and Surrey,KT16 0PZ,,official register
@@ -11,10 +11,10 @@ RWX,RWX,Berkshire Healthcare NHS Foundation Trust,England,NHS foundation trust,R
 RXT,RXT,Birmingham and Solihull Mental Health NHS Foundation Trust,England,NHS foundation trust,Birmingham,B13 8QY,,official register
 RYW,RYW,Birmingham Community Healthcare NHS Foundation Trust,England,NHS foundation trust,Birmingham,B7 4BN,,official register
 RQ3,RQ3,Birmingham Women's and Children's NHS Foundation Trust,England,NHS foundation trust,Birmingham,B4 6NH,,official register
-ENG-BLACK-COUNTRY-HEALTHCARE,,Black Country Healthcare NHS Foundation Trust,England,NHS foundation trust,,,,code to be filled by import
+TAJ,TAJ,Black Country Healthcare NHS Foundation Trust,England,NHS foundation trust,Wolverhampton,WV1 1SH,BCHFT,official register
 RXL,RXL,Blackpool Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Blackpool,FY3 8NR,,official register
 RMC,RMC,Bolton NHS Foundation Trust,England,NHS foundation trust,Bolton,BL4 0JR,,official register
-ENG-BRADFORD-DISTRICT-CARE,,Bradford District Care NHS Foundation Trust,England,NHS foundation trust,,,,code to be filled by import
+TAD,TAD,Bradford District Care NHS Foundation Trust,England,NHS foundation trust,Bradford,BD18 3LD,BDCFT,official register
 RAE,RAE,Bradford Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Bradford,BD9 6RJ,Bradford Royal Infirmary; BRI,official register
 RA7,RA7,Bristol NHS Foundation Trust,England,NHS foundation trust,Bristol,BS1 3NU,North Bristol NHS Trust; University Hospitals Bristol and Weston; UHBW; NBT; Southmead; Bristol Royal Infirmary; Weston General,official register
 RXQ,RXQ,Buckinghamshire Healthcare NHS Trust,England,NHS trust,Buckinghamshire,HP7 0JD,,official register
@@ -140,7 +140,7 @@ RD1,RD1,Royal United Hospitals Bath NHS Foundation Trust,England,NHS foundation 
 RNZ,RNZ,Salisbury NHS Foundation Trust,England,NHS foundation trust,Salisbury,SP2 8BJ,,official register
 RXK,RXK,Sandwell and West Birmingham Hospitals NHS Trust,England,NHS trust,Birmingham,B66 2QT,Midland Metropolitan; City Hospital; Sandwell General,official register
 RCU,RCU,Sheffield Children's NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S10 2TH,,official register
-ENG-SHEFFIELD-HEALTH-PARTNERSHIP-UNIVERSITY,,Sheffield Health Partnership University NHS Foundation Trust,England,NHS foundation trust,,,,code to be filled by import
+TAH,TAH,Sheffield Health Partnership University NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S4 7QQ,Sheffield Health and Social Care; SHSC,official register
 RHQ,RHQ,Sheffield Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S5 7AU,STH; Northern General; Royal Hallamshire,official register
 RK5,RK5,Sherwood Forest Hospitals NHS Foundation Trust,England,NHS foundation trust,Nottingham,NG17 4JL,,official register
 R1D,R1D,Shropshire Community Health NHS Trust,England,NHS trust,Shrewsbury,SY2 6FG,,official register
@@ -242,6 +242,7 @@ X36,X36,UK Health Security Agency,England,National body,East London,E14 5EA,UKHS
 Z1E5K,Z1E5K,Health Services Safety Investigations Body,England,National body,Reading and Berkshire,RG1 7EB,HSSIB,official register
 ENG-NHS-BLOOD-AND-TRANSPLANT,,NHS Blood and Transplant,England,National body,,,NHSBT,code to be filled by import
 ENG-NHS-BUSINESS-SERVICES-AUTHORITY,,NHS Business Services Authority,England,National body,,,NHSBSA,code to be filled by import
+ENG-NHS-COUNTER-FRAUD-AUTHORITY,,NHS Counter Fraud Authority,England,National body,,,NHSCFA,code to be filled by import
 ENG-NHS-RESOLUTION,,NHS Resolution,England,National body,,,NHS Litigation Authority,code to be filled by import
 SCT-AYRSHIRE-AND-ARRAN,,NHS Ayrshire and Arran,Scotland,Health board,,,Crosshouse,Scottish code to be added
 SCT-BORDERS,,NHS Borders,Scotland,Health board,,,,Scottish code to be added
