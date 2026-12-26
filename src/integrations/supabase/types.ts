@@ -22580,6 +22580,10 @@ export type Database = {
         Args: { p_organisation_id: string; p_required: boolean }
         Returns: undefined
       }
+      shared_join_domain_ids: {
+        Args: { p_organisation_id: string }
+        Returns: string[]
+      }
       share_project: {
         Args: {
           p_access?: string

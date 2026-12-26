@@ -1,0 +1,284 @@
+﻿key,ods_code,name,nation,kind,area,postcode,also_known_as,code_check
+RCF,RCF,Airedale NHS Foundation Trust,England,NHS foundation trust,Bradford,BD20 6TD,,official register
+RBS,RBS,Alder Hey Children's NHS Foundation Trust,England,NHS foundation trust,Liverpool,L12 2AP,,official register
+RTK,RTK,Ashford and St Peter's Hospitals NHS Foundation Trust,England,NHS foundation trust,Kingston and Surrey,KT16 0PZ,,official register
+RVN,RVN,Avon and Wiltshire Mental Health Partnership NHS Trust,England,NHS trust,Bath,BA1 3QE,,official register
+RF4,RF4,"Barking, Havering and Redbridge University Hospitals NHS Trust",England,NHS trust,Romford,RM7 0AG,,official register
+RFF,RFF,Barnsley Hospital NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S75 2EP,,official register
+R1H,R1H,Barts Health NHS Trust,England,NHS trust,East London,E1 2ES,Royal London; Whipps Cross; Newham; St Bartholomew's,official register
+RC9,RC9,Bedfordshire Hospitals NHS Foundation Trust,England,NHS foundation trust,Luton,LU4 0DZ,,official register
+RWX,RWX,Berkshire Healthcare NHS Foundation Trust,England,NHS foundation trust,Reading and Berkshire,RG12 2UT,,official register
+RXT,RXT,Birmingham and Solihull Mental Health NHS Foundation Trust,England,NHS foundation trust,Birmingham,B13 8QY,,official register
+RYW,RYW,Birmingham Community Healthcare NHS Foundation Trust,England,NHS foundation trust,Birmingham,B7 4BN,,official register
+RQ3,RQ3,Birmingham Women's and Children's NHS Foundation Trust,England,NHS foundation trust,Birmingham,B4 6NH,,official register
+ENG-BLACK-COUNTRY-HEALTHCARE,,Black Country Healthcare NHS Foundation Trust,England,NHS foundation trust,,,,code to be filled by import
+RXL,RXL,Blackpool Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Blackpool,FY3 8NR,,official register
+RMC,RMC,Bolton NHS Foundation Trust,England,NHS foundation trust,Bolton,BL4 0JR,,official register
+ENG-BRADFORD-DISTRICT-CARE,,Bradford District Care NHS Foundation Trust,England,NHS foundation trust,,,,code to be filled by import
+RAE,RAE,Bradford Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Bradford,BD9 6RJ,Bradford Royal Infirmary; BRI,official register
+RA7,RA7,Bristol NHS Foundation Trust,England,NHS foundation trust,Bristol,BS1 3NU,North Bristol NHS Trust; University Hospitals Bristol and Weston; UHBW; NBT; Southmead; Bristol Royal Infirmary; Weston General,official register
+RXQ,RXQ,Buckinghamshire Healthcare NHS Trust,England,NHS trust,Buckinghamshire,HP7 0JD,,official register
+RWY,RWY,Calderdale and Huddersfield NHS Foundation Trust,England,NHS foundation trust,Huddersfield,HD3 3EA,,official register
+RGT,RGT,Cambridge University Hospitals NHS Foundation Trust,England,NHS foundation trust,Cambridge,CB2 0QQ,Addenbrooke's; Rosie Hospital; CUH,official register
+RT1,RT1,Cambridgeshire and Peterborough NHS Foundation Trust,England,NHS foundation trust,Cambridge,CB21 5EF,CPFT,official register
+RV3,RV3,Central and North West London NHS Foundation Trust,England,NHS foundation trust,North London,NW1 3AX,CNWL,official register
+RYX,RYX,Central London Community Healthcare NHS Trust,England,NHS trust,North London,NW1 5JD,CLCH,official register
+RQM,RQM,Chelsea and Westminster Hospital NHS Foundation Trust,England,NHS foundation trust,South West London,SW10 9NH,,official register
+RXA,RXA,Cheshire and Wirral Partnership NHS Foundation Trust,England,NHS foundation trust,Chester and Wirral,CH2 1BQ,,official register
+RFS,RFS,Chesterfield Royal Hospital NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S44 5BL,,official register
+RJ8,RJ8,Cornwall Partnership NHS Foundation Trust,England,NHS foundation trust,Plymouth and Cornwall,PL31 2QN,,official register
+RJR,RJR,Countess of Chester Hospital NHS Foundation Trust,England,NHS foundation trust,Chester and Wirral,CH2 1UL,,official register
+RXP,RXP,County Durham and Darlington NHS Foundation Trust,England,NHS foundation trust,Darlington,DL3 6HX,,official register
+RYG,RYG,Coventry and Warwickshire Partnership NHS Trust,England,NHS trust,Coventry and Warwickshire,CV6 6NY,,official register
+RJ6,RJ6,Croydon Health Services NHS Trust,England,NHS trust,Croydon,CR7 7YE,,official register
+RX4,RX4,"Cumbria, Northumberland, Tyne and Wear NHS Foundation Trust",England,NHS foundation trust,Newcastle and Tyneside,NE3 3XT,CNTW,official register
+RN7,RN7,Dartford and Gravesham NHS Trust,England,NHS trust,Dartford,DA2 8DA,,official register
+RY8,RY8,Derbyshire Community Health Services NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S42 7JE,,official register
+RXM,RXM,Derbyshire Healthcare NHS Foundation Trust,England,NHS foundation trust,Derby,DE22 3LZ,,official register
+RWV,RWV,Devon Partnership NHS Trust,England,NHS trust,Exeter,EX2 5AF,,official register
+RP5,RP5,Doncaster and Bassetlaw Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Doncaster and Grimsby,DN2 5LT,,official register
+RBD,RBD,Dorset County Hospital NHS Foundation Trust,England,NHS foundation trust,Dorchester,DT1 2JY,,official register
+RDY,RDY,Dorset Healthcare University NHS Foundation Trust,England,NHS foundation trust,Bournemouth and Poole,BH17 0RB,,official register
+RWH,RWH,East and North Hertfordshire Teaching NHS Trust,England,NHS trust,Stevenage,SG1 4AB,,official register
+RJN,RJN,East Cheshire NHS Trust,England,NHS trust,Stockport and Macclesfield,SK10 3BL,,official register
+RVV,RVV,East Kent Hospitals University NHS Foundation Trust,England,NHS foundation trust,Canterbury,CT1 3NG,,official register
+RXR,RXR,East Lancashire Hospitals NHS Trust,England,NHS trust,Blackburn,BB2 3HH,Royal Blackburn; Burnley General,official register
+RWK,RWK,East London NHS Foundation Trust,England,NHS foundation trust,East London,E1 8DE,ELFT,official register
+RX9,RX9,East Midlands Ambulance Service NHS Trust,England,Ambulance trust,Nottingham,NG8 6PY,EMAS,official register
+RYC,RYC,East of England Ambulance Service NHS Trust,England,Ambulance trust,Stevenage,SG8 6NA,EEAST,official register
+RY3,RY3,East of England Community Health and Care NHS Trust,England,NHS trust,Norwich and Norfolk,NR2 3TU,Cambridgeshire Community Services; Norfolk Community Health and Care,official register
+RDE,RDE,East Suffolk and North Essex NHS Foundation Trust,England,NHS foundation trust,Colchester,CO4 5JL,ESNEFT; Ipswich Hospital; Colchester Hospital,official register
+RXC,RXC,East Sussex Healthcare NHS Trust,England,NHS trust,Tunbridge Wells and Hastings,TN37 7PT,,official register
+RVR,RVR,Epsom and St Helier University Hospitals NHS Trust,England,NHS trust,Sutton,SM5 1AA,,official register
+R1L,R1L,Essex Partnership University NHS Foundation Trust,England,NHS foundation trust,Southend and south Essex,SS11 7XX,EPUT,official register
+RDU,RDU,Frimley Health NHS Foundation Trust,England,NHS foundation trust,Guildford,GU16 7UJ,Wexham Park; Frimley Park,official register
+RR7,RR7,Gateshead Health NHS Foundation Trust,England,NHS foundation trust,Newcastle and Tyneside,NE9 6SX,,official register
+RLT,RLT,George Eliot Hospital NHS Trust,England,NHS trust,Coventry and Warwickshire,CV10 7DJ,,official register
+RTQ,RTQ,Gloucestershire Health and Care NHS Foundation Trust,England,NHS foundation trust,Gloucestershire,GL3 4AW,,official register
+RTE,RTE,Gloucestershire Hospitals NHS Foundation Trust,England,NHS foundation trust,Gloucestershire,GL53 7AN,,official register
+RP4,RP4,Great Ormond Street Hospital for Children NHS Foundation Trust,England,NHS foundation trust,London,WC1N 3JH,GOSH,official register
+RN3,RN3,Great Western Hospitals NHS Foundation Trust,England,NHS foundation trust,Swindon,SN3 6BB,,official register
+RXV,RXV,Greater Manchester Mental Health NHS Foundation Trust,England,NHS foundation trust,Manchester,M25 3BL,GMMH,official register
+RJ1,RJ1,Guy's and St Thomas' NHS Foundation Trust,England,NHS foundation trust,South London,SE1 7EH,Guy's; St Thomas'; GSTT; Evelina; Royal Brompton; Harefield,official register
+RW1,RW1,Hampshire and Isle of Wight Healthcare NHS Foundation Trust,England,NHS foundation trust,Southampton,SO40 2RZ,Southern Health; Solent,official register
+RN5,RN5,Hampshire Hospitals NHS Foundation Trust,England,NHS foundation trust,Reading and Berkshire,RG24 9NA,,official register
+RCD,RCD,Harrogate and District NHS Foundation Trust,England,NHS foundation trust,Harrogate,HG2 7SX,,official register
+R1A,R1A,Herefordshire and Worcestershire Health and Care NHS Trust,England,NHS trust,Worcester,WR5 1JR,,official register
+RY4,RY4,Hertfordshire Community NHS Trust,England,NHS trust,Hertfordshire,AL7 1BW,,official register
+RWR,RWR,Hertfordshire Partnership University NHS Foundation Trust,England,NHS foundation trust,Hertfordshire,AL10 8YE,,official register
+RQX,RQX,Homerton Healthcare NHS Foundation Trust,England,NHS foundation trust,East London,E9 6SR,,official register
+RWA,RWA,Hull University Teaching Hospitals NHS Trust,England,NHS trust,Hull,HU3 2JZ,Hull Royal; Castle Hill,official register
+RV9,RV9,Humber Teaching NHS Foundation Trust,England,NHS foundation trust,Hull,HU10 6ED,,official register
+RYJ,RYJ,Imperial College Healthcare NHS Trust,England,NHS trust,London,W2 1BL,St Mary's; Charing Cross; Hammersmith Hospital,official register
+R1F,R1F,Isle of Wight NHS Trust,England,NHS trust,Portsmouth and Isle of Wight,PO30 5TG,,official register
+RGP,RGP,James Paget University Hospitals NHS Foundation Trust,England,NHS foundation trust,Norwich and Norfolk,NR31 6LA,,official register
+RXY,RXY,Kent and Medway Mental Health NHS Trust,England,NHS trust,Maidstone and Medway,ME16 9PH,,official register
+RYY,RYY,Kent Community Health NHS Foundation Trust,England,NHS foundation trust,Tunbridge Wells and Hastings,TN25 4AZ,,official register
+RNQ,RNQ,Kettering General Hospital NHS Foundation Trust,England,NHS foundation trust,Northamptonshire,NN16 8UZ,,official register
+RJZ,RJZ,King's College Hospital NHS Foundation Trust,England,NHS foundation trust,South London,SE5 9RS,,official register
+RAX,RAX,Kingston and Richmond NHS Foundation Trust,England,NHS foundation trust,Kingston and Surrey,KT2 7QB,Kingston Hospital; Hounslow and Richmond,official register
+RW5,RW5,Lancashire and South Cumbria NHS Foundation Trust,England,NHS foundation trust,Preston,PR5 6AW,,official register
+RXN,RXN,Lancashire Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Preston,PR2 9HT,Royal Preston; Chorley,official register
+RGD,RGD,Leeds and York Partnership NHS Foundation Trust,England,NHS foundation trust,Leeds,LS7 3JX,,official register
+RY6,RY6,Leeds Community Healthcare NHS Trust,England,NHS trust,Leeds,LS11 0DL,LCH,official register
+RR8,RR8,Leeds Teaching Hospitals NHS Trust,England,NHS trust,Leeds,LS9 7TF,LTHT; St James's; Leeds General Infirmary; LGI,official register
+RT5,RT5,Leicestershire Partnership NHS Trust,England,NHS trust,Leicester,LE3 8RA,,official register
+RJ2,RJ2,Lewisham and Greenwich NHS Trust,England,NHS trust,South London,SE13 6LH,,official register
+RY5,RY5,Lincolnshire Community Health Services NHS Trust,England,NHS trust,Lincoln,LN5 7JH,,official register
+RP7,RP7,Lincolnshire Partnership NHS Foundation Trust,England,NHS foundation trust,Lincoln,LN1 1FS,,official register
+RBQ,RBQ,Liverpool Heart and Chest Hospital NHS Foundation Trust,England,NHS foundation trust,Liverpool,L14 3PE,,official register
+REM,REM,Liverpool University Hospitals NHS Foundation Trust,England,NHS foundation trust,Liverpool,L7 8XP,LUHFT; Aintree; Royal Liverpool; Broadgreen,official register
+REP,REP,Liverpool Women's NHS Foundation Trust,England,NHS foundation trust,Liverpool,L8 7SS,,official register
+RRU,RRU,London Ambulance Service NHS Trust,England,Ambulance trust,South London,SE1 8SD,LAS,official register
+R1K,R1K,London North West University Healthcare NHS Trust,England,NHS trust,North West London,HA1 3UJ,,official register
+RWF,RWF,Maidstone and Tunbridge Wells NHS Trust,England,NHS trust,Maidstone and Medway,ME16 9QQ,,official register
+R0A,R0A,Manchester University NHS Foundation Trust,England,NHS foundation trust,Manchester,M13 9WL,MFT; Manchester Royal Infirmary; Wythenshawe; North Manchester,official register
+RPA,RPA,Medway NHS Foundation Trust,England,NHS foundation trust,Maidstone and Medway,ME7 5NY,,official register
+RBN,RBN,Mersey and West Lancashire Teaching Hospitals NHS Trust,England,NHS trust,Liverpool,L35 5DR,MWL; Whiston; St Helens; Southport and Ormskirk,official register
+RW4,RW4,Mersey Care NHS Foundation Trust,England,NHS foundation trust,Liverpool,L34 1PJ,,official register
+RAJ,RAJ,Mid and South Essex NHS Foundation Trust,England,NHS foundation trust,Southend and south Essex,SS0 0RY,MSE; Basildon; Broomfield; Southend,official register
+RBT,RBT,Mid Cheshire Hospitals NHS Foundation Trust,England,NHS foundation trust,Crewe,CW1 4QJ,,official register
+RXF,RXF,Mid Yorkshire Teaching NHS Trust,England,NHS trust,Wakefield,WF1 4DG,Pinderfields; Dewsbury; Pontefract,official register
+RRE,RRE,Midlands Partnership University NHS Foundation Trust,England,NHS foundation trust,Stoke and Staffordshire,ST16 3SR,MPFT,official register
+RD8,RD8,Milton Keynes University Hospital NHS Foundation Trust,England,NHS foundation trust,Milton Keynes,MK6 5LD,,official register
+RP6,RP6,Moorfields Eye Hospital NHS Foundation Trust,England,NHS foundation trust,London,EC1V 2PD,,official register
+RM1,RM1,Norfolk and Norwich University Hospitals NHS Foundation Trust,England,NHS foundation trust,Norwich and Norfolk,NR4 7UY,,official register
+RMY,RMY,Norfolk and Suffolk NHS Foundation Trust,England,NHS foundation trust,Norwich and Norfolk,NR1 2DH,NSFT,official register
+RWW,RWW,North Cheshire and Mersey NHS Foundation Trust,England,NHS foundation trust,Warrington,WA5 1QG,Warrington and Halton; Bridgewater Community,official register
+RNN,RNN,North Cumbria Integrated Care NHS Foundation Trust,England,NHS foundation trust,Cumbria,CA2 7HY,,official register
+RX6,RX6,North East Ambulance Service NHS Foundation Trust,England,Ambulance trust,Newcastle and Tyneside,NE15 8NY,NEAS,official register
+RAT,RAT,North East London NHS Foundation Trust,England,NHS foundation trust,Ilford,IG3 8XJ,NELFT,official register
+G6V2S,G6V2S,North London NHS Foundation Trust,England,NHS foundation trust,North London,NW1 0PE,"NLFT; Tavistock and Portman; Camden and Islington; Barnet, Enfield and Haringey",official register
+RLY,RLY,North Staffordshire Combined Healthcare NHS Trust,England,NHS trust,Stoke and Staffordshire,ST4 8HH,,official register
+RVW,RVW,North Tees and Hartlepool NHS Foundation Trust,England,NHS foundation trust,Teesside,TS24 9AH,,official register
+RX7,RX7,North West Ambulance Service NHS Trust,England,Ambulance trust,Bolton,BL1 5DD,NWAS,official register
+RGN,RGN,North West Anglia NHS Foundation Trust,England,NHS foundation trust,Peterborough and King's Lynn,PE3 9GZ,,official register
+RNS,RNS,Northampton General Hospital NHS Trust,England,NHS trust,Northamptonshire,NN1 5BD,,official register
+RP1,RP1,Northamptonshire Healthcare NHS Foundation Trust,England,NHS foundation trust,Northamptonshire,NN15 7PW,,official register
+RM3,RM3,Northern Care Alliance NHS Foundation Trust,England,NHS foundation trust,Manchester,M6 8HD,NCA; Salford Royal; Oldham; Fairfield; Rochdale,official register
+RJL,RJL,Northern Lincolnshire and Goole NHS Foundation Trust,England,NHS foundation trust,Doncaster and Grimsby,DN33 2BA,,official register
+RTF,RTF,Northumbria Healthcare NHS Foundation Trust,England,NHS foundation trust,Newcastle and Tyneside,NE29 8NH,,official register
+RX1,RX1,Nottingham University Hospitals NHS Trust,England,NHS trust,Nottingham,NG7 2UH,NUH; Queen's Medical Centre; QMC; Nottingham City Hospital,official register
+RHA,RHA,Nottinghamshire Healthcare NHS Foundation Trust,England,NHS foundation trust,Nottingham,NG3 6AA,,official register
+K0N6A,K0N6A,Online NHS Trust,England,NHS trust,South London,SE1 8UG,NHS Online,official register
+RNU,RNU,Oxford Health NHS Foundation Trust,England,NHS foundation trust,Oxford,OX4 4XN,,official register
+RTH,RTH,Oxford University Hospitals NHS Foundation Trust,England,NHS foundation trust,Oxford,OX3 9DU,OUH; John Radcliffe; JR; Churchill Hospital; Nuffield Orthopaedic,official register
+RPG,RPG,Oxleas NHS Foundation Trust,England,NHS foundation trust,Dartford,DA2 7WG,,official register
+RT2,RT2,Pennine Care NHS Foundation Trust,England,NHS foundation trust,Ashton-under-Lyne,OL6 7SR,,official register
+RHU,RHU,Portsmouth Hospitals University NHS Trust,England,NHS trust,Portsmouth and Isle of Wight,PO6 3LY,,official register
+RCX,RCX,"The Queen Elizabeth Hospital, King's Lynn, NHS Foundation Trust",England,NHS foundation trust,Peterborough and King's Lynn,PE30 4ET,,official register
+RPC,RPC,Queen Victoria Hospital NHS Foundation Trust,England,NHS foundation trust,Redhill and Crawley,RH19 3DZ,,official register
+RXE,RXE,Rotherham Doncaster and South Humber NHS Foundation Trust,England,NHS foundation trust,Doncaster and Grimsby,DN4 8QN,RDaSH,official register
+RHW,RHW,Royal Berkshire NHS Foundation Trust,England,NHS foundation trust,Reading and Berkshire,RG1 5AN,,official register
+REF,REF,Royal Cornwall Hospitals NHS Trust,England,NHS trust,Truro,TR1 3LJ,Treliske; RCHT,official register
+RH8,RH8,Royal Devon University Healthcare NHS Foundation Trust,England,NHS foundation trust,Exeter,EX2 5DW,Royal Devon and Exeter; North Devon; Barnstaple,official register
+RAL,RAL,Royal Free London NHS Foundation Trust,England,NHS foundation trust,North London,NW3 2QG,RFL; Barnet Hospital; Chase Farm; North Middlesex,official register
+RAN,RAN,Royal National Orthopaedic Hospital NHS Trust,England,NHS trust,North West London,HA7 4LP,,official register
+RGM,RGM,Royal Papworth Hospital NHS Foundation Trust,England,NHS foundation trust,Cambridge,CB2 0AY,,official register
+RA2,RA2,Royal Surrey NHS Foundation Trust,England,NHS foundation trust,Guildford,GU2 7XX,,official register
+RD1,RD1,Royal United Hospitals Bath NHS Foundation Trust,England,NHS foundation trust,Bath,BA1 3NG,,official register
+RNZ,RNZ,Salisbury NHS Foundation Trust,England,NHS foundation trust,Salisbury,SP2 8BJ,,official register
+RXK,RXK,Sandwell and West Birmingham Hospitals NHS Trust,England,NHS trust,Birmingham,B66 2QT,Midland Metropolitan; City Hospital; Sandwell General,official register
+RCU,RCU,Sheffield Children's NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S10 2TH,,official register
+ENG-SHEFFIELD-HEALTH-PARTNERSHIP-UNIVERSITY,,Sheffield Health Partnership University NHS Foundation Trust,England,NHS foundation trust,,,,code to be filled by import
+RHQ,RHQ,Sheffield Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S5 7AU,STH; Northern General; Royal Hallamshire,official register
+RK5,RK5,Sherwood Forest Hospitals NHS Foundation Trust,England,NHS foundation trust,Nottingham,NG17 4JL,,official register
+R1D,R1D,Shropshire Community Health NHS Trust,England,NHS trust,Shrewsbury,SY2 6FG,,official register
+RH5,RH5,Somerset NHS Foundation Trust,England,NHS foundation trust,Somerset,TA1 5DA,Musgrove Park; Yeovil,official register
+RYE,RYE,South Central Ambulance Service NHS Foundation Trust,England,Ambulance trust,Oxford,OX26 6HR,SCAS,official register
+RYD,RYD,South East Coast Ambulance Service NHS Foundation Trust,England,Ambulance trust,Redhill and Crawley,RH10 9BG,SECAmb,official register
+RV5,RV5,South London and Maudsley NHS Foundation Trust,England,NHS foundation trust,South London,BR3 3BX,SLaM; Maudsley; Bethlem,official register
+RTR,RTR,South Tees Hospitals NHS Foundation Trust,England,NHS foundation trust,Teesside,TS4 3BW,James Cook,official register
+R0B,R0B,South Tyneside and Sunderland NHS Foundation Trust,England,NHS foundation trust,Sunderland,SR4 7TP,,official register
+RJC,RJC,South Warwickshire University NHS Foundation Trust,England,NHS foundation trust,Coventry and Warwickshire,CV34 5BW,,official register
+RQY,RQY,South West London and St George's Mental Health NHS Trust,England,NHS trust,South West London,SW17 7DJ,,official register
+RXG,RXG,South West Yorkshire Partnership Teaching NHS Foundation Trust,England,NHS foundation trust,Wakefield,WF1 3SP,SWYPFT,official register
+RYF,RYF,South Western Ambulance Service NHS Foundation Trust,England,Ambulance trust,Exeter,EX2 7HY,SWASFT,official register
+RJ7,RJ7,St George's University Hospitals NHS Foundation Trust,England,NHS foundation trust,South West London,SW17 0QT,St George's Tooting,official register
+RWJ,RWJ,Stockport NHS Foundation Trust,England,NHS foundation trust,Stockport and Macclesfield,SK2 7JE,,official register
+RXX,RXX,Surrey and Borders Partnership NHS Foundation Trust,England,NHS foundation trust,Kingston and Surrey,KT22 7AD,,official register
+RTP,RTP,Surrey and Sussex Healthcare NHS Trust,England,NHS trust,Redhill and Crawley,RH1 5RH,,official register
+RDR,RDR,Sussex Community NHS Foundation Trust,England,NHS foundation trust,Brighton and Sussex coast,BN2 3EW,,official register
+RX2,RX2,Sussex Partnership NHS Foundation Trust,England,NHS foundation trust,Brighton and Sussex coast,BN13 3EP,,official register
+RMP,RMP,Tameside and Glossop Integrated Care NHS Foundation Trust,England,NHS foundation trust,Ashton-under-Lyne,OL6 9RW,,official register
+RX3,RX3,"Tees, Esk and Wear Valleys NHS Foundation Trust",England,NHS foundation trust,Darlington,DL2 2TS,TEWV,official register
+RBV,RBV,The Christie NHS Foundation Trust,England,NHS foundation trust,Manchester,M20 4BX,,official register
+REN,REN,The Clatterbridge Cancer Centre NHS Foundation Trust,England,NHS foundation trust,Chester and Wirral,CH63 4JY,,official register
+RNA,RNA,The Dudley Group NHS Foundation Trust,England,NHS foundation trust,Dudley,DY1 2HQ,,official register
+RAS,RAS,The Hillingdon Hospitals NHS Foundation Trust,England,NHS foundation trust,West London,UB8 3NN,,official register
+RTD,RTD,The Newcastle upon Tyne Hospitals NHS Foundation Trust,England,NHS foundation trust,Newcastle and Tyneside,NE7 7DN,Freeman; Royal Victoria Infirmary; RVI,official register
+RQW,RQW,The Princess Alexandra Hospital NHS Trust,England,NHS trust,Essex,CM20 1QX,,official register
+RL1,RL1,The Robert Jones and Agnes Hunt Orthopaedic Hospital NHS Foundation Trust,England,NHS foundation trust,Shrewsbury,SY10 7AG,,official register
+RFR,RFR,The Rotherham NHS Foundation Trust,England,NHS foundation trust,Sheffield and South Yorkshire,S60 2UD,,official register
+RPY,RPY,The Royal Marsden NHS Foundation Trust,England,NHS foundation trust,South West London,SW3 6JJ,,official register
+RRJ,RRJ,The Royal Orthopaedic Hospital NHS Foundation Trust,England,NHS foundation trust,Birmingham,B31 2AP,,official register
+RL4,RL4,The Royal Wolverhampton NHS Trust,England,NHS trust,Wolverhampton,WV10 0QP,,official register
+RXW,RXW,The Shrewsbury and Telford Hospital NHS Trust,England,NHS trust,Shrewsbury,SY3 8XQ,,official register
+RET,RET,The Walton Centre NHS Foundation Trust,England,NHS foundation trust,Liverpool,L9 7LJ,,official register
+RA9,RA9,Torbay and South Devon NHS Foundation Trust,England,NHS foundation trust,Torbay,TQ2 7AA,,official register
+RWD,RWD,United Lincolnshire Teaching Hospitals NHS Trust,England,NHS trust,Lincoln,LN2 5QY,,official register
+RRV,RRV,University College London Hospitals NHS Foundation Trust,England,NHS foundation trust,North London,NW1 2PG,UCLH; UCH,official register
+RHM,RHM,University Hospital Southampton NHS Foundation Trust,England,NHS foundation trust,Southampton,SO16 6YD,UHS; Southampton General,official register
+RRK,RRK,University Hospitals Birmingham NHS Foundation Trust,England,NHS foundation trust,Birmingham,B15 2GW,UHB; Queen Elizabeth Birmingham; Heartlands; Good Hope,official register
+RKB,RKB,University Hospitals Coventry and Warwickshire NHS Trust,England,NHS trust,Coventry and Warwickshire,CV2 2DX,UHCW; Walsgrave,official register
+R0D,R0D,University Hospitals Dorset NHS Foundation Trust,England,NHS foundation trust,Bournemouth and Poole,BH15 2JB,,official register
+RTG,RTG,University Hospitals of Derby and Burton NHS Foundation Trust,England,NHS foundation trust,Derby,DE22 3NE,UHDB; Royal Derby; Queen's Hospital Burton,official register
+RWE,RWE,University Hospitals of Leicester NHS Trust,England,NHS trust,Leicester,LE1 5WW,UHL; Leicester Royal Infirmary; Glenfield,official register
+RTX,RTX,University Hospitals of Morecambe Bay NHS Foundation Trust,England,NHS foundation trust,Kendal and Lancaster,LA9 7RG,,official register
+RJE,RJE,University Hospitals of North Midlands NHS Trust,England,NHS trust,Stoke and Staffordshire,ST4 6QG,UHNM; Royal Stoke,official register
+RK9,RK9,University Hospitals Plymouth NHS Trust,England,NHS trust,Plymouth and Cornwall,PL6 8DH,Derriford,official register
+RYR,RYR,University Hospitals Sussex NHS Foundation Trust,England,NHS foundation trust,Brighton and Sussex coast,BN11 2DH,Royal Sussex County; Worthing; St Richard's; Western Sussex,official register
+RBK,RBK,Walsall Healthcare NHS Trust,England,NHS trust,Walsall,WS2 9PS,,official register
+RWG,RWG,West Hertfordshire Teaching Hospitals NHS Trust,England,NHS trust,Watford,WD18 0HB,,official register
+RKL,RKL,West London NHS Trust,England,NHS trust,West London,UB2 4SD,,official register
+RYA,RYA,West Midlands Ambulance Service University NHS Foundation Trust,England,Ambulance trust,Dudley,DY5 1LX,WMAS,official register
+RGR,RGR,West Suffolk NHS Foundation Trust,England,NHS foundation trust,Suffolk,IP33 2QZ,,official register
+RKE,RKE,Whittington Health NHS Trust,England,NHS trust,North London,N19 5NF,,official register
+RY7,RY7,Wirral Community Health and Care NHS Foundation Trust,England,NHS foundation trust,Chester and Wirral,CH42 0LQ,,official register
+RBL,RBL,Wirral University Teaching Hospital NHS Foundation Trust,England,NHS foundation trust,Chester and Wirral,CH49 5PE,,official register
+RWP,RWP,Worcestershire Acute Hospitals NHS Trust,England,NHS trust,Worcester,WR5 1DD,,official register
+RRF,RRF,"Wrightington, Wigan and Leigh Teaching Hospitals NHS Foundation Trust",England,NHS foundation trust,Wigan,WN1 2NN,,official register
+RLQ,RLQ,Wye Valley NHS Trust,England,NHS trust,Hereford,HR1 2ER,,official register
+RCB,RCB,York and Scarborough Teaching Hospitals NHS Foundation Trust,England,NHS foundation trust,York,YO31 8HE,York Hospital; Scarborough,official register
+RX8,RX8,Yorkshire Ambulance Service NHS Trust,England,Ambulance trust,Wakefield,WF2 0XQ,YAS,official register
+QOX,QOX,"NHS Bath and North East Somerset, Swindon and Wiltshire Integrated Care Board",England,Integrated care board,Swindon,SN15 1GG,BSW,official register
+QHL,QHL,NHS Birmingham and Solihull Integrated Care Board,England,Integrated care board,Birmingham,B1 1TT,,official register
+QUA,QUA,NHS Black Country Integrated Care Board,England,Integrated care board,Wolverhampton,WV1 1SD,,official register
+QUY,QUY,"NHS Bristol, North Somerset and South Gloucestershire Integrated Care Board",England,Integrated care board,Bristol,BS1 6AG,BNSSG,official register
+S1Y5D,S1Y5D,NHS Central East Integrated Care Board,England,Integrated care board,Cambridge,CB7 4EA,"Bedfordshire, Luton and Milton Keynes; BLMK; Cambridgeshire and Peterborough ICB; Hertfordshire and West Essex",official register
+QYG,QYG,NHS Cheshire and Merseyside Integrated Care Board,England,Integrated care board,Warrington,WA1 1QY,,official register
+QT6,QT6,NHS Cornwall and the Isles of Scilly Integrated Care Board,England,Integrated care board,Plymouth and Cornwall,PL31 2FR,,official register
+QWU,QWU,NHS Coventry and Warwickshire Integrated Care Board,England,Integrated care board,Coventry and Warwickshire,CV34 4UL,,official register
+QJ2,QJ2,NHS Derby and Derbyshire Integrated Care Board,England,Integrated care board,Derby,DE1 2FS,,official register
+QJK,QJK,NHS Devon Integrated Care Board,England,Integrated care board,Exeter,EX2 5AZ,,official register
+QVV,QVV,NHS Dorset Integrated Care Board,England,Integrated care board,Dorchester,DT1 1TS,,official register
+D7T5G,D7T5G,NHS Essex Integrated Care Board,England,Integrated care board,Essex,CM1 1QH,Mid and South Essex ICB; Hertfordshire and West Essex; Suffolk and North East Essex,official register
+QR1,QR1,NHS Gloucestershire Integrated Care Board,England,Integrated care board,Gloucestershire,GL1 2TG,,official register
+QOP,QOP,NHS Greater Manchester Integrated Care Board,England,Integrated care board,Manchester,M1 6EU,GM,official register
+QRL,QRL,NHS Hampshire and Isle of Wight Integrated Care Board,England,Integrated care board,Southampton,SO50 5PB,,official register
+QGH,QGH,NHS Herefordshire and Worcestershire Integrated Care Board,England,Integrated care board,Worcester,WR3 7NS,,official register
+QOQ,QOQ,NHS Humber and North Yorkshire Integrated Care Board,England,Integrated care board,Hull,HU10 6DT,,official register
+QKS,QKS,NHS Kent and Medway Integrated Care Board,England,Integrated care board,Maidstone and Medway,ME15 6NB,,official register
+QE1,QE1,NHS Lancashire and South Cumbria Integrated Care Board,England,Integrated care board,Preston,PR1 8XB,,official register
+QK1,QK1,"NHS Leicester, Leicestershire and Rutland Integrated Care Board",England,Integrated care board,Leicester,LE3 8TB,,official register
+QJM,QJM,NHS Lincolnshire Integrated Care Board,England,Integrated care board,Lincoln,LN5 7LH,,official register
+T6Y0W,T6Y0W,NHS Norfolk and Suffolk Integrated Care Board,England,Integrated care board,Norwich and Norfolk,NR1 2DH,Norfolk and Waveney; Suffolk and North East Essex,official register
+QHM,QHM,NHS North East and North Cumbria Integrated Care Board,England,Integrated care board,Sunderland,SR5 3XB,NENC,official register
+QMF,QMF,NHS North East London Integrated Care Board,England,Integrated care board,East London,E15 1DA,NEL,official register
+QPM,QPM,NHS Northamptonshire Integrated Care Board,England,Integrated care board,Northamptonshire,NN15 6EY,,official register
+QT1,QT1,NHS Nottingham and Nottinghamshire Integrated Care Board,England,Integrated care board,Nottingham,NG5 6DA,,official register
+QOC,QOC,"NHS Shropshire, Telford and Wrekin Integrated Care Board",England,Integrated care board,Telford,TF1 1LX,,official register
+QSL,QSL,NHS Somerset Integrated Care Board,England,Integrated care board,Somerset,TA6 4RN,,official register
+QKK,QKK,NHS South East London Integrated Care Board,England,Integrated care board,South London,SE1 2QH,SEL,official register
+QWE,QWE,NHS South West London Integrated Care Board,England,Integrated care board,South West London,SW19 1RH,SWL,official register
+QF7,QF7,NHS South Yorkshire Integrated Care Board,England,Integrated care board,Sheffield and South Yorkshire,S1 3FG,,official register
+QNC,QNC,NHS Staffordshire and Stoke-on-Trent Integrated Care Board,England,Integrated care board,Stoke and Staffordshire,ST16 2LP,,official register
+S9B9J,S9B9J,NHS Surrey and Sussex Integrated Care Board,England,Integrated care board,Brighton and Sussex coast,BN7 2FZ,Surrey Heartlands; Sussex ICB; Frimley ICB,official register
+S0E4D,S0E4D,NHS Thames Valley Integrated Care Board,England,Integrated care board,Oxford,OX4 2PG,"Buckinghamshire, Oxfordshire and Berkshire West; BOB; Frimley ICB",official register
+Z9B2Z,Z9B2Z,NHS West and North London Integrated Care Board,England,Integrated care board,North London,NW1 5JD,North Central London; NCL; North West London; NWL,official register
+QWO,QWO,NHS West Yorkshire Integrated Care Board,England,Integrated care board,Bradford,BD1 4AS,,official register
+X26,X26,NHS England,England,National body,Leeds,LS1 4AP,NHS Digital; Health Education England,official register
+X36,X36,UK Health Security Agency,England,National body,East London,E14 5EA,UKHSA,official register
+Z1E5K,Z1E5K,Health Services Safety Investigations Body,England,National body,Reading and Berkshire,RG1 7EB,HSSIB,official register
+ENG-NHS-BLOOD-AND-TRANSPLANT,,NHS Blood and Transplant,England,National body,,,NHSBT,code to be filled by import
+ENG-NHS-BUSINESS-SERVICES-AUTHORITY,,NHS Business Services Authority,England,National body,,,NHSBSA,code to be filled by import
+ENG-NHS-RESOLUTION,,NHS Resolution,England,National body,,,NHS Litigation Authority,code to be filled by import
+SCT-AYRSHIRE-AND-ARRAN,,NHS Ayrshire and Arran,Scotland,Health board,,,Crosshouse,Scottish code to be added
+SCT-BORDERS,,NHS Borders,Scotland,Health board,,,,Scottish code to be added
+SCT-DUMFRIES-AND-GALLOWAY,,NHS Dumfries and Galloway,Scotland,Health board,,,,Scottish code to be added
+SCT-FIFE,,NHS Fife,Scotland,Health board,,,Victoria Hospital,Scottish code to be added
+SCT-FORTH-VALLEY,,NHS Forth Valley,Scotland,Health board,,,Larbert,Scottish code to be added
+SCT-GRAMPIAN,,NHS Grampian,Scotland,Health board,,,Aberdeen Royal Infirmary,Scottish code to be added
+SCT-GREATER-GLASGOW-AND-CLYDE,,NHS Greater Glasgow and Clyde,Scotland,Health board,,,NHSGGC; GGC; Queen Elizabeth University Hospital; QEUH,Scottish code to be added
+SCT-HIGHLAND,,NHS Highland,Scotland,Health board,,,Raigmore,Scottish code to be added
+SCT-LANARKSHIRE,,NHS Lanarkshire,Scotland,Health board,,,Wishaw; Monklands; Hairmyres,Scottish code to be added
+SCT-LOTHIAN,,NHS Lothian,Scotland,Health board,,,Edinburgh Royal Infirmary; Western General,Scottish code to be added
+SCT-ORKNEY,,NHS Orkney,Scotland,Health board,,,,Scottish code to be added
+SCT-SHETLAND,,NHS Shetland,Scotland,Health board,,,,Scottish code to be added
+SCT-TAYSIDE,,NHS Tayside,Scotland,Health board,,,Ninewells; Perth Royal Infirmary; Dundee,Scottish code to be added
+SCT-WESTERN-ISLES,,NHS Western Isles,Scotland,Health board,,,Eilean Siar,Scottish code to be added
+SCT-PUBLIC-HEALTH-SCOTLAND,,Public Health Scotland,Scotland,National body,,,PHS,Scottish code to be added
+SCT-HEALTHCARE-IMPROVEMENT-SCOTLAND,,Healthcare Improvement Scotland,Scotland,National body,,,HIS,Scottish code to be added
+SCT-NHS-NATIONAL-WAITING-TIMES-CENTRE,,NHS National Waiting Times Centre,Scotland,National body,,,Golden Jubilee,Scottish code to be added
+SCT-NHS-24,,NHS 24,Scotland,National body,,,,Scottish code to be added
+SCT-PUBLIC-SERVICES-DELIVERY-SCOTLAND,,Public Services Delivery Scotland,Scotland,National body,,,NHS National Services Scotland; NSS; NHS Education for Scotland; NES; NHS Delivery,Scottish code to be added
+SCT-SCOTTISH-AMBULANCE-SERVICE,,Scottish Ambulance Service,Scotland,National body,,,SAS,Scottish code to be added
+SCT-THE-STATE-HOSPITALS-BOARD-FOR-SCOTLAND,,The State Hospitals Board for Scotland,Scotland,National body,,,Carstairs,Scottish code to be added
+WAL-ANEURIN-BEVAN,,Aneurin Bevan University Health Board,Wales,Health board,,,ABUHB; Grange; Newport,code to be filled by import
+WAL-BETSI-CADWALADR,,Betsi Cadwaladr University Health Board,Wales,Health board,,,BCUHB; North Wales; Bangor; Wrexham,code to be filled by import
+WAL-CARDIFF-AND-VALE,,Cardiff and Vale University Health Board,Wales,Health board,,,CAVUHB; University Hospital of Wales,code to be filled by import
+WAL-CWM-TAF-MORGANNWG,,Cwm Taf Morgannwg University Health Board,Wales,Health board,,,CTMUHB; Prince Charles; Royal Glamorgan,code to be filled by import
+WAL-HYWEL-DDA,,Hywel Dda University Health Board,Wales,Health board,,,Carmarthen; Withybush; Bronglais,code to be filled by import
+WAL-POWYS,,Powys Teaching Health Board,Wales,Health board,,,PTHB,code to be filled by import
+WAL-SWANSEA-BAY,,Swansea Bay University Health Board,Wales,Health board,,,SBUHB; Morriston; Singleton,code to be filled by import
+RQF,RQF,Velindre University NHS Trust,Wales,NHS trust,,,Welsh Blood Service; Shared Services,official register
+RT4,RT4,Welsh Ambulance Services University NHS Trust,Wales,NHS trust,,,WAST,official register
+RYT,RYT,Public Health Wales NHS Trust,Wales,NHS trust,,,PHW,official register
+WAL-DIGITAL-HEALTH-AND-CARE-WALES,,Digital Health and Care Wales,Wales,National body,,,DHCW; NWIS,code to be filled by import
+WAL-HEALTH-EDUCATION-AND-IMPROVEMENT-WALES,,Health Education and Improvement Wales,Wales,National body,,,HEIW,code to be filled by import
+NIR-BELFAST,,Belfast Health and Social Care Trust,Northern Ireland,HSC trust,,,Royal Victoria; Mater,code to be filled by import
+NIR-NORTHERN,,Northern Health and Social Care Trust,Northern Ireland,HSC trust,,,Antrim; Causeway,code to be filled by import
+NIR-SOUTH-EASTERN,,South Eastern Health and Social Care Trust,Northern Ireland,HSC trust,,,Ulster Hospital,code to be filled by import
+NIR-SOUTHERN,,Southern Health and Social Care Trust,Northern Ireland,HSC trust,,,Craigavon; Daisy Hill,code to be filled by import
+NIR-WESTERN,,Western Health and Social Care Trust,Northern Ireland,HSC trust,,,Altnagelvin; Derry,code to be filled by import
+NIR-AMBULANCE,,Northern Ireland Ambulance Service,Northern Ireland,Ambulance trust,,,NIAS,code to be filled by import

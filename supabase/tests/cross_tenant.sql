@@ -508,6 +508,7 @@ insert into ct_cases (fn, call, expect, note) values
   ('acknowledge_ai_draft(uuid)', $c$select public.acknowledge_ai_draft('{a_narrative}')$c$, 'empty', null),
   ('add_join_domain(uuid,text)', $c$select public.add_join_domain('{a_org}', 'email_domain')$c$, 'empty', null),
   ('add_meeting_action(uuid,text,uuid,date,uuid)', $c$select public.add_meeting_action('{a_report}', 'GL10 action', null, current_date, '{a_project}')$c$, 'empty', null),
+  ('shared_join_domain_ids(uuid)', $c$select * from public.shared_join_domain_ids('{a_org}')$c$, 'empty', null),
   ('ai_drafts_today(uuid)', $c$select public.ai_drafts_today('{a_report}')$c$, 'empty', null),
   ('approve_report(uuid)', $c$select public.approve_report('{a_report}')$c$, 'empty', null),
   ('change_member_role(uuid,uuid,app_role)', $c$select public.change_member_role('{a_org}', '{a_member}', 'admin')$c$, 'empty', null),

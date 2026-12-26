@@ -1545,6 +1545,22 @@ Applied to production 11/12/2026 by Chris through `docs/sql/gl-32-run-in-sql-edi
 version 11 and `notify-join-approved` version 1, both verify_jwt off like `send-invite` (each checks the
 caller itself with `signedIn`).
 
+### GL-33 Shared email domains and Microsoft tenants [DB]
+
+First package of `docs/nhs-signup-plan.md` (NHS sign-up, GL-33 to GL-36); its prompt is there.
+
+**Built (26/12/2026), not applied:** migration `20261226190000_gl_33_shared_domains`; Chris runs
+`docs/sql/gl-33-run-in-sql-editor.sql`. `private.shared_identity_domains` (SQL editor only) lists the
+domains `nhs.net`, `nhs.scot`, `wales.nhs.uk` and `hscni.net` and their four Entra tenants, read from
+Microsoft's published configuration. `add_join_domain` refuses a shared email domain (hint
+`shared_domain`); it still accepts a shared tenant, because Require Microsoft sign-in (GL-23) needs one.
+`find_joinable_organisations` ignores both, so `joinable_workspaces` and `request_to_join_team` do too.
+Matching is exact: a trust's own domain works as before. `shared_join_domain_ids(org)` (admins) lets
+Settings › Members mark shared entries and warn that leavers keep a shared Microsoft account. On
+production no organisation had a shared entry, and both replaced functions were md5-identical to the
+repo. Tests: `supabase/tests/shared_domains.sql`, `cross_tenant.sql` (one case), `services/join-settings.test.ts`.
+The front end can merge before the SQL is run: the notes just don't show.
+
 ### Fixes from the full test (23/12/2026, outside the numbered plan) [DB]
 
 **Done, applied and merged (#191):** migration `20261223213000_full_test_fixes`
@@ -1649,6 +1665,7 @@ wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
 - [x] GL-23 Require Microsoft sign-in  - [x] GL-24 Sessions  - [ ] GL-25 SCIM (designed)  - [x] GL-26 Removed members  - [x] GL-27 Identity  - [x] GL-28 Two-step  - [x] GL-29 Sign-in audit
 - [x] GL-30 People without a login  - [x] GL-31 Project sharing in the organisation
 - [x] GL-32 Choose a team when asking to join
+- [ ] GL-33 Shared domains (built, SQL to run)  - [ ] GL-34 NHS directory  - [ ] GL-35 NHS sign-up screens  - [ ] GL-36 Claims and upkeep
 
 Status checked on production 07/12/2026: GL-13, GL-16, GL-17b and GL-22 are applied and their PRs
 merged. GL-11 section D has run (`profiles_id_fkey` is gone) and all six Vault secrets exist
