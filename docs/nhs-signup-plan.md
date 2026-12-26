@@ -1,7 +1,7 @@
 # NHS sign-up: find your organisation, join it or be the first
 
 Approved by Chris 26/12/2026, D1 to D4 as recommended. The directory is `docs/nhs-directory.csv`.
-GL-33 is done (see `docs/go-live-plan.md`); GL-34 to GL-36 are to do, one session each.
+GL-33 is done and GL-34 is built (see `docs/go-live-plan.md`); GL-35 and GL-36 are to do, one session each.
 
 ## What changes for the person signing up
 
@@ -18,7 +18,7 @@ billing, approval and team admins stay as they are (2.1, 2.3, GL-32).
 
 | Nation | In the directory | Notes |
 |---|---|---|
-| England | 202 trusts, 36 integrated care boards, 6 national bodies | 205 trusts at 31/03/2026, less 4 dissolved, plus Online NHS Trust |
+| England | 202 trusts, 36 integrated care boards, 7 national bodies | 205 trusts at 31/03/2026, less 4 dissolved, plus Online NHS Trust |
 | Scotland | 14 territorial boards, 7 national boards | 14 territorial boards due to become 2 from April 2028 |
 | Wales | 7 health boards, 3 trusts, 2 special health authorities | |
 | Northern Ireland | 5 health and social care trusts, 1 ambulance service | |
@@ -62,11 +62,17 @@ Tests: cross_tenant.sql, a new shared_domains.sql. Subdomains such as a trust's 
 
 ### GL-34 NHS directory [DB] (M)
 
+Built with these changes from the prompt: the directory and claims are private tables (an organisation's
+admins can update their own `organisations` row, so a column there would let them claim another trust); one
+list function replaces a search per keystroke, so the screen searches in the browser and needs no rate limit;
+and `organisation_join_requests.nhs_key` replaces a new `matched_by` value, which would have meant dropping a
+check constraint. The person must also have at most 2 unconfirmed claims.
+
 ```
 Work package GL-34. Read docs/nhs-signup-plan.md and docs/nhs-directory.csv.
 1. public.nhs_directory: key (primary key), ods_code (unique, nullable), name, nation, kind, area, postcode,
    also_known_as text[], status (open, closed), successor_keys text[], checked_at. Read-only to signed-in users;
-   seeded from the CSV (283 rows).
+   seeded from the CSV (284 rows).
 2. organisations gains nhs_key (foreign key, nullable), nhs_claim_status (unconfirmed, confirmed) and
    nhs_claimed_by. Partial unique index: one live organisation per nhs_key.
 3. private.caller_has_nhs_email(): confirmed address on nhs.net, nhs.uk, nhs.scot, nhs.wales or hscni.net, or a
@@ -93,6 +99,12 @@ Work package GL-35, after GL-34. Match the prototype.
 4. First from the organisation: starter names by kind, one tick for authority and terms, then create.
 5. "My organisation isn't listed" returns to the current wizard with the NHS pack chosen.
 6. Someone with an invitation skips all of this.
+7. The list comes from nhs_directory_list() once; search it in the browser (initials, former names, hospitals, town),
+   as the prototype does, with unit tests. create_nhs_organisation(key, first workspace, TERMS_VERSION) replaces the
+   wizard's separate calls.
+8. Before anyone can use it: Settings > Requests to join and the admins' email must say an NHS directory request came
+   from an NHS address that doesn't show where the person works (request.nhs_key; via_nhs_directory in the claim).
+   Today they'd say "email domain" and "on one of your organisation's domains". Redeploy notify-join-request.
 Playwright: first, join, new team, not listed, personal email, two people racing.
 ```
 
@@ -127,12 +139,10 @@ Work package GL-36.
   approval for outside apps. Email and password must work without it.
 - **Lapsed trials.** If the first person's trial ends unpaid, the organisation is read-only and still holds the
   trust's place. Use "release" in GL-36, or let a new NHS colleague ask you to take it over.
-- **Directory details.** "Also known as" names were written from general knowledge and need a read-through. So do
-  the names of the Welsh health boards and authorities, and three English bodies (Blood and Transplant, Business
-  Services Authority, Resolution): their counts or existence are well established, but their names weren't checked
-  against an official page.
-- **Codes.** Three English trusts (Black Country Healthcare, Bradford District Care, Sheffield Health Partnership)
-  have no code yet. Neither do most Scottish, Welsh and Northern Irish entries. The CSV marks each one.
+- **Directory details.** "Also known as" names were written from general knowledge and need a read-through. The
+  organisation names were all checked against official or sector sources by 26/12/2026.
+- **Codes.** Every English trust and ICB has its official code. Four English national bodies and most Scottish,
+  Welsh and Northern Irish entries don't yet. The CSV marks each one.
 
 ## Sources
 
@@ -140,4 +150,5 @@ Work package GL-36.
 - Codes and postcodes: ODS ORD API, roles RO197 and RO261, read 26/12/2026.
 - ICBs: NHS England, "More about each integrated care system" and the 2026 Establishment and Abolition Order.
 - Scotland: scot.nhs.uk/organisations; gov.scot "NHS simplification".
+- National bodies: GOV.UK, special health authorities.
 - Wales: gov.wales and NHS Providers. Northern Ireland: contact.org.uk list of HSC trusts.

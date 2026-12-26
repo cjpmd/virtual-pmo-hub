@@ -9625,6 +9625,7 @@ export type Database = {
           matched_by: string
           message: string | null
           new_workspace_name: string | null
+          nhs_key: string | null
           notified_at: string | null
           organisation_id: string
           profile_id: string
@@ -9645,6 +9646,7 @@ export type Database = {
           matched_by: string
           message?: string | null
           new_workspace_name?: string | null
+          nhs_key?: string | null
           notified_at?: string | null
           organisation_id: string
           profile_id: string
@@ -9664,6 +9666,7 @@ export type Database = {
           matched_by?: string
           message?: string | null
           new_workspace_name?: string | null
+          nhs_key?: string | null
           notified_at?: string | null
           organisation_id?: string
           profile_id?: string
@@ -21362,6 +21365,14 @@ export type Database = {
             }
             Returns: string
           }
+      create_nhs_organisation: {
+        Args: {
+          p_first_workspace: string
+          p_key: string
+          p_terms_version: string
+        }
+        Returns: string
+      }
       create_partner_invite: {
         Args: { p_access?: string; p_email: string; p_programme: string }
         Returns: Json
@@ -21830,6 +21841,30 @@ export type Database = {
           workspace_id: string
         }[]
       }
+      nhs_directory_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          also_known_as: string[]
+          area: string
+          confirmed: boolean
+          is_member: boolean
+          key: string
+          kind: string
+          name: string
+          nation: string
+          on_ormo: boolean
+          request_status: string
+          takes_requests: boolean
+        }[]
+      }
+      nhs_joinable_workspaces: {
+        Args: { p_key: string }
+        Returns: {
+          description: string
+          name: string
+          workspace_id: string
+        }[]
+      }
       org_member_security: {
         Args: { p_organisation_id: string }
         Returns: {
@@ -22281,6 +22316,15 @@ export type Database = {
       }
       request_to_join: {
         Args: { p_message?: string; p_organisation_id: string }
+        Returns: string
+      }
+      request_to_join_nhs: {
+        Args: {
+          p_key: string
+          p_message?: string
+          p_new_workspace_name?: string
+          p_workspace_id?: string
+        }
         Returns: string
       }
       request_to_join_team: {
