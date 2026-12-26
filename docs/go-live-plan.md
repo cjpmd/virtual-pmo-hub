@@ -1567,9 +1567,9 @@ only when an organisation is set up (one year) and nothing adds later ones;
 
 ### Benefit periods roll forward (26/12/2026, outside the numbered plan) [DB]
 
-**Built, not applied:** migration `20261226140000_benefit_periods_roll_forward`
-(`docs/sql/benefit-periods.sql`; Chris runs it **after** the front end merges, which works with four or
-more periods). Every organisation had only the four quarters seeded when it was created.
+**Done, merged (#193) and applied (26/12/2026):** migration `20261226140000_benefit_periods_roll_forward`
+(`docs/sql/benefit-periods.sql`), run by Chris; both functions and both views on production md5-identical
+to the local build, 12 periods in all six organisations, planned progress for the first year unchanged. Every organisation had only the four quarters seeded when it was created.
 `private.extend_benefit_periods(org, years_ahead default 2)` continues each organisation's own quarters
 to the end of this year plus two; nightly job `vpmo-extend-benefit-periods` (03:20 UTC), and
 `create_organisation` calls it. `v_benefit_period_values`: planned progress no longer depends on how
