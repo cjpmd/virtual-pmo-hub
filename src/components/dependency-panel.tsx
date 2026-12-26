@@ -1,10 +1,12 @@
 import { formatDate } from "@/lib/format";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   BellRing,
   CheckCircle2,
   CircleAlert,
   Handshake,
+  Pencil,
   ShieldAlert,
   TriangleAlert,
   X,
@@ -18,6 +20,8 @@ import { useOrgRaid, usePeople } from "@/hooks/use-hierarchy";
 import { useCan } from "@/hooks/use-permissions";
 import { cn } from "@/lib/utils";
 import { DialogPanel } from "@/components/ui/dialog-panel";
+import { RaiseFromDependency } from "@/components/raise-from-dependency";
+import { useOrgWritable } from "@/hooks/use-org-access";
 
 export const typeLegend: Array<{ type: DependencyType; line: string; note: string }> = [
   { type: "Sequencing", line: "solid", note: "One side must finish before the other can start" },
@@ -30,14 +34,17 @@ export const typeLegend: Array<{ type: DependencyType; line: string; note: strin
 /** Side panel for a dependency: acceptance, health explanation and RAID escalation. */
 export function DependencyPanel({
   dependency,
-  onRaise,
+  onEdit,
   close,
 }: {
   dependency: ResolvedDependency;
-  onRaise?: (dependency: ResolvedDependency, kind: "Risk" | "Issue") => void;
+  /** Shows Edit to people who can change the dependency. */
+  onEdit?: () => void;
   close: () => void;
 }) {
-  const canEdit = useCan("contributor", dependency.workspaceId);
+  const writable = useOrgWritable();
+  const canEdit = useCan("contributor", dependency.workspaceId) && writable;
+  const [raising, setRaising] = useState<"Risk" | "Issue" | null>(null);
   const { update } = useDependencyMutations();
   const accepted = { giver: dependency.giverAccepted, receiver: dependency.receiverAccepted };
   const confirmed = accepted.giver && accepted.receiver;
@@ -93,9 +100,17 @@ export function DependencyPanel({
               {dependency.giverLabel} → {dependency.receiverLabel}
             </h2>
           </div>
-          <Button size="icon" variant="ghost" onClick={close} aria-label="Close">
-            <X />
-          </Button>
+          <div className="flex items-center gap-1">
+            {canEdit && onEdit && (
+              <Button size="sm" variant="outline" onClick={onEdit}>
+                <Pencil />
+                Edit
+              </Button>
+            )}
+            <Button size="icon" variant="ghost" onClick={close} aria-label="Close">
+              <X />
+            </Button>
+          </div>
         </div>
 
         <p className="mt-4 text-sm leading-6 text-muted-foreground">{dependency.description}</p>
@@ -214,13 +229,13 @@ export function DependencyPanel({
                   </a>
                 </Button>
               )}
-              {canEdit && onRaise && (
+              {canEdit && (
                 <>
-                  <Button size="sm" onClick={() => onRaise(dependency, "Risk")}>
+                  <Button size="sm" onClick={() => setRaising("Risk")}>
                     <ShieldAlert />
                     Raise risk
                   </Button>
-                  <Button size="sm" variant="outline" onClick={() => onRaise(dependency, "Issue")}>
+                  <Button size="sm" variant="outline" onClick={() => setRaising("Issue")}>
                     <CircleAlert />
                     Raise issue
                   </Button>
@@ -269,6 +284,13 @@ export function DependencyPanel({
           </div>
         )}
       </DialogPanel>
+      {raising && (
+        <RaiseFromDependency
+          dependency={dependency}
+          kind={raising}
+          close={() => setRaising(null)}
+        />
+      )}
     </>
   );
 }

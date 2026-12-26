@@ -40,15 +40,6 @@ import { todayIso } from "@/lib/today";
 import { DependencyEditor } from "@/components/dependency-editor";
 import { DialogPanel } from "@/components/ui/dialog-panel";
 
-interface RaidDraft {
-  kind: "Risk" | "Issue";
-  title: string;
-  description: string;
-  owner: string;
-  dueDate: string;
-  dependency: ResolvedDependency;
-}
-
 export function DependencyWorkspace({ scoped = false }: { scoped?: boolean }) {
   const dependencies = useDependencies();
   const scope = usePortfolioScope();
@@ -64,7 +55,6 @@ function Workspace({ data }: { data: DependenciesData }) {
   const [editingId, setEditingId] = useState<string | "new" | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sync, setSync] = useState(false);
-  const [draft, setDraft] = useState<RaidDraft | null>(null);
   const canEdit = useCan("contributor"),
     canDelete = useCan("manager");
   const mutations = useDependencyMutations();
@@ -79,18 +69,6 @@ function Workspace({ data }: { data: DependenciesData }) {
     remove: (ids) => mutations.remove.mutate(ids),
     lastSeen: (id) => items.find((item) => item.id === id)?.updatedAt,
   });
-  const raise = (dependency: ResolvedDependency, kind: "Risk" | "Issue") =>
-    setDraft({
-      kind,
-      dependency,
-      title:
-        kind === "Risk"
-          ? `${dependency.reference}: ${dependency.giverLabel} may not deliver by ${formatDate(dependency.requiredBy)}`
-          : `${dependency.reference}: ${dependency.giverLabel} has not delivered by ${formatDate(dependency.requiredBy)}`,
-      description: `${dependency.description}\n\n${dependency.healthReason}\n\nGiving owner: ${dependency.giver.owner}. Receiving owner: ${dependency.receiver.owner}. Boundary: ${dependency.boundary}.`,
-      owner: dependency.receiver.owner,
-      dueDate: dependency.requiredBy,
-    });
 
   return (
     <div className="space-y-6">
@@ -162,8 +140,7 @@ function Workspace({ data }: { data: DependenciesData }) {
             className="h-auto p-0 text-left"
             onClick={(event) => {
               event.stopPropagation();
-              if (canEdit) setEditingId(row.id);
-              else setSelectedId(row.id);
+              setSelectedId(row.id);
             }}
           >
             {String(row["reference"])} · {row.title}
@@ -180,7 +157,14 @@ function Workspace({ data }: { data: DependenciesData }) {
       )}
 
       {selected && (
-        <DependencyPanel dependency={selected} onRaise={raise} close={() => setSelectedId(null)} />
+        <DependencyPanel
+          dependency={selected}
+          onEdit={() => {
+            setSelectedId(null);
+            setEditingId(selected.id);
+          }}
+          close={() => setSelectedId(null)}
+        />
       )}
 
       {sync && (
@@ -193,111 +177,6 @@ function Workspace({ data }: { data: DependenciesData }) {
             setSelectedId(dependency.id);
           }}
         />
-      )}
-
-      {draft && (
-        <>
-          <button
-            aria-label="Close RAID draft"
-            className="fixed inset-0 z-[60] bg-overlay"
-            onClick={() => setDraft(null)}
-          />
-          <DialogPanel
-            onClose={() => setDraft(null)}
-            focusField
-
-            aria-label={`Raise ${draft.kind.toLowerCase()}`}
-            className="fixed inset-y-0 right-0 z-[70] w-full max-w-lg overflow-y-auto border-l bg-background p-6 shadow-xl"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase text-primary">Linked RAID item</p>
-                <h2 className="mt-2 font-display text-xl font-semibold">
-                  Raise {draft.kind.toLowerCase()}
-                </h2>
-              </div>
-              <Button size="icon" variant="ghost" onClick={() => setDraft(null)} aria-label="Close">
-                <X />
-              </Button>
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Pre-filled from {draft.dependency.reference}. It will be linked back to the
-              dependency.
-            </p>
-            <label className="mt-5 block space-y-1.5">
-              <span className="text-xs font-semibold text-muted-foreground">Title</span>
-              <Input
-                value={draft.title}
-                onChange={(event) => setDraft({ ...draft, title: event.target.value })}
-              />
-            </label>
-            <label className="mt-4 block space-y-1.5">
-              <span className="text-xs font-semibold text-muted-foreground">Description</span>
-              <Textarea
-                rows={6}
-                value={draft.description}
-                onChange={(event) => setDraft({ ...draft, description: event.target.value })}
-              />
-            </label>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <label className="space-y-1.5">
-                <span className="text-xs font-semibold text-muted-foreground">Owner</span>
-                <Input
-                  list="raid-draft-people"
-                  value={draft.owner}
-                  onChange={(event) => setDraft({ ...draft, owner: event.target.value })}
-                />
-                <datalist id="raid-draft-people">
-                  {data.people.map((person) => (
-                    <option key={person.id} value={person.name} />
-                  ))}
-                </datalist>
-              </label>
-              <label className="space-y-1.5">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {draft.kind === "Risk" ? "Review date" : "Due date"}
-                </span>
-                <Input
-                  type="date"
-                  value={draft.dueDate}
-                  onChange={(event) => setDraft({ ...draft, dueDate: event.target.value })}
-                />
-              </label>
-            </div>
-            <div className="mt-6 flex gap-2">
-              <Button
-                disabled={mutations.raise.isPending}
-                onClick={() =>
-                  mutations.raise.mutate(
-                    {
-                      dependency: draft.dependency,
-                      kind: draft.kind,
-                      title: draft.title,
-                      description: draft.description,
-                      ownerId:
-                        data.people.find((person) => person.name === draft.owner)?.id ?? null,
-                      date: draft.dueDate || null,
-                    },
-                    {
-                      onSuccess: () => {
-                        toast.success(
-                          `${draft.kind} raised and linked to ${draft.dependency.reference}.`,
-                        );
-                        setDraft(null);
-                      },
-                    },
-                  )
-                }
-              >
-                {draft.kind === "Risk" ? <ShieldAlert /> : <TriangleAlert />}Create{" "}
-                {draft.kind.toLowerCase()}
-              </Button>
-              <Button variant="outline" onClick={() => setDraft(null)}>
-                Cancel
-              </Button>
-            </div>
-          </DialogPanel>
-        </>
       )}
     </div>
   );

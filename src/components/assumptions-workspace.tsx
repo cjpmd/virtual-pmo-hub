@@ -1,3 +1,4 @@
+import { PICK_OWNER, typedPersonId } from "@/lib/typed-person";
 import { scopeGovernance, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { formatDate } from "@/lib/format";
 import { useMemo, useState } from "react";
@@ -322,22 +323,31 @@ function Assumptions({
                 />
               </label>
             </div>
+            {typedPersonId(data.people, draft.owner) === undefined && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {PICK_OWNER}
+              </p>
+            )}
             <div className="mt-6 flex gap-2">
               <Button
-                disabled={mutations.raiseIssue.isPending}
-                onClick={() =>
+                disabled={
+                  mutations.raiseIssue.isPending ||
+                  typedPersonId(data.people, draft.owner) === undefined
+                }
+                onClick={() => {
+                  const ownerId = typedPersonId(data.people, draft.owner);
+                  if (ownerId === undefined) return;
                   mutations.raiseIssue.mutate(
                     {
                       assumption: draft.assumption,
                       title: draft.title,
                       description: draft.description,
-                      ownerId:
-                        data.people.find((person) => person.name === draft.owner)?.id ?? null,
+                      ownerId,
                       dueDate: draft.dueDate || null,
                     },
                     { onSuccess: () => setDraft(null) },
-                  )
-                }
+                  );
+                }}
               >
                 <TriangleAlert />
                 Raise issue
