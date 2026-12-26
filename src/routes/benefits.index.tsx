@@ -151,7 +151,7 @@ function DashboardBody({ data }: { data: BenefitsData }) {
         />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.5fr_1fr]">
         <Panel
           title="Benefits by strategic objective"
           note="Planned against realised, showing which objectives the portfolio is actually moving."
@@ -384,7 +384,7 @@ function DashboardBody({ data }: { data: BenefitsData }) {
         </div>
       </Panel>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Panel
           title="Top 5 benefits behind profile"
           note="Largest negative variance against the profile expected today."

@@ -1618,6 +1618,11 @@ never saw the buttons). A typed owner nobody has is refused instead of saved as 
 (`lib/typed-person.ts`; also the issue raised from an invalidated assumption). The benefits handover
 button says "Complete handover": it never closed the project.
 
+Phone width (26/12/2026), layout only: no page scrolls sideways at 390px or 360px (64 pages checked).
+Causes: grids with no column set at the base size (use `grid-cols-1`), selects as wide as their longest
+option (`max-w-full`), link buttons that don't wrap, and an `sr-only` table heading whose scroll box
+wasn't `relative`. The app was also checked in Firefox and WebKitGTK.
+
 ---
 
 ## Not for Claude Code (me)

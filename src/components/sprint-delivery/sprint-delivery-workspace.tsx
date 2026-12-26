@@ -47,7 +47,7 @@ function Workspace({ d, projectCode }: { d: ProjectDelivery; projectCode: string
             {agile ? "sprints" : "periods"}
           </p>
         </div>
-        <div className="inline-flex rounded-lg border border-border/70 bg-card p-1 shadow-sm">
+        <div className="inline-flex max-w-full overflow-x-auto rounded-lg border border-border/70 bg-card p-1 shadow-sm">
           {available.map((v) => (
             <button
               key={v}
