@@ -1553,7 +1553,7 @@ the local build; both new RPCs closed to `anon`). (1) Two-step: `AuthGate` asks 
 a password sign-in when the person has a verified factor (`needsTwoStepCode`, `services/mfa.ts`), and
 so does the password reset page; Microsoft sessions aren't asked. The app enforces this, not the
 database: only an organisation's own "Require two-step" rule stops an `aal1` session reading data
-through the API. (2) `private.document_defaults` clears `project_id` on a business case's document, so
+through the API (closed on 26/12/2026, below). (2) `private.document_defaults` clears `project_id` on a business case's document, so
 documents can be uploaded to a project's case. (3) `decide_business_case(version, decision, comment)`:
 PMO / admins decide a submitted version no approval route covers, recorded as a one-step approval gate
 (hint `business_case_gate` when a route exists). (4) Benefits › a benefit: Add measure and Edit
@@ -1586,8 +1586,9 @@ year in Settings doesn't move the quarters.
 
 ### Two-step enforced in the database (26/12/2026, outside the numbered plan) [DB]
 
-**Built, not applied:** migration `20261226150000_two_step_in_database`
-(`docs/sql/two-step-in-database.sql`; Chris runs it after the front end merges). `private.two_step_owed()`
+**Done, merged (#194) and applied (26/12/2026):** migration `20261226150000_two_step_in_database`
+(`docs/sql/two-step-in-database.sql`), run by Chris; all 15 functions on production md5-identical to the
+local build and closed to `anon`. Nobody on production had two-step set up at the time. `private.two_step_owed()`
 (PL/pgSQL; true for a password or emailed-link session below `aal2` when the person has a verified factor)
 is checked in the 11 membership helpers, `org_access_problem`, `assert_org_session` and the read-only
 trigger, so without the code no organisation's data can be read or written, whatever the organisation's
@@ -1598,7 +1599,7 @@ membership helpers must include `and not (select private.two_step_owed())` besid
 
 ### Create, restore and small fixes from the full test (26/12/2026, outside the numbered plan)
 
-No database change (RLS already allowed all of it). New: New change request (project RAID log and
+**Done, merged (#194).** No database change (RLS already allowed all of it). New: New change request (project RAID log and
 Governance › Changes) and New assumption (project and programme), `components/raise-record.tsx`; Add
 review on a benefit (`benefits/review-dialog.tsx`); Portfolio › Roadmap: New roadmap, Add item (project
 or planned initiative) and Edit items (`components/roadmap/roadmap-items.tsx`); Settings › Data ›
