@@ -100,6 +100,29 @@ export function getBenefitCurve(benefit: BenefitView, periods: BenefitPeriod[]) 
   });
 }
 
+/**
+ * The periods a chart needs: up to the last one where a benefit's plan still moves or something was
+ * measured, and at least this year's. Periods run two years ahead, where most profiles are flat.
+ */
+export function periodsInUse(
+  items: BenefitView[],
+  periods: BenefitPeriod[],
+  isoDate: string,
+): BenefitPeriod[] {
+  const started = periods.filter((period) => period.start <= isoDate).length;
+  let last = Math.floor(Math.max(0, started - 1) / 4) * 4 + 3;
+  for (const item of items) {
+    const byPeriod = new Map(item.periodValues.map((point) => [point.periodId, point]));
+    periods.forEach((period, index) => {
+      const point = byPeriod.get(period.id);
+      const before = index ? byPeriod.get(periods[index - 1]!.id)?.plannedFraction : 0;
+      if (point && (point.plannedFraction !== before || point.actualFraction !== undefined))
+        last = Math.max(last, index);
+    });
+  }
+  return periods.slice(0, last + 1);
+}
+
 /** Cumulative planned, actual and forecast value across the profile periods (the S-curve). */
 export function getPortfolioCurve(items: BenefitView[], periods: BenefitPeriod[]) {
   const curves = items.map((item) => getBenefitCurve(item, periods));
@@ -117,16 +140,33 @@ export function getPortfolioCurve(items: BenefitView[], periods: BenefitPeriod[]
   });
 }
 
-/** Target against evidenced actual per period for one measure. */
-export const getMeasureActualSeries = (measure: MeasureView) =>
-  measure.targetProfile.map((target) => ({
-    period: target.period,
-    target: target.value,
-    actual: [...measure.records]
-      .reverse()
-      .find((record) => record.period === target.period && record.status !== "Queried")
-      ?.actualValue,
-  }));
+/** A measure's target at a period: its own, else the latest before it, else the baseline. */
+export function targetAt(measure: MeasureView, periods: BenefitPeriod[], periodId: string): number {
+  const order = new Map(periods.map((period, index) => [period.id, index]));
+  const at = order.get(periodId) ?? -1;
+  const held = measure.targetProfile
+    .filter((target) => (order.get(target.periodId) ?? 0) <= at)
+    .at(-1);
+  return held?.value ?? measure.baselineValue;
+}
+
+/** Target against evidenced actual for each period with a target or a measurement. */
+export function getMeasureActualSeries(measure: MeasureView, periods: BenefitPeriod[]) {
+  const used = new Set([
+    ...measure.targetProfile.map((target) => target.periodId),
+    ...measure.records.map((record) => record.periodId),
+  ]);
+  return periods
+    .filter((period) => used.has(period.id))
+    .map((period) => ({
+      period: period.period,
+      target: targetAt(measure, periods, period.id),
+      actual: [...measure.records]
+        .reverse()
+        .find((record) => record.periodId === period.id && record.status !== "Queried")
+        ?.actualValue,
+    }));
+}
 
 export interface MeasurementDue {
   benefit: BenefitView;
