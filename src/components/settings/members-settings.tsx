@@ -68,6 +68,7 @@ import {
 import { errorMessage } from "@/services/service-error";
 import { orgDisplayNames, useSettings } from "@/services/settings";
 import type { Workspace } from "@/services/workspaces";
+import { NhsRequestNote } from "./nhs-request-note";
 import { SettingsCard } from "./settings-shell";
 
 const selectClass = "h-8 rounded-md border border-input bg-background px-2 text-sm";
@@ -790,7 +791,7 @@ function JoinRequestsCard() {
   return (
     <SettingsCard
       title="Requests to join"
-      description="People who signed in with your organisation's email domain or Microsoft account and asked to join."
+      description="People who asked to join. Nobody gets in until you approve them."
     >
       <ul className="divide-y rounded-md border">
         {requests.data.map((request) => (
@@ -799,9 +800,15 @@ function JoinRequestsCard() {
               <p className="text-sm font-medium">{request.name}</p>
               <p className="break-all text-xs text-muted-foreground">
                 {request.email} ·{" "}
-                {request.matchedBy === "entra_tenant" ? "Microsoft account" : "email domain"} ·{" "}
+                {request.viaNhsDirectory
+                  ? "NHS email"
+                  : request.matchedBy === "entra_tenant"
+                    ? "Microsoft account"
+                    : "email domain"}{" "}
+                ·{" "}
                 {formatDate(request.createdAt.slice(0, 10), settings)}
               </p>
+              {request.viaNhsDirectory && <NhsRequestNote />}
               {(request.newWorkspaceName || request.workspaceName) && (
                 <p className="mt-1 text-sm">
                   {request.newWorkspaceName ? (

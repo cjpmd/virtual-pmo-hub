@@ -12,6 +12,8 @@ type Claim = {
   requester_name: string | null;
   requester_email: string;
   matched_by: string;
+  // GL-34: they found the organisation in the NHS directory.
+  via_nhs_directory?: boolean;
   message: string | null;
   // GL-32: the team they asked for (an existing workspace, or a new one), if any.
   workspace_name?: string | null;
@@ -42,6 +44,7 @@ serve("notify-join-request", async (req) => {
     requesterName: claim.requester_name,
     requesterEmail: claim.requester_email,
     matchedBy: claim.matched_by,
+    viaNhsDirectory: claim.via_nhs_directory ?? false,
     message: claim.message,
     workspaceName: claim.workspace_name ?? null,
     newWorkspaceName: claim.new_workspace_name ?? null,

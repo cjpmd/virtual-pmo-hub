@@ -104,6 +104,8 @@ export function joinRequestEmail(input: {
   requesterName: string | null;
   requesterEmail: string;
   matchedBy: string;
+  /** GL-35: they picked the organisation from the NHS directory. */
+  viaNhsDirectory?: boolean;
   message: string | null;
   /** GL-32: the existing team they asked to join, or the new team they asked to start. */
   workspaceName?: string | null;
@@ -123,8 +125,9 @@ export function joinRequestEmail(input: {
         }
       : null;
   const who = input.requesterName?.trim() || input.requesterEmail;
-  const how =
-    input.matchedBy === "entra_tenant"
+  const how = input.viaNhsDirectory
+    ? "they have an NHS email address and chose your organisation from the NHS list. An NHS address doesn't show where someone works, so check you know them before you approve"
+    : input.matchedBy === "entra_tenant"
       ? "they signed in with your organisation's Microsoft account"
       : "their email address is on one of your organisation's domains";
   const subject = `${who} asked to join ${org} on ORMO PMO`;
