@@ -91,6 +91,19 @@ export const NHS_SAMPLE_PROGRAMME = "Elective recovery";
  * first when there is none. Refused while it's active, or when no NHS module is on.
  */
 export async function seedNhsSampleData(orgId: string): Promise<void> {
+  // Two calls when there is no sample portfolio yet: the function can add both, but doing it all
+  // in one request runs past the database's time limit on a new organisation.
+  const active = unwrap(
+    await supabase
+      .from("portfolios")
+      .select("id")
+      .eq("organisation_id", orgId)
+      .eq("is_sample", true)
+      .is("archived_at", null)
+      .limit(1),
+    "Checking the sample data",
+  );
+  if (!active.length) await seedSampleData(orgId);
   unwrap(
     await supabase.rpc("seed_nhs_sample_data", { p_org: orgId }),
     "Adding the NHS sample trust",

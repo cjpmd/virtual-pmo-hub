@@ -10,6 +10,7 @@ import {
   type ProjectSummary,
 } from "@/services/hierarchy";
 import { getProjectOverviewData, type ProjectOverviewData } from "@/services/project-overview";
+import { ServiceError } from "@/services/service-error";
 import {
   isLightLogo,
   type DecisionInput,
@@ -124,6 +125,17 @@ export function toProjectInput(
   };
 }
 
+/** One slow read out of many shouldn't lose the whole pack: a timed-out one is tried once more. */
+async function overviewWithRetry(projectId: string) {
+  try {
+    return await getProjectOverviewData(projectId);
+  } catch (error) {
+    if (!(error instanceof ServiceError && (error.kind === "timeout" || error.kind === "network")))
+      throw error;
+    return getProjectOverviewData(projectId);
+  }
+}
+
 /** Loads each project's overview, a few at a time, reporting progress. */
 export async function loadProjectInputs(
   projects: ProjectSummary[],
@@ -138,7 +150,7 @@ export async function loadProjectInputs(
     while (next < projects.length) {
       const index = next++;
       const summary = projects[index] as ProjectSummary;
-      const overview = await getProjectOverviewData(summary.id);
+      const overview = await overviewWithRetry(summary.id);
       today ??= overview?.today ?? null;
       results[index] = toProjectInput(summary, overview, phaseCount);
       onProgress?.(++done, projects.length);

@@ -240,7 +240,7 @@ function BreakdownBlock({
   return (
     <div className="space-y-2">
       <Table
-        caption={`${term("efficiency.programme")} by ${groupHeader.toLowerCase()}, ${yearText(data)}`}
+        caption={`${term("efficiency.programme")} by ${inSentence(groupHeader)}, ${yearText(data)}`}
         rows={data.rows}
         rowKey={(row) => `${row.key ?? "none"}`}
         cols={[

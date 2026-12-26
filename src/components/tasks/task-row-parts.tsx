@@ -92,7 +92,14 @@ export function TitleCell({ row, a, className }: { row: Row; a: Actions; classNa
   );
 }
 
-export function Avatars({ names }: { names: string[] }) {
+export function Avatars({ names, awaiting }: { names: string[]; awaiting?: string | undefined }) {
+  if (!names.length && awaiting)
+    return (
+      <span className="block text-xs">
+        {awaiting}
+        <span className="block text-[11px] text-muted-foreground">Waiting to accept</span>
+      </span>
+    );
   return (
     <div className="flex -space-x-1.5">
       {names.slice(0, 2).map((n) => (

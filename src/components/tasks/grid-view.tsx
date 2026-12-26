@@ -63,7 +63,7 @@ export function GridView({
                     <TitleCell row={row} a={a} />
                   </td>
                   <td className="px-3">
-                    <Avatars names={t.assignees} />
+                    <Avatars names={t.assignees} awaiting={t.awaiting} />
                   </td>
                   <td className="px-3 text-xs">{t.bucket}</td>
                   <td className="px-3 text-xs">{t.start}</td>

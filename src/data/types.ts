@@ -142,6 +142,8 @@ export interface Task {
   title: string;
   bucket: string;
   assignees: string[];
+  /** Issued to this person, who hasn't accepted yet (they become the assignee when they do). */
+  awaiting?: string;
   start: string;
   finish: string;
   baselineFinish?: string;

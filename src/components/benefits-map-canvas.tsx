@@ -1,6 +1,6 @@
 import { scopeBenefits, usePortfolioScope } from "@/hooks/use-portfolio-scope";
 import { formatCompactCurrency } from "@/lib/format";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CircleAlert, Link2, RotateCcw, Sparkles, TriangleAlert, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,16 +46,19 @@ interface Position {
   y: number;
 }
 
-function layout(nodes: MapNode[]): Record<string, Position> {
+/** Cards grow with their text and warnings, so each column stacks by the heights measured. */
+export function layout(
+  nodes: MapNode[],
+  heights: Readonly<Record<string, number>> = {},
+): Record<string, Position> {
   const positions: Record<string, Position> = {};
   mapColumns.forEach((type, columnIndex) => {
+    let y = PADDING_Y;
     nodes
       .filter((node) => node.type === type)
-      .forEach((node, rowIndex) => {
-        positions[node.id] = {
-          x: columnIndex * COLUMN_WIDTH + 18,
-          y: PADDING_Y + rowIndex * (NODE_HEIGHT + ROW_GAP),
-        };
+      .forEach((node) => {
+        positions[node.id] = { x: columnIndex * COLUMN_WIDTH + 18, y };
+        y += Math.max(NODE_HEIGHT, heights[node.id] ?? 0) + ROW_GAP;
       });
   });
   return positions;
@@ -64,18 +67,22 @@ function layout(nodes: MapNode[]): Record<string, Position> {
 function Edge({
   from,
   to,
+  fromHeight,
+  toHeight,
   disbenefit,
   workshop,
 }: {
   from: Position;
   to: Position;
+  fromHeight: number;
+  toHeight: number;
   disbenefit: boolean;
   workshop: boolean;
 }) {
   const x1 = from.x + NODE_WIDTH,
-    y1 = from.y + NODE_HEIGHT / 2,
+    y1 = from.y + fromHeight / 2,
     x2 = to.x,
-    y2 = to.y + NODE_HEIGHT / 2;
+    y2 = to.y + toHeight / 2;
   const midpoint = (x1 + x2) / 2;
   const stroke = disbenefit
     ? "var(--health-bad)"
@@ -117,7 +124,27 @@ function MapCanvas({ data }: { data: BenefitsData }) {
 
   const model = useMemo(() => buildBenefitMap(data, filter), [data, filter]);
   const validation = useMemo(() => getMapValidationSummary(model), [model]);
-  const base = useMemo(() => layout(model.nodes), [model]);
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const cards = useRef(new Map<string, HTMLDivElement>());
+  const measure = useRef(() => undefined);
+  measure.current = () => {
+    const next = Object.fromEntries(
+      [...cards.current].map(([id, card]) => [id, card.offsetHeight]),
+    );
+    setHeights((current) =>
+      Object.keys(next).length === Object.keys(current).length &&
+      Object.entries(next).every(([id, value]) => current[id] === value)
+        ? current
+        : next,
+    );
+  };
+  useLayoutEffect(() => measure.current(), [model, workshop]);
+  // Text reflows once the web fonts arrive.
+  useEffect(() => {
+    void document.fonts?.ready.then(() => measure.current());
+  }, []);
+  const heightOf = (id: string) => Math.max(NODE_HEIGHT, heights[id] ?? 0);
+  const base = useMemo(() => layout(model.nodes, heights), [model, heights]);
   useEffect(() => {
     setPositions({});
     setExtraLinks([]);
@@ -135,7 +162,7 @@ function MapCanvas({ data }: { data: BenefitsData }) {
   ];
   const height = Math.max(
     420,
-    ...model.nodes.map((node) => positionOf(node.id).y + NODE_HEIGHT + PADDING_Y),
+    ...model.nodes.map((node) => positionOf(node.id).y + heightOf(node.id) + PADDING_Y),
   );
   const width = mapColumns.length * COLUMN_WIDTH + 40;
 
@@ -362,6 +389,8 @@ function MapCanvas({ data }: { data: BenefitsData }) {
                 key={link.id}
                 from={positionOf(link.from)}
                 to={positionOf(link.to)}
+                fromHeight={heightOf(link.from)}
+                toHeight={heightOf(link.to)}
                 disbenefit={link.disbenefit}
                 workshop={workshop}
               />
@@ -369,7 +398,7 @@ function MapCanvas({ data }: { data: BenefitsData }) {
             {linking && (
               <line
                 x1={positionOf(linking.from.id).x + NODE_WIDTH}
-                y1={positionOf(linking.from.id).y + NODE_HEIGHT / 2}
+                y1={positionOf(linking.from.id).y + heightOf(linking.from.id) / 2}
                 x2={linking.x}
                 y2={linking.y}
                 stroke="var(--primary)"
@@ -383,6 +412,10 @@ function MapCanvas({ data }: { data: BenefitsData }) {
             return (
               <div
                 key={node.id}
+                ref={(card) => {
+                  if (card) cards.current.set(node.id, card);
+                  else cards.current.delete(node.id);
+                }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(event) => {

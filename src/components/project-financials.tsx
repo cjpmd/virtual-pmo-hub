@@ -511,6 +511,8 @@ function Warning({ title, children }: { title: string; children: React.ReactNode
 // ---- The grid ------------------------------------------------------------------------------
 
 type Existing = { id: string; updatedAt: string };
+/** What a cell's text saves as: null for blank (and for text that isn't a number). */
+const draftAmount = (text: string) => (text.trim() === "" ? null : parseAmount(text));
 
 function ValueGrid({
   project,
@@ -555,8 +557,21 @@ function ValueGrid({
       map.set(`${value.costLineId}|${value.periodMonth}|${value.kind}`, value);
     return map;
   }, [data.values]);
+  // Saved cells keep showing what was typed until the refetch each save starts has landed;
+  // dropping the text sooner would flash the old figure back.
+  const saved = useRef(new Map<string, number | null>());
   // Once the server agrees with what this screen wrote, forget the local copy.
   useEffect(() => {
+    if (saved.current.size) {
+      const landed = new Map(saved.current);
+      saved.current.clear();
+      setDrafts((current) => {
+        const next = { ...current };
+        for (const [key, amount] of landed)
+          if (key in next && draftAmount(next[key]!) === amount) delete next[key];
+        return next;
+      });
+    }
     for (const [key, local] of written.current) {
       const value = server.get(key);
       if ((local === null && !value) || (local && value?.id === local.id))
@@ -584,17 +599,17 @@ function ValueGrid({
       if (amount === null) written.current.set(key, null);
       else if (result && "id" in result && result.updatedAt)
         written.current.set(key, { id: result.id, updatedAt: result.updatedAt });
-    } finally {
-      // Show the server's value from here on (the mutation refetches), unless typed over since.
+      saved.current.set(key, amount);
+    } catch (error) {
+      // Not saved (the mutation says so): go back to the server's value, unless typed over since.
       setDrafts((current) => {
         const draft = current[key];
-        if (draft === undefined) return current;
-        const typed = draft.trim() === "" ? null : parseAmount(draft);
-        if (typed !== amount) return current;
+        if (draft === undefined || draftAmount(draft) !== amount) return current;
         const next = { ...current };
         delete next[key];
         return next;
       });
+      throw error;
     }
   });
 
@@ -749,6 +764,9 @@ function ValueGrid({
                         aria-label={`${line.name}, ${monthLabel(month)}, ${kindLabel[kind]}`}
                         inputMode="decimal"
                         value={text}
+                        // Typing replaces the figure, as in a spreadsheet, rather than adding
+                        // digits to it.
+                        onFocus={(event) => event.currentTarget.select()}
                         onChange={(event) => {
                           const next = event.target.value;
                           setDrafts((current) => ({ ...current, [key]: next }));

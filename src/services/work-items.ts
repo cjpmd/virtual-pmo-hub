@@ -66,39 +66,48 @@ export const isTempId = (id: string) => id.startsWith(TEMP_PREFIX);
 export const tempId = () => `${TEMP_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 export async function loadProjectTasks(orgId: string, projectId: string): Promise<ProjectTasks> {
-  const [items, assignees, links, checklist, attachments, buckets, people] = await Promise.all([
-    supabase
-      .from("v_work_items")
-      .select(
-        "id, ref, title, description, item_type, status, bucket_id, parent_id, priority, start_date, finish_date, baseline_finish_date, percent_complete, estimated_effort_hours, effort_completed_hours, labels, backlog_rank, updated_at",
-      )
-      .eq("project_id", projectId)
-      .order("backlog_rank"),
-    supabase
-      .from("work_item_assignees")
-      .select("work_item_id, resource_id")
-      .eq("project_id", projectId),
-    supabase
-      .from("work_item_links")
-      .select("predecessor_id, successor_id")
-      .eq("project_id", projectId),
-    supabase
-      .from("work_item_checklist_items")
-      .select("id, work_item_id, label, is_done, sort_order")
-      .eq("project_id", projectId)
-      .order("sort_order"),
-    supabase
-      .from("work_item_attachments")
-      .select("work_item_id, file_name")
-      .eq("project_id", projectId)
-      .order("created_at"),
-    supabase
-      .from("project_buckets")
-      .select("id, name, sort_order")
-      .eq("project_id", projectId)
-      .order("sort_order"),
-    listPeople(orgId),
-  ]);
+  const [items, assignees, links, checklist, attachments, buckets, people, offers] =
+    await Promise.all([
+      supabase
+        .from("v_work_items")
+        .select(
+          "id, ref, title, description, item_type, status, bucket_id, parent_id, priority, start_date, finish_date, baseline_finish_date, percent_complete, estimated_effort_hours, effort_completed_hours, labels, backlog_rank, updated_at",
+        )
+        .eq("project_id", projectId)
+        .order("backlog_rank"),
+      supabase
+        .from("work_item_assignees")
+        .select("work_item_id, resource_id")
+        .eq("project_id", projectId),
+      supabase
+        .from("work_item_links")
+        .select("predecessor_id, successor_id")
+        .eq("project_id", projectId),
+      supabase
+        .from("work_item_checklist_items")
+        .select("id, work_item_id, label, is_done, sort_order")
+        .eq("project_id", projectId)
+        .order("sort_order"),
+      supabase
+        .from("work_item_attachments")
+        .select("work_item_id, file_name")
+        .eq("project_id", projectId)
+        .order("created_at"),
+      supabase
+        .from("project_buckets")
+        .select("id, name, sort_order")
+        .eq("project_id", projectId)
+        .order("sort_order"),
+      listPeople(orgId),
+      supabase
+        .from("v_issued_work_items")
+        .select("id, issued_to, issued_status")
+        .eq("project_id", projectId)
+        .in("issued_status", ["issued", "proposed_new_date"]),
+    ]);
+  const awaiting = new Map(
+    unwrap(offers, "Loading issued tasks").map((row) => [row.id ?? "", row.issued_to ?? ""]),
+  );
   const names = new Map(people.map((person) => [person.id, person.name]));
   const bucketRows = unwrap(buckets, "Loading buckets");
   const bucketName = new Map(bucketRows.map((row) => [row.id, row.name]));
@@ -151,6 +160,7 @@ export async function loadProjectTasks(orgId: string, projectId: string): Promis
       updatedAt: row.updated_at,
       attachments: (attachmentsBy.get(id) ?? []).map((item) => item.file_name),
       ...(!row.start_date && !row.finish_date && { undated: true }),
+      ...(names.has(awaiting.get(id) ?? "") && { awaiting: names.get(awaiting.get(id) ?? "")! }),
     };
   });
   return {

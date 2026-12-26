@@ -24,13 +24,11 @@ export function useSubmitStatusReport() {
   // Submitting also freezes decision links and changes the governance view of them.
   return useMutation({
     mutationFn: submitStatusReport,
-    onSettled: (_data, _error, input) =>
-      Promise.all([
-        invalidateRollups(queryClient, orgId),
-        queryClient.invalidateQueries({
-          queryKey: qk.projects.statusReports(orgId, input.projectId),
-        }),
-      ]),
+    // The report list sits under projects, so this reloads it too. Not awaited: the report is
+    // saved, so the form closes straight away while the lists and health catch up.
+    onSettled: () => {
+      void invalidateRollups(queryClient, orgId);
+    },
   });
 }
 
